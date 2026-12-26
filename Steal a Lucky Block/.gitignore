@@ -1,0 +1,17 @@
+# Local playtests, screenshots and browser tooling
+/local-tests/
+/test-results/
+/playwright-report/
+/coverage/
+node_modules/
+*.test.js
+*.test.cjs
+*.spec.js
+*.spec.cjs
+
+# Local audio sources and exports. Astrocade loads the hosted track.
+/soundtrack/
+
+# Development caches and logs
+__pycache__/
+*.log

@@ -1,0 +1,198 @@
+oomScale,0);prize((rand()-.5)*5*roomScale,-7.65*roomScale,2)
+ lock=group(loot[1].p);lock.visible=job>0
+ if(job){
+ for(let side of [-1,1]){
+ box(lock,navy,side*.88,.87,0,.135,1.52,.23)
+ box(lock,'!#fd61e8',side*.88,.87,.13,.057,1.38,.05)
+ box(lock,navy,side*.88,.22,0,.34,.3,.44)
+ box(lock,'!#ff89ed',side*.88,1.62,0,.22,.11,.31)}
+ for(let y of [.41,1.51])box(lock,'!#ff56da',0,y,0,1.7,.045,.045)
+ }
+ if(job){
+ let side=rand()<.5?-1:1
+ prize(4.86*side*roomScale,(job===1?.4:1.04)*roomScale,3)
+ if(job===2)prize(-4.9*side*roomScale,-4.6*roomScale,3)}
+ for(let i=0;i<6+level;i++)for(let j=0;j<150;j++){
+ let x=(rand()-.5)*10.05*roomScale,z=(5.45-rand()*12.4)*roomScale
+ if(blocked(x,z,.83)||loot.some(l=>dist(x-l.x,z-l.z)<2.16)||lasers.some(l=>Math.abs(z-l.z)<.65)||watch.some(s=>s.cam&&dist(x-s.x,z-s.z)<1.6))continue
+ prize(x,z,z<0||rand()<.3?1:0);break}
+}
+function ray(x,z,u,v,max){
+ let end=Math.min(max,(Math.sign(u)*5.85*roomScale-x)/(u||1e-8),(Math.sign(v)*8.85*roomScale-z)/(v||1e-8))
+ if(!u||!v)end=Math.min(max,u?(Math.sign(u)*5.85*roomScale-x)/u:99,v?(Math.sign(v)*8.85*roomScale-z)/v:99)
+ for(let [a,b,w,d] of blocks){
+ let dx=u||1e-8,dz=v||1e-8,l=(a-w/2-x)/dx,h=(a+w/2-x)/dx,t=(b-d/2-z)/dz,k=(b+d/2-z)/dz
+ let near=Math.max(Math.min(l,h),Math.min(t,k))
+ if(near>=0&&near<=Math.min(Math.max(l,h),Math.max(t,k)))end=Math.min(near,end)}
+ return end
+}
+function patrol(dt){
+ let risk=0,h=hero.position
+ for(let s of watch){
+ let {p,cam,a,r,fan}=s,angle
+ if(!cam)p.wallet.position.y=.79+.095*Math.sin(clock*5+s.x)
+ s.signal.visible=false
+ if(!(s.stun>0))s.t+=dt*(s.lockTime>0?.16:1)*(1+count*.022+Math.min(stage-1,12)*.032+(vault?.26:0))
+ if(s.stun>0){
+ s.stun-=dt;fan.visible=false;s.sparks.rotation.y=clock*6;p.body.rotation.y+=dt*3;p.head.rotation.z=Math.sin(clock*10)*.24
+ p.body.position.y=-.15;continue}
+ fan.visible=true
+ if(!cam&&s.sparks)s.sparks.visible=false
+ if(cam&&job&&cards===job){fan.visible=false;p.body.rotation.x=.45;continue}
+ if(cam)angle=s.angle+Math.sin(s.t*1.12)*.77
+ else{
+ let len=s.x2-s.x,q=s.t*cfg.patrol%(2*len+2),back=q>len
+ p.position.x=s.x+(back?Math.max(0,len-Math.max(0,q-len-1)):q)
+ angle=back?-pi/2:pi/2
+ // The nearest lanes sweep north at both ends, away from the entry rug.
+ const turn=s.z>2*roomScale?1:-1
+ if(q>len&&q<len+1)angle=pi/2+turn*pi*(q-len)
+ if(q>2*len+1)angle=-pi/2-turn*pi*(q-2*len-1)
+ walk(p,s.t*9,true)}
+ let {x,z}=p.position
+ if(!cam&&s.lockTime>0){
+ s.lockTime-=dt
+ const target=Math.atan2(s.focusX-x,s.focusZ-z)
+ angle+=Math.atan2(Math.sin(target-angle),Math.cos(target-angle))*Math.min(1,s.lockTime*3)
+ }
+ p.body.rotation.y=angle
+ let spread=cam?.49:.57
+ a.setXYZ(0,x,.07,z)
+ for(let i=0;i<=32;i++){
+ let ang=angle+spread*(i/16-1),u=Math.sin(ang),v=Math.cos(ang),d=ray(x,z,u,v,r)
+ a.setXYZ(i+1,x+u*d,.07,z+v*d)}
+ a.needsUpdate=true
+ let dx=h.x-x,dz=h.z-z,d=dist(dx,dz)||.001
+ let dir=(dx*Math.sin(angle)+dz*Math.cos(angle))/d
+ if(!cam&&phase==='play'&&p.wallet.visible&&dir<-.48&&d<1.17&&ray(x,z,dx/d,dz/d,d+.1)>d){
+ p.wallet.visible=false;s.stun=2.65
+ s.sparks=group(p,0,2.4,0)
+ for(let i=0;i<3;i++)mesh(s.sparks,gem,'!#ffdf40',Math.cos(i*2*pi/3)*.52,.1,Math.sin(i*2*pi/3)*.52,.27,.39,.27)
+ s.lockTime=0;fan.visible=false
+ let value=Math.round(75*(1+stage*.13));bag+=value;cool=Math.max(0,cool-2.5)
+ reward(x,z,value,'pocket');updateBag();continue
+ }
+ 
+ let hit=!cloak&&((!cam&&d<.8)||(dx*Math.sin(angle)+dz*Math.cos(angle)>d*Math.cos(spread)&&d<ray(x,z,dx/d,dz/d,r)))
+ if(hit&&!cam){s.lockTime=1.05;s.focusX=h.x;s.focusZ=h.z}
+ s.signal.visible=hit
+ if(hit)s.signal.position.y=(cam?2.22:2.74)+.12*Math.sin(clock*17)
+ fan.material.opacity=hit?.74:cloak?.21:level===2?.52:.43
+ fan.material.color.set(hit?0xff1525:cam?0xff166a:0xff421a)
+ if(hit)risk=Math.max(risk,d<.8?2:1)}
+ for(let [i,l] of lasers.entries()){
+ let q=(clock+i*2)%4.4,on=q<2.52;l.beam.visible=on||q>3.75&&Math.sin(clock*31)>0
+ l.light.visible=on;l.beam.material=on?mats['!#ff1649']:mats['!#ffdc62']
+ l.beam.scale.y=on?.17:.035
+ let tripped=on&&!cloak&&Math.abs(h.x-l.x)<l.w/2+.24&&Math.abs(h.z-l.z)<.24
+ if(tripped){if(!l.hit){heat+=.52;fx("alarm")}risk=2.7}l.hit=tripped}
+ return risk
+}
+const el=id=>document.getElementById(id),cash=n=>'$'+n.toLocaleString('en-US')
+function btn(id,label,cls=''){return '<button id="'+id+'" class="'+cls+'">'+label+'</button>'}
+function bind(id,fn){el(id).onclick=()=>{fn()}}
+let touchMode=!!lib.shouldUseTouchControls?.()||navigator.maxTouchPoints>0
+function centerStick(){
+ joy.firstChild.style.transform='none'
+ joy.style.cssText=touchMode&&phase==='play'?'display:block;left:122px;top:1160px':'display:none'
+}
+function resetInput(){path=[];vx=vz=0;keys={};stick=null;ax=az=0;centerStick()}
+function modal(kind){
+ resetInput();mix()
+ let veil=el('veil')
+ if(!veil){
+ ui.innerHTML='<div id="veil"><div class="'+kind+'"></div></div>'
+ veil=el('veil')
+ }else{
+ veil.firstChild.style.animation='none'
+ veil.firstChild.className=kind
+ }
+ veil.onclick=null
+ return veil.firstChild
+}
+function dialog(title,content){
+ modal('panel').innerHTML='<h2>'+title+'</h2>'+content
+}
+let writes=Promise.resolve()
+function persist(){let data=JSON.parse(JSON.stringify(save));writes=writes.then(()=>lib.saveUserGameState(data)).catch(()=>lib.log('Save unavailable'))}
+function setup(){
+ level=Math.floor((stage-1)/3)%3
+ job=(stage-1)%3
+ unlockedAt=-9;denied=false;grace=2.4;usedCloak=false;vault=false;cards=0;chain=0;lastGrab=-99;noticeUntil=0
+ build()
+}
+let unlockedAt=-9,denied=false
+function caseBadge(){
+ if(!job)return
+ const caseUI=el('caseUI')
+ if(!caseUI)return
+ caseUI.hidden=vault||cards===job&&clock-unlockedAt>=.86
+ caseUI.style.left=(360+loot[1].x*px)+'px'
+ caseUI.classList.toggle('free',cards===job)
+ caseUI.setAttribute('aria-label',cards+' of '+job+' keycards')
+ for(let i=0;i<job;i++)caseUI.children[i+1].classList.toggle('filled',i<cards)
+}
+function hud(){
+ centerStick()
+ mix()
+ ui.innerHTML='<div class="top row"><button id="floor" aria-label="Choose floor"></button><div class="haul"><svg viewBox="0 0 42 46"><path fill="#ffb01c" d="M11 3h20l-5 10c17 12 19 30-5 30S-1 25 16 13Z"/><path d="M12 13h18" stroke="#fff4ae" stroke-width="4"/><path d="M21 19l7 8-7 9-7-9z" fill="#fff394"/></svg><b id="money"></b></div><button id="pause" aria-label="Pause"><svg width="30" height="32" viewBox="0 0 30 32"><rect x="3" width="8" height="32" rx="3" fill="white"/><rect x="19" width="8" height="32" rx="3" fill="white"/></svg></button><div id="bar"></div></div><div id="warn"></div><div id="toast"></div><div id="guide" hidden>▼</div><div id="hand" hidden><svg width="86" height="96" viewBox="0 0 86 96"><path d="M25 74 L7 51 Q1 39 13 39 L25 47 V12 C25 1 40 1 40 12 V32 C40 23 54 23 54 33 C54 26 67 28 67 37 C71 32 81 36 81 45 L80 60 Q79 72 69 81 V90 H32 V82Z" fill="white" stroke="#181331" stroke-width="5" stroke-linejoin="round"/></svg></div><div id="exit" style="top:972px">EXIT</div><div class="bottom row"><div id="combo"></div><button id="cloak" aria-label="Cloak" title="Cloak"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="#241654" stroke-width="5"/><circle id="charge" cx="50" cy="50" r="46" fill="none" stroke="#d6baff" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="100" transform="rotate(-90 50 50)"/><g id="hood"><path d="M49 16C23 26 30 48 16 70l21-4 12 14 13-14 21 4C68 49 75 28 49 16Z" fill="#faf7ff"/><path d="M49 32Q28 44 31 58l18 13 18-13Q70 44 49 32" fill="#271557"/><path d="M35 48l11 4q-5 9-11-4M63 48l-11 4q5 9 11-4" fill="#7fffea"/><path d="M73 19l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#fff"/></g></svg></button></div>'
+ if(job){
+ ui.insertAdjacentHTML('beforeend','<div id="caseUI" role="img"><svg viewBox="0 0 36 42" width="32" height="39"><path d="M8 19V13a10 10 0 0 1 20 0v6" stroke="currentColor" stroke-width="5" stroke-linecap="round" fill="none"/><rect x="2" y="16" width="32" height="24" rx="6" fill="currentColor"/><circle cx="18" cy="26" r="4" fill="#12132b"/><path stroke="#12132b" stroke-width="4" d="M18 26v8"/></svg>'+'<span class="slot"></span>'.repeat(job)+'</div>')
+ caseBadge()
+ }
+ bind('floor',()=>levels())
+ bind('pause',pause);el('cloak').onpointerdown=e=>{e.preventDefault();activate()};el('cloak').onclick=e=>{if(e.detail===0)activate()}
+ updateBag();updateHud()}
+function updateBag(){
+ el('money').textContent=cash(stake+bag)
+ el('floor').innerHTML='<svg width="34" height="34" viewBox="0 0 34 34" fill="#68ffde"><rect width="14" height="14" rx="4"/><rect y="20" width="14" height="14" rx="4"/><rect x="20" width="14" height="14" rx="4"/><rect x="20" y="20" width="14" height="14" rx="4"/></svg> '+stage
+ el('exit').textContent=bag?'BANK ↓':'EXIT';el('exit').className=vault?'open':''
+}
+function notify(text){notice=text;noticeUntil=clock+1.15}
+function coach(){
+ let guide=el('guide'),button=el('cloak'),first=stage===1&&!save.taught
+ let pulse=first&&((count&&!usedCloak)||heat>.45||vault)&&!cool
+ let target=vault?{x:0,z:exitZ}:first&&!count?loot[0]:cards<job?loot.find(l=>l.type===3&&l.p.visible):loot[1]
+ guide.hidden=!!pulse||job>0&&cards===job&&!vault&&clock-unlockedAt<.9
+ let x=clamp(360+target.x*px,42,678),y=vault?894:503+target.z*pz
+ if(guide.dataset.pos!==x+','+y){
+ guide.dataset.pos=x+','+y;guide.style.left=x+'px';guide.style.top=y+'px'}
+ if(button.classList.contains('pulse')!==!!pulse)button.classList.toggle('pulse',!!pulse)
+ let hand=el('hand')
+ hand.hidden=!first||!!stick||path.length>0||(!pulse&&cloak===0&&count>0&&!vault&&usedCloak)
+ if(!hand.hidden){
+ let loc=pulse?'cloak':guide.dataset.pos
+ if(hand.dataset.pos!==loc){
+ hand.dataset.pos=loc;hand.style.left=(pulse?578:x+(x>570?-40:0))+'px';hand.style.top=(pulse?1165:y+107)+'px'}}
+}
+function updateHud(){
+ if(job&&cards===job){
+ const age=clock-unlockedAt
+ lock.scale.y=Math.max(.001,1-age*3.5)
+ lock.visible=age<.28
+ if(!el('caseUI').hidden&&(age>.86||vault))el('caseUI').hidden=true
+ }
+ el('bar').style.transform='scaleX('+heat+')'
+ const w=el('warn')
+ w.hidden=heat<.04
+ if(!w.hidden)w.style.transform='translate('+(360+hero.position.x*px-43)+'px,'+(538+hero.position.z*pz)+'px) scaleX('+Math.min(1,heat)+')'
+ let msg=heat>.06||job&&!el('caseUI').hidden?'':clock<noticeUntil?notice:''
+ if(el('toast').textContent!==msg)el('toast').textContent=msg
+ let state=cloak?'active':cool?'charging':'ready',ability=el('cloak')
+ if(ability.dataset.state!==state)ability.dataset.state=state
+ let offset=cloak?100*(1-cloak/cloakTime):cool*12.5
+ if(lastOffset!==offset||!el('charge').hasAttribute('stroke-dashoffset'))el('charge').setAttribute('stroke-dashoffset',offset)
+ lastOffset=offset
+ let combo=clock-lastGrab<2.8&&chain>1?'+'+(chain-1)*15+'%':''
+ if(el('combo').textContent!==combo){el('combo').textContent=combo}
+ coach()
+}
+let cloakTime=1,lastOffset=-1
+function activate(){if(phase==='play'&&!cool){cloak=stage===1&&!save.taught&&(!usedCloak||vault)?5.8:1.65+save.levels[2]*.32;cloakTime=cloak;usedCloak=true;cool=8;fx('vanish')}}
+function resume(){phase='play';hud()}
+// Three illustrated stops on the heist map.
+function landmark(i){
+ const windows='<path fill="#ffe799" d="M37 78h17v18H37zM106 78h17v18h-17zM37 113h17v18H37zM106 113h17v18h-17z"/>'
+ const art=[
+ '<path fill="#ffb28e" d="M23 67h114v77H23z"/><path fill="#f25758" d="M10 72L41 40h78l31 32z"/>'+windows+'<path fill="#ffdfae" d="M54 144V62l26-22 26 22v82z"/><path fill="#cf395a" d="M44 67l36-34 36 34-7 6-29-25-29 25z"/><circle cx="80" cy="77" r="10" fill="#37c7c3"/><path d="M68 144v-30a12 12 0 0124 0v30" fill="#19576c"/>',
+ '<path fill="#5d54b5" d="M14 82h132v61H14z"/><p

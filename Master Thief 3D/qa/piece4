@@ -1,0 +1,59 @@
+!=='play'||stick||e.target.closest('button'))return
+ root.setPointerCapture(e.pointerId)
+ let r=root.getBoundingClientRect();stick={x:(e.clientX-r.left)/scale,y:(e.clientY-r.top)/scale,id:e.pointerId}
+ path=[];vx=vz=0
+ if(e.pointerType==='touch'&&!touchMode){touchMode=true;centerStick()}
+ if(touchMode&&dist(stick.x-122,stick.y-1160)<114){
+ stick.fixed=stick.drag=true;stick.x=122;stick.y=1160;steer(e)}}
+root.onpointermove=steer
+function steer(e){
+ if(stick?.id!==e.pointerId)return
+ let r=root.getBoundingClientRect(),x=(e.clientX-r.left)/scale-stick.x,z=(e.clientY-r.top)/scale-stick.y,d=dist(x,z)
+ if(d<10&&!stick.drag)return
+ stick.drag=true
+ let u=x/(d||1),v=z/(d||1),power=clamp((d-5)/43,0,1)
+ if(!stick.fixed&&d>57){stick.x+=u*(d-57);stick.y+=v*(d-57)}
+ ax=u*power;az=v*power
+ if(!touchMode)joy.style.cssText='display:block;left:'+stick.x+'px;top:'+stick.y+'px'
+ joy.firstChild.style.transform='translate('+u*power*48+'px,'+v*power*48+'px)'}
+root.onpointerup=e=>{
+ if(stick?.id!==e.pointerId)return
+ let {x,y,drag}=stick
+ resetInput()
+ if(!drag&&y>153&&y<1080){
+ if(job&&cards<job&&y<241&&Math.abs(x-360-loot[1].x*px)<90){let key=loot.find(l=>l.type===3&&l.p.visible);route(key.x,key.z);return}
+ if(!el('guide').hidden&&Math.abs(x-parseFloat(el('guide').style.left))<45&&Math.abs(y-parseFloat(el('guide').style.top)-30)<47){let l=vault?{x:0,z:exitZ}:stage===1&&!count?loot[0]:cards<job?loot.find(v=>v.type===3&&v.p.visible):loot[1];route(l.x,l.z);return}
+ let target=loot.filter(l=>l.p.visible).sort((a,b)=>tapDistance(a)-tapDistance(b))[0]
+ function tapDistance(l){return dist(x-360-l.x*px,y-616-l.z*pz)}
+ if(y>957&&Math.abs(x-360)<85)route(0,exitZ)
+ else if(target&&tapDistance(target)<49)route(target.x,target.z)
+ else route((x-360)/px,(y-640)/pz)
+ }}
+root.onlostpointercapture=root.onpointercancel=e=>{if(stick?.id===e.pointerId)resetInput()}
+window.onkeydown=e=>{
+ let k=e.key.toLowerCase();if(k===' '||k.startsWith('arrow'))e.preventDefault()
+ keys[k]=true;if(e.repeat)return
+ if(k===' ')activate()
+ if(k==='escape'){if(phase==='play')pause();else if(phase==='pause'||phase==='levels')resume()}
+ }
+window.onkeyup=e=>delete keys[e.key.toLowerCase()]
+window.onblur=()=>{if(phase==='play')pause()}
+if(mode==='edit'){setup();phase='edit';ui.innerHTML='<div class="top">MASTER THIEF 3D</div><div class="bottom">'+btn('switch','Preview next floor')+'</div>';bind('switch',()=>{stage=stage%9+1;setup()})}
+else{
+ const started=performance.now()
+ lib.getUserGameState().then(r=>{if(r?.state?.levels){save=r.state;save.medals??={};for(let n of save.cleared||[])save.medals[n]??=1}}).catch(()=>{}).finally(()=>{
+ stage=save.floor||1;save.high=Math.max(stage,save.high||1);muted=!!save.muted;mix();setup();patrol(0);render()
+ el('loader').classList.add('loaded')
+ setTimeout(()=>{phase='play';hud()},Math.max(220,950-(performance.now()-started)))
+ })}
+let last=performance.now()
+function frame(now){
+ let dt=Math.min(.065,(now-last)/1000);last=now
+ if(!world||(phase!=='edit'&&phase!=='play')){requestAnimationFrame(frame);return}
+ if(phase==='play'){let steps=Math.max(1,Math.ceil(dt*60));for(let i=0;i<steps&&phase==='play';i++)play(dt/steps);if(phase==='play'){motionFX();updateHud()}}
+ else if(phase==='edit'){patrol(0);hero.body.rotation.y=.35*Math.sin(now*.001)}
+ for(let l of loot)if(l.p.visible){l.obj.position.y=.48+.11*Math.sin(now*.004+l.x);l.obj.rotation.y=now*.0016+l.z;l.star.rotation.z=now*.002;l.star.scale.setScalar(.68+.32*Math.sin(now*.006+l.z))}
+ render();requestAnimationFrame(frame)}
+ requestAnimationFrame(frame)
+}
+window.run = run;

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neon Collector – MCP Test</title>
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none}
+body{margin:0;background:#050618;color:white;display:grid;place-items:center;height:100vh;overflow:hidden;font-family:Arial,sans-serif}
+main{width:min(100vw,56.25vh);aspect-ratio:9/16;position:relative;container-type:inline-size}
+canvas{width:100%;height:100%;display:block}
+section{position:absolute;inset:0;text-align:center;pointer-events:none;background:linear-gradient(transparent 8%,#090a22aa 31%,transparent 55%,#090a2277 76%,transparent)}
+h1{position:absolute;top:21%;width:100%;margin:0;font:italic 1000 12cqw/.92 Arial,sans-serif;letter-spacing:-.7cqw;text-shadow:0 .7cqw #5140bd,0 0 5cqw #8445ff99}
+strong{display:block;color:#62fff7;font-size:19cqw;letter-spacing:-1.3cqw}
+button{position:absolute;top:64%;left:20%;width:60%;height:9%;border:0;border-radius:2.5cqw;background:#50fff1;color:#081332;font:900 italic 6cqw Arial;letter-spacing:.25cqw;box-shadow:0 .9cqw #108596,0 0 5cqw #30fff355;pointer-events:auto;cursor:pointer}
+button:active{transform:translateY(.6cqw)}
+p{position:absolute;top:76%;width:100%;font:bold 3.5cqw monospace;color:#d8dafa;margin:0}
+</style></head><body><main>
+<canvas width="720" height="1280" aria-label="Collect gold and dodge red hunters. Drag or use arrows or WASD."></canvas>
+<section><h1><strong>NEON</strong>COLLECTOR</h1><button>PLAY</button><p>DRAG TO MOVE · WASD / ↑←↓→</p></section>
+</main><script type="module" src="./game.js"></script></body></html>

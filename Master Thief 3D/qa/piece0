@@ -1,0 +1,201 @@
+// Master Thief 3D — one-screen capers. Bank the bag at the green gate.
+function run(mode){
+const T=window.THREE, root=document.querySelector('main'), ui=document.querySelector('#ui'), joy=document.querySelector('#joy'), cfg=window.gameConfig
+lib.showGameParameters({name:'Heist',params:{
+ 'Run speed':{key:'speed',type:'slider',min:3,max:7,step:.1},
+ 'Seconds to capture':{key:'exposure',type:'slider',min:.6,max:2,step:.05},
+ 'Guard speed':{key:'patrol',type:'slider',min:1,max:3,step:.05}}})
+let scale
+function resize(){scale=Math.min(innerWidth/720,innerHeight/1280);root.style.transform='translate(-50%,-50%) scale('+scale+')'}
+resize();window.addEventListener('resize',resize)
+const renderer=new T.WebGLRenderer({alpha:true,antialias:true}),scene=new T.Scene(),camera=new T.OrthographicCamera(-6.9,6.9,12.2667,-12.2667,.1,100)
+renderer.setSize(720,1280);root.prepend(renderer.domElement)
+// The art and plans use the original 12 x 18 grid. Convert to world units
+// once so travel distances grow while movement speed and sight range stay fixed.
+const roomScale=14/12, exitZ=8.45*roomScale, startZ=7.25*roomScale
+const limitX=5.43*roomScale, north=8.34*roomScale, south=8.52*roomScale
+camera.zoom=1/roomScale;camera.updateProjectionMatrix()
+const px=720/(camera.right-camera.left)*camera.zoom,pz=px*.8
+camera.position.set(0,32,24);camera.lookAt(0,0,0)
+scene.add(new T.HemisphereLight(0xfffaff,0x9693ff,1.76))
+const sun=new T.DirectionalLight(0xfff3d9,2.18);sun.position.set(-5,10,4);scene.add(sun)
+const cube=new T.BoxGeometry(),ball=new T.DodecahedronGeometry(.5),gem=new T.OctahedronGeometry(.5),tube=new T.CylinderGeometry(.5,.5,1,12), mats={}
+function group(parent,x=0,y=0,z=0){let a=new T.Group();parent.add(a);a.position.set(x,y,z);return a}
+function mesh(p,geo,c,x,y,z,w,h,d){
+ let glow=c[0]==='!',key=c
+ let mat=mats[key]??=new (glow?T.MeshBasicMaterial:T.MeshLambertMaterial)({color:glow?c.slice(1):c,...(glow?{}:{flatShading:true})})
+ let a=new T.Mesh(geo,mat);p.add(a);a.userData.dynamic=true;a.layers.set(1);a.position.set(x,y,z);a.scale.set(w,h,d);return a
+}
+const box=(p,c,...v)=>mesh(p,cube,c,...v),orb=(p,c,...v)=>mesh(p,ball,c,...v),pi=Math.PI,rand=Math.random,dist=Math.hypot
+// Combine opaque scenery into a single vertex-colored draw.
+function batch(p){
+ let vertices=[],normals=[],colors=[],v=new T.Vector3(),n=new T.Matrix3()
+ p.updateMatrixWorld(true)
+ p.traverse(a=>{
+ if(!a.isMesh)return
+ let g=a.geometry,m=a.matrixWorld,c=a.material.color;n.getNormalMatrix(m)
+ for(let i=0;i<(g.index?.count||g.attributes.position.count);i++){
+ let j=g.index?g.index.getX(i):i
+ v.fromBufferAttribute(g.attributes.position,j).applyMatrix4(m);vertices.push(v.x,v.y,v.z)
+ v.fromBufferAttribute(g.attributes.normal,j).applyNormalMatrix(n);normals.push(v.x,v.y,v.z);colors.push(c.r,c.g,c.b)
+ }})
+ p.clear();let g=new T.BufferGeometry()
+ for(let [k,d] of Object.entries({position:vertices,normal:normals,color:colors}))g.setAttribute(k,new T.Float32BufferAttribute(d,3))
+ p.add(new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true})))
+}
+const navy='#181c40',black='#11132b',gold='#ffb523',mint='#48ffd1',white='#fffbec',rose='#ff285e'
+const sites=[
+ ['Coral Villa','#ffd19b','#eeac80','#1ba6a2','#fa5061',[[ -2.9,4,3.8,.65],[2.9,3,3.8,.65],[0,.2,.7,3.4],[-3,-3,3,.7],[3,-4,3,.7],[0,-6,2.3,.7]]],
+ ['Moon Gallery','#adc8f7','#9baee2','#6651ab','#ed4679',[[-3.3,4,.7,3],[2.4,4,3.6,.7],[-.7,1,3.4,.7],[3,-.4,.7,3],[-3.7,-2.5,.7,3],[0,-4,3.7,.7],[4,-6,2,.7]]],
+ ['Royal Mint','#92dace','#7bc8c2','#31559c','#ed7542',[[0,5,3,.7],[-3.5,2,.7,3],[3.5,2,.7,3],[0,.2,2,.7],[-2.8,-3,3,.7],[2.8,-3,3,.7],[0,-5.7,.7,2.5]]]]
+let world,decor,hero,loot,watch,blocks,lasers,particles,level=0,phase='loading',clock=0,bag=0,count=0,heat=0,cloak=0,cool=0,seen=false,muted=false
+let stage=1,job=0,cards=0,vault=false,stake=0,streak=0,chain=0,notice='',noticeUntil=0,layoutId=0,lock,usedCloak=false
+const ring=new T.TorusGeometry(.61,.052,6,24)
+let save={bank:0,total:0,best:0,levels:[0,0,0]},keys={},stick=null,ax=0,az=0,audio
+// Decode the small effects once. Start audio only on a user gesture.
+const clips={},volumes={pocket:.39,vault_open:.46,gem_chime:.48,loot_pop:.43,vanish:.4,alarm:.34,heist_failed:.63,escape:.54,night_shift:.19}
+let music,bus,track,active=false
+if(mode==='play'){
+ try{
+ audio=new AudioContext()
+ bus=audio.createGain();bus.connect(audio.destination)
+ track=audio.createGain();track.connect(bus)
+ for(let id of Object.keys(volumes)){
+  const asset=lib.getAsset(id)
+  if(!asset?.url)continue
+  fetch(asset.url).then(r=>r.arrayBuffer()).then(b=>audio.decodeAudioData(b)).then(buffer=>{
+   let start=0,peak=.04
+   if(id!=='night_shift'){
+    const a=buffer.getChannelData(0)
+    while(start<a.length&&Math.abs(a[start])<.012)start++
+    for(let i=0;i<a.length;i+=3)peak=Math.max(peak,Math.abs(a[i]))
+    start=Math.max(0,start/buffer.sampleRate-.009)
+   }
+   clips[id]={buffer,start,level:volumes[id]*(id==='night_shift'?1:Math.min(3,.83/peak))}
+   if(id==='night_shift')startMusic()
+  }).catch(()=>lib.log('Audio unavailable '+id))
+ }
+ }catch{}
+}
+function mix(){
+ if(!bus)return
+ bus.gain.setTargetAtTime(muted||document.hidden?0:1,audio.currentTime,.025)
+ track.gain.setTargetAtTime(phase==='play'?volumes.night_shift:.055,audio.currentTime,.12)
+}
+function startMusic(){
+ if(!active||music||!clips.night_shift)return
+ music=audio.createBufferSource();music.buffer=clips.night_shift.buffer;music.loop=true
+ music.connect(track);mix();music.start()
+}
+function sound(){
+ if(!audio||mode==='edit')return
+ active=true
+ if(audio.state==='suspended')audio.resume().catch(()=>{})
+ startMusic()
+}
+function fx(id,rate=1){
+ const clip=clips[id]
+ if(muted||!clip||!active)return
+ const source=audio.createBufferSource(),gain=audio.createGain(),now=audio.currentTime
+ source.buffer=clip.buffer;source.playbackRate.value=rate
+ const duration=Math.min((clip.buffer.duration-clip.start)/rate,({loot_pop:.48,alarm:.62,vanish:1.04})[id]||2)
+ if(duration<=0)return
+ gain.gain.value=clip.level;gain.gain.setValueAtTime(clip.level,now+duration*.72)
+ gain.gain.linearRampToValueAtTime(0,now+duration)
+ source.connect(gain).connect(bus);source.start(now,clip.start);source.stop(now+duration)
+}
+document.addEventListener('visibilitychange',mix)
+root.addEventListener('pointerdown',sound,true)
+window.addEventListener('keydown',sound)
+// A baked floor keeps soft shadows, parquet, rugs and pools of light off the frame budget.
+const surface=document.createElement('canvas')
+surface.width=768;surface.height=1152
+const floorTexture=new T.CanvasTexture(surface);floorTexture.colorSpace=T.SRGBColorSpace
+const floorMesh=new T.Mesh(new T.PlaneGeometry(12,18),new T.MeshBasicMaterial({map:floorTexture}))
+floorMesh.scale.set(roomScale,roomScale,1);floorMesh.rotation.x=-pi/2;scene.add(floorMesh)
+function paintFloor(){
+ const c=surface.getContext('2d')
+ c.setTransform(64,0,0,64,384,576)
+ function rect(color,x,z,w,d){c.fillStyle=color;c.fillRect(x-w/2,z-d/2,w,d)}
+ function trim(color,x,z,w,d,t=.032){c.strokeStyle=color;c.lineWidth=t;c.strokeRect(x-w/2,z-d/2,w,d)}
+ function pool(x,z,r,color){
+ const g=c.createRadialGradient(x,z,0,x,z,r);g.addColorStop(0,color);g.addColorStop(1,'rgba(9,8,36,0)');rect(g,x,z,2*r,2*r)}
+ rect(['#754343','#383c6b','#284755'][level],0,0,12,18)
+ if(!level){
+ for(let j=0;j<36;j++)for(let i=-1;i<6;i++){
+ let x=i*2.35-6+(j%3)*.775,z=j*.5-8.75
+ rect(['#ca8564','#cc8869','#d89671','#d58e68','#de9b76'][Math.floor(rand()*5)],x,z,2.34,.491)
+ rect('#ffd9ac66',x,z-.227,2.32,.022)
+ for(let k=0;k<6;k++)rect('#76434321',x+rand()*1.45-.725,z+rand()*.39-.19,rand()*.78,.013)
+ }}else{
+ for(let i=0;i<8;i++)for(let j=0;j<12;j++){
+ let x=i*1.5-5.25,z=j*1.5-8.25
+ rect(level===1?((i+j)%2?'#868ec1':'#929dcc'):((i+j)%2?'#6caa9d':'#78b5aa'),x,z,1.485,1.485)
+ trim('#ffffff35',x,z,1.44,1.44,.019)
+ c.save();c.translate(x+.75,z+.75);c.rotate(pi/4);rect(level===1?'#e1ccfa':'#ffce87',0,0,.12,.12);c.restore()
+ }}
+ for(let [x,z,w,d] of [[0,6.99,4.96,2.44],[0,-7.15,7.3,3.55]]){
+ let col=['#982941','#553897','#144f57'][level]
+ rect('#27193899',x,z+.06,w+.11,d+.1);rect(col,x,z,w,d)
+ trim('#ffca77',x,z,w-.19,d-.19,.06);trim('#ffe4ac99',x,z,w-.4,d-.4)
+ for(let i=-1;i<=1;i++){c.save();c.translate(x+i*1.08,z);c.rotate(pi/4)
+ trim('#ffd89542',0,0,1.06,1.06,.054);trim('#ffd89533',0,0,.74,.74,.036);c.restore()}
+ for(let i of [-1,1])for(let j of [-1,1])rect('#ffd584',x+i*(w/2-.23),z+j*(d/2-.23),.23,.23)
+ }
+ trim('#ffdda458',0,0,10.96,16.9,.055);trim('#54315155',0,0,10.8,16.72)
+ for(let [x,z,w,d] of [...blocks,[0,-9,12,.5],[6,0,.5,18],[-6,0,.5,18],[0,9,12,.25]]){
+ c.save();c.shadowColor='#180f39ad';c.shadowBlur=26;c.shadowOffsetY=12
+ rect('#241a3e',x,z,w,d);c.restore()
+ rect('#20143942',x+.08,z+.13,w+.09,d+.12)
+ }
+ for(let x of [-4,0,4])pool(x,-8.6,3.5,'#ffec9bb0')
+ for(let x of [-5.9,5.9])for(let z of [-5.8,0,5.8])pool(x,z,2.8,'#ffdb8799')
+ pool(0,8.48,2,'#46ffe3a8')
+ floorTexture.needsUpdate=true
+}
+// One instanced draw per primitive and lighting model for moving figures and prizes.
+const streams=new Map(),ink=new T.Color(),spectral=new T.Color('#00e5ee')
+function streamMesh(o,ghost=false){
+ if(o===hero.body&&cloak)ghost=true
+ if(!o.visible)return
+ if(o.isMesh&&o.userData.dynamic){
+ const key=o.geometry.id*2+Number(o.material.isMeshBasicMaterial||false)
+ let s=streams.get(key)
+ if(!s){
+ const material=key%2?new T.MeshBasicMaterial():new T.MeshLambertMaterial({flatShading:true})
+ s=new T.InstancedMesh(o.geometry,material,384);s.frustumCulled=false;s.count=0;s.instanceMatrix.setUsage(T.DynamicDrawUsage);streams.set(key,s);scene.add(s)}
+ let i=s.count++
+ s.setMatrixAt(i,o.matrixWorld);s.setColorAt(i,ghost?ink.copy(o.material.color).lerp(spectral,.42+.14*Math.sin(clock*10)):o.material.color)
+ }
+ for(let a of o.children)streamMesh(a,ghost)
+}
+function render(){
+ for(let s of streams.values())s.count=0
+ world.updateMatrixWorld(true)
+ streamMesh(world)
+ for(let s of streams.values()){s.visible=s.count>0;if(s.count){s.instanceMatrix.needsUpdate=true;s.instanceColor.needsUpdate=true}}
+ renderer.render(scene,camera)
+}
+const soft=document.createElement('canvas');soft.width=soft.height=64
+const brush=soft.getContext('2d'),fade=brush.createRadialGradient(32,32,1,32,32,31)
+fade.addColorStop(0,'#1b1030bf');fade.addColorStop(.52,'#1b10308c');fade.addColorStop(1,'#1b103000')
+brush.fillStyle=fade;brush.fillRect(0,0,64,64)
+const shade=new T.MeshBasicMaterial({map:new T.CanvasTexture(soft),transparent:true,depthWrite:false}),plane=new T.PlaneGeometry(1,1)
+function shadow(p,w=1){
+ const s=new T.Mesh(plane,shade);p.add(s);s.rotation.x=-pi/2;s.position.set(.05,.024,.09);s.scale.set(w*1.62,w*1.23,1)
+}
+function person(x,z,guard){
+ let p=group(world,x,0,z),b=group(p),suit=guard?'#315be0':'#303363',head=group(b,0,1.37,0)
+ p.scale.setScalar(1.075);shadow(p,1.28);p.body=b;p.legs=[];p.arms=[];p.head=head
+ for(let side of [-1,1]){
+ let foot=group(b,side*.195,.46,0),arm=group(b,side*.414,.87,0)
+ orb(foot,navy,0,-.17,0,.32,.5,.34);orb(foot,black,0,-.32,.08,.37,.31,.52)
+ orb(arm,suit,0,-.135,0,.31,.51,.36);orb(arm,black,0,-.37,.13,.32,.32,.33)
+ p.arms.push(arm);p.legs.push(foot)}
+ orb(b,suit,0,.72,0,.93,.97,.79)
+ mesh(b,tube,black,0,.56,0,.88,.14,.76);box(b,gold,0,.56,.4,.21,.15,.06)
+ orb(head,guard?'#ffb580':navy,0,0,0,1.29,1.18,1.17)
+ orb(head,black,0,.04,.39,1.21,.68,.61)
+ for(let side of [-1,1])box(head,guard?'!#cdedff':'!#72fff1',side*.215,.087,.672,.2,.207,.064).rotation.z=side*.19
+ if(guard){
+ mesh(head,tube,suit,0,.51,0,1.22,.36,1.15);box(head,navy,0,.37,.46,1.11,.

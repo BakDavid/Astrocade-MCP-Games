@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="SkulHunter">
+  <meta name="description" content="Play Yokai Blade: Shattered Seals, a folklore action-survival game. Gather blades and power-ups, face yokai and warlords, and restore four Moon Seals.">
+  <meta name="keywords" content="Yokai Blade, Japanese folklore game, yokai survival action, blade-ring combat, ninja arcade game, power-ups, boss battles, mobile action game">
+  <meta name="robots" content="index,follow">
+  <meta name="application-name" content="Yokai Blade: Shattered Seals">
+  <meta name="theme-color" content="#211b36">
+  <meta name="color-scheme" content="dark">
+  <link rel="preconnect" href="https://d2oir5eh8rty2e.cloudfront.net" crossorigin>
+  <link rel="dns-prefetch" href="//d2oir5eh8rty2e.cloudfront.net">
+  <link rel="preload" as="image" href="https://d2oir5eh8rty2e.cloudfront.net/assets/images/90641175fe2d466e8d838b34092c1226.webp" crossorigin="anonymous">
+  <link rel="preload" as="image" href="https://d2oir5eh8rty2e.cloudfront.net/assets/images/0a5227dc4fcb43bca7e1f7656f74f761.webp" crossorigin="anonymous">
+  <link rel="preload" as="image" href="https://d2oir5eh8rty2e.cloudfront.net/assets/images/23297885a3b941598a2e96f0b7f8e510.webp" crossorigin="anonymous">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:site_name" content="Astrocade">
+  <meta property="og:title" content="Yokai Blade: Shattered Seals">
+  <meta property="og:description" content="Spin a ring of blades, gather power-ups, and battle yokai and awakened warlords across four folklore-inspired arenas.">
+  <meta property="og:image" content="https://d2oir5eh8rty2e.cloudfront.net/assets/images/a3bd183d540644f38865d3378cfc633d.webp">
+  <meta property="og:image:type" content="image/webp">
+  <meta property="og:image:alt" content="Yokai Blade: Shattered Seals game cover">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Yokai Blade: Shattered Seals">
+  <meta name="twitter:description" content="Collect blades and power-ups, outfight yokai, and reclaim four Moon Seals in a fast folklore survival adventure.">
+  <meta name="twitter:image" content="https://d2oir5eh8rty2e.cloudfront.net/assets/images/a3bd183d540644f38865d3378cfc633d.webp">
+  <meta name="twitter:image:alt" content="Yokai Blade: Shattered Seals game cover">
+  <title>Yokai Blade: Shattered Seals</title>
+  <style>
+    html, body, main { margin: 0; width: 100%; height: 100%; }
+    body { overflow: hidden; background: #211b36; }
+    main { position: relative; }
+    canvas#game { display: block; width: 100vw; height: 100vh; touch-action: none; outline: none; }
+    canvas#game:focus-visible { outline: 3px solid #ffc342; outline-offset: -3px; }
+    #accessible-play { position: absolute; z-index: 2; left: 50%; top: 73.5%; transform: translate(-50%, -50%); width: min(360px, calc(100vw - 56px)); height: min(112px, max(88px, 10.5vh)); border: 0; border-radius: 30px; background: transparent; color: transparent; cursor: pointer; touch-action: manipulation; }
+    #accessible-play:focus-visible { outline: 4px solid #fff4d5; outline-offset: 5px; box-shadow: 0 0 18px rgba(255,195,66,.8); }
+    #accessible-play[hidden] { display: none; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  </style>
+</head>
+<body>
+  <main aria-label="Yokai Blade: Shattered Seals game">
+    <h1 class="visually-hidden">Yokai Blade: Shattered Seals</h1>
+    <canvas id="game" width="720" height="1280" role="application" tabindex="0"
+      aria-label="Yokai Blade: Shattered Seals, a folklore blade-ring survival game. Move, collect blades and power-ups, and reclaim four Moon Seals."
+      aria-describedby="game-accessibility-help">
+      Yokai Blade: collect blades and power-ups, defeat yokai, and reclaim four Moon Seals. Press Enter or Space to begin.
+    </canvas>
+    <button id="accessible-play" type="button" aria-label="Play Yokai Blade: Shattered Seals" aria-describedby="game-accessibility-help" aria-keyshortcuts="Enter Space" hidden disabled>Play Yokai Blade</button>
+    <p id="game-accessibility-help" class="visually-hidden">Move with the arrow keys or WASD, or use the on-screen joystick. Your orbiting blades attack automatically; blade clashes can break blades. Collect floating blade bubbles to grow your ring, and colored power-ups for temporary speed, damage, or health regeneration. Follow power-up markers on the minimap. Dash with Space, Shift, or J, or tap the large dash button. Defeat yokai, rivals, and regional warlords to reclaim four Moon Seals. Falling costs half your blades, but you respawn and keep playing. This game includes stylized cartoon combat.</p>
+    <p id="game-announcer" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></p>
+  </main>
+  <script type="module" src="./game.js"></script>
+</body>
+</html>

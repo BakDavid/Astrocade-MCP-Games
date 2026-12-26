@@ -1,0 +1,25 @@
+const {chromium}=require('playwright');
+(async()=>{
+let b=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+try{
+let p=await b.newPage({viewport:{width:396,height:704},hasTouch:true})
+p.on('pageerror',e=>console.log(e.message));p.on('console',m=>console.log(m.text().slice(0,125)))
+p.setDefaultTimeout(4000)
+await p.goto(require('url').pathToFileURL(process.cwd()+'/Master Thief 3D/Play.html').href)
+await p.screenshot({path:'Master Thief 3D/qa/load.png'})
+await p.waitForSelector('#cloak');await p.screenshot({path:'Master Thief 3D/qa/start.png'})
+await p.touchscreen.tap(261,490);await p.waitForTimeout(900)
+console.log(await p.locator('body').innerText());await p.screenshot({path:'Master Thief 3D/qa/cash.png'})
+await p.tap('#cloak');await p.waitForTimeout(120);console.log(await p.locator('body').innerText())
+await p.tap('#pause');await p.tap('#resume')
+let x=await p.locator('#guide').evaluate(a=>parseFloat(a.style.left)*.55)
+await p.touchscreen.tap(x,159);await p.waitForTimeout(740);await p.screenshot({path:'Master Thief 3D/qa/path.png'})
+p.setDefaultTimeout(15000)
+await p.waitForFunction(()=>document.querySelector('#exit.open'))
+await p.tap('#cloak');await p.touchscreen.tap(198,544)
+await p.waitForSelector('#next')
+console.log(await p.locator('body').innerText())
+await p.waitForTimeout(700);await p.screenshot({path:'Master Thief 3D/qa/clear.png'});await p.tap('#bank');await p.waitForTimeout(560);await p.screenshot({path:'Master Thief 3D/qa/finalbank.png'});await p.tap('#again');await p.waitForTimeout(300);await p.screenshot({path:'Master Thief 3D/qa/second.png'})
+await p.tap('#floor');await p.waitForTimeout(450);await p.screenshot({path:'Master Thief 3D/qa/stars.png'});await p.reload();await p.waitForSelector('#cloak');console.log(await p.locator('body').innerText())
+}finally{await b.close()}
+})()

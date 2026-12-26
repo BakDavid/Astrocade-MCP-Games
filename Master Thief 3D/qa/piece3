@@ -1,0 +1,197 @@
+ath d="M43 83a37 37 0 0174 0" fill="#b5a3ff"/><path d="M80 47q-28 15-22 36h44q6-21-22-36" fill="#837bfa"/><path fill="#ffe488" d="M80 17l5 11 12 3-12 5-5 11-5-11-12-5 12-3z"/><path fill="#ece1ff" d="M8 78h144v10H8zM53 88h54v56H53z"/><path fill="#332965" d="M66 144v-32a14 14 0 0128 0v32"/><path fill="#8deafa" d="M22 99h19v31H22zM119 99h19v31h-19z"/>',
+ '<path fill="#19797d" d="M24 64h112v76H24z"/><path fill="#ffe09a" d="M8 66l72-41 72 41zM12 69h136v9H12zM12 137h136v9H12z"/><path stroke="#bafbd5" stroke-width="14" d="M32 79v57M55 79v57M105 79v57M128 79v57"/><circle cx="80" cy="52" r="11" fill="#ffab23"/><path fill="#163853" d="M69 135V98h22v37z"/>'
+ ][i]
+ return '<svg viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="85" r="72" fill="#fff" opacity=".1"/><ellipse cx="80" cy="145" rx="76" ry="10" fill="#101637" opacity=".6"/>'+art+'</svg>'
+}
+function levels(page=Math.floor((stage-1)/9)){
+ phase='levels'
+ const max=Math.max(9,save.high||1,save.floor||1,stage)
+ const pages=Math.ceil(max/9)
+ let rows=''
+ for(let i=0;i<3;i++){
+ let row=''
+ for(let k=1;k<=3;k++){
+ let n=page*9+i*3+k
+ row+='<button id="level'+n+'" aria-label="Floor '+n+'" class="level '+(stage===n?'current':'')+'" '+(n>max?'disabled':'')+'>'+(n>max?'&#128274;':n)+(save.cleared?.includes(n)?medals(save.medals?.[n]||1):'')+'</button>'}
+ rows+='<section class="district d'+i+'">'+landmark(i)+'<div><strong>'+sites[i][0]+'</strong><div class="route">'+row+'</div></div></section>'}
+ const map=modal('map')
+ if(!el('places')){
+ map.innerHTML='<header class="row"><h2>Heists</h2><button id="back" aria-label="Close">×</button></header><div id="places"></div>'+(pages>1?'<div class="row">'+btn('prev','‹')+'<small id="pageNo"></small>'+btn('more','›')+'</div>':'')
+ bind('back',resume)
+ }
+ el('places').innerHTML=rows
+ el('veil').onclick=e=>{if(e.target===el('veil'))resume()}
+ if(pages>1){
+ el('pageNo').textContent=(page+1)+' / '+pages
+ el('prev').disabled=page===0;el('more').disabled=page+1>=pages
+ bind('prev',()=>levels(page-1));bind('more',()=>levels(page+1))
+ }
+ for(let n=page*9+1;n<=Math.min(max,page*9+9);n++)bind('level'+n,()=>{
+ if(n===stage)return resume()
+ function choose(){
+  stake=streak=0;save.floor=n;persist();begin(n)
+ }
+ if(!stake&&!bag)return choose()
+ dialog('Switch?', '<b>Lose '+cash(stake+bag)+'?</b>'+btn('stay','KEEP PLAYING','primary')+btn('switch','Go to floor '+n))
+ bind('stay',resume);bind('switch',choose)
+ })
+}
+function pause(){
+ phase='pause';dialog('Paused',medals((vault?1:0)|(!seen?2:0)|(count===loot.length?4:0),true)+'<div class="stats">'+count+'/'+loot.length+' loot　•　Best '+cash(save.best)+'</div>'+btn('resume','RESUME','primary')+btn('pick','Floors')+btn('mute','Sound <span class="switch"></span>'))
+ bind('resume',resume);bind('pick',()=>levels());const mute=el('mute');mute.setAttribute('role','switch');mute.setAttribute('aria-checked',String(!muted))
+ bind('mute',()=>{muted=!muted;save.muted=muted;mute.setAttribute('aria-checked',String(!muted));mix();persist()})}
+function begin(n){stage=n;resetInput();setup();phase='play';hud()}
+function restart(){stake=streak=0;begin(save.floor||1)}
+const milestones=[100,325,650,1100,1800,2750,4000,5500,7500,10000,13500,18000,24000,31000,40000]
+function shower(){
+ for(let i=0;i<24;i++){
+ const c=document.createElement('span')
+ c.className='confetti'
+ c.style.cssText='left:'+(i%2?93:7)+'%;background:'+['#ffcd41','#6affde','#ff6081','#b088ff'][i%4]
+ ui.append(c)
+ const sign=i%2?-1:1,dx=(80+rand()*380)*sign
+ c.animate([{transform:'translate(0,0) rotate(0deg)'},{transform:'translate('+dx*.58+'px,-'+(100+rand()*300)+'px) rotate(180deg)',offset:.42},{transform:'translate('+dx+'px,400px) rotate(570deg)',opacity:0}],{duration:900+rand()*480,easing:'ease-out'}).onfinish=()=>c.remove()
+ }}
+function bankRun(amount){
+ save.bank+=amount;save.total+=amount;save.best=Math.max(save.best,amount)
+ let upgrades=[]
+ milestones.forEach((v,i)=>{if(save.total>=v&&save.levels[i%3]<Math.floor(i/3)+1){save.levels[i%3]++;upgrades.push(['Faster shoes','Longer reach','Longer cloak'][i%3])}})
+ persist();lib.addPlayerScoreToLeaderboard?.(save.best).catch(()=>{})
+ let k=milestones.filter(v=>save.total>=v).length,base=milestones[k-1]||0
+ let meter=k===milestones.length?'<i>Max gear</i>':'<div><div class="row"><small>'+['Speed','Reach','Cloak'][k%3]+' ↑</small><small>'+cash(milestones[k]-save.total)+' left</small></div><div class="meter"><div style="width:'+100*(save.total-base)/(milestones[k]-base)+'%"></div></div></div>'
+ dialog('Banked!','<b class="amount">+'+cash(amount)+'</b>'+(upgrades.length?'<i>'+[...new Set(upgrades)].join(' · ')+'</i>':'')+meter+btn('again','Floor '+(save.floor||1),'primary'))
+ shower();bind('again',restart)
+}
+function finish(win){
+ phase='result';resetInput()
+ if(!win){
+ root.animate([{marginLeft:"-7px"},{marginLeft:"6px"},{marginLeft:"-3px"},{marginLeft:"0px"}],{duration:186});fx('heist_failed');dialog('Caught!','<b>Lost '+cash(stake+bag)+'</b>'+btn('again','RETRY ','primary'))
+ bind('again',()=>{stake=streak=0;begin(stage)});return}
+ let amount=stake+Math.round(bag*(1+(seen?0:.25)+(count===loot.length?.5:0)))
+ fx('escape')
+ if(!vault)return bankRun(amount)
+ const earned=1+(!seen?2:0)+(count===loot.length?4:0),before=starsTotal()
+ save.medals??={};save.medals[stage]=(save.medals[stage]||0)|earned
+ const styleUp=before<18&&Math.floor(before/6)<Math.floor(starsTotal()/6)
+ save.taught=true;save.floor=stage+1;save.high=Math.max(save.high||1,save.floor)
+ save.cleared??=[];if(!save.cleared.includes(stage))save.cleared.push(stage);persist()
+ dialog('Floor clear',medals(earned,true)+'<b class="amount">'+cash(amount)+'</b>'+(styleUp?'<i>New scarf unlocked!</i>':'')+btn('next','Floor '+(stage+1)+'　+'+(Math.min(5,streak+1)*25)+'%','primary')+btn('bank','Bank now'))
+ shower();bind('next',()=>{stake=amount;streak++;begin(stage+1)})
+ bind('bank',()=>bankRun(amount))
+}
+let lastGrab=-99,grace=2.4
+function reward(x,z,payout,id){
+ fx(id,id==='loot_pop'?1+(chain-1)*.065:1)
+ let label=document.createElement('div');label.className='gain';label.textContent=(id==='pocket'?'Swipe!  ':'')+'+'+cash(payout)
+ label.style.left=360+clamp(x*px,-250,250)+'px';label.style.top=525+z*pz+'px';ui.append(label);setTimeout(()=>label.remove(),860)
+ el('money').animate([{scale:'1'},{scale:'1.22',offset:.35},{scale:'1'}],{duration:280})
+ const brilliant=id==='gem_chime'||id==='vault_open'
+ for(let i=0;i<(brilliant?18:9);i++){
+ let p=mesh(world,gem,i%2?brilliant?'!#32fff8':'!#ffcc11':'!#fffdeb',x,.62,z,.2,.3,.2)
+ particles.push({p,u:rand()*5-2.5,v:rand()*5-2.5,t:0})}
+}
+function play(dt){
+ clock+=dt;cool=Math.max(0,cool-dt);cloak=Math.max(0,cloak-dt)
+ move(dt)
+ let h=hero.position
+ hero.aura.visible=!!cloak;hero.body.scale.setScalar(cloak?.84:1);hero.pack.scale.setScalar(.76+.38*count/loot.length);hero.aura.scale.x=hero.aura.scale.y=1.55+.18*Math.sin(clock*12)
+ if(denied&&dist(h.x-loot[1].x,h.z-loot[1].z)>1.9)denied=false
+ let risk=patrol(dt)
+ if(risk){if(!heat)fx("alarm");seen=true}
+ heat=Math.max(0,heat+dt*(risk?risk/cfg.exposure:-1.32))
+ if(stage===1&&!save.taught&&!usedCloak&&heat>.73&&grace>0){grace-=dt;heat=.73}
+ if(heat>=1)return finish(false)
+ for(let l of loot)if(l.p.visible&&dist(h.x-l.x,h.z-l.z)<.87*(1+save.levels[1]*.2)&&ray(h.x,h.z,l.x-h.x,l.z-h.z,2)>=1){
+ if(l.type===2&&cards<job){
+ if(!denied){denied=true;el('caseUI').animate([{marginLeft:'0px'},{marginLeft:'-10px'},{marginLeft:'10px'},{marginLeft:'0px'}],{duration:240})}
+ continue}
+ if(l.type===3){cards++;if(cards===job){unlockedAt=clock;noticeUntil=0}caseBadge()}
+ if(l.type===2){vault=true;notify('◆ ✓');cool=0;cloak=Math.min(cloak,.48)}
+ chain=clock-lastGrab<2.8?Math.min(5,chain+1):1
+ let payout=Math.round(l.value*(1+(chain-1)*.15))
+ l.p.visible=false;bag+=payout;count++;lastGrab=clock;updateBag()
+ reward(l.x,l.z,payout,l.type===2?'gem_chime':l.type===3?'vault_open':'loot_pop')
+ }
+ particles=particles.filter(a=>{a.t+=dt;a.p.position.x+=a.u*dt;a.p.position.z+=a.v*dt;a.p.position.y+=dt*(5-a.t*18)
+ a.p.rotation.z+=dt*9;a.p.scale.setScalar(.24*(1-a.t/.64));if(a.t>.62){world.remove(a.p);return false}return true})
+ if(bag&&h.z>7.93*roomScale&&Math.abs(h.x)<1.22*roomScale)return finish(true)
+}
+// A tap follows a shortest path via cover corners. Dragging takes over immediately.
+let path=[],marker,vx=0,vz=0,stride=0,stepsPath=[],wisps=[],lastWisp=0
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
+function clearPoint(x,z,r=.32){
+ return blocks.every(([a,b,w,d])=>dist(Math.max(0,Math.abs(a-x)-w/2),Math.max(0,Math.abs(b-z)-d/2))>=r)
+}
+function route(x,z){
+ const h=hero.position
+ let goal={x:clamp(x,-limitX,limitX),z:clamp(z,-north,south)}
+ if(!clearPoint(goal.x,goal.z,.34)){
+ outer:for(let r=.1;r<=2;r+=.1)for(let i=0;i<32;i++){
+ let a=Math.atan2(h.z-z,h.x-x)+i*pi/16,u=x+r*Math.cos(a),v=z+r*Math.sin(a)
+ if(clearPoint(u,v,.35)&&Math.abs(u)<limitX&&Math.abs(v)<north){goal={x:u,z:v};break outer}}
+ }
+ let nodes=[{x:h.x,z:h.z,cost:0},goal]
+ for(let [a,b,w,d] of blocks)for(let i of [-1,1])for(let j of [-1,1]){
+ let u=a+i*(w/2+.39),v=b+j*(d/2+.39)
+ if(Math.abs(u)<limitX&&Math.abs(v)<north&&clearPoint(u,v,.35))nodes.push({x:u,z:v})}
+ function visible(a,b,len){
+ let steps=Math.ceil(len/.12)
+ for(let i=1;i<=steps;i++)if(!clearPoint(a.x+(b.x-a.x)*i/steps,a.z+(b.z-a.z)*i/steps,.317))return false
+ return true}
+ path=[];vx=vz=0
+ while(true){
+ let a=null
+ for(let n of nodes)if(!n.done&&n.cost!=null&&(!a||n.cost<a.cost))a=n
+ if(!a)break
+ if(a===goal){while(a.prev){path.unshift(a);a=a.prev}break}
+ a.done=true
+ for(let b of nodes)if(!b.done){
+ let len=dist(b.x-a.x,b.z-a.z)
+ if((b.cost==null||a.cost+len<b.cost)&&visible(a,b,len)){b.cost=a.cost+len;b.prev=a}}
+ }
+ marker.position.set(goal.x,.1,goal.z)
+}
+function motionFX(){
+ const h=hero.position
+ let x=h.x,z=h.z,n=0
+ if(path.length)for(let next of path){
+ const d=dist(next.x-x,next.z-z)
+ for(let t=.39;t<d-.18&&n<stepsPath.length;t+=.53){
+ let dot=stepsPath[n++];dot.visible=true;dot.position.set(x+(next.x-x)*t/d,.098,z+(next.z-z)*t/d)
+ }
+ x=next.x;z=next.z}
+ while(n<stepsPath.length)stepsPath[n++].visible=false
+ if(cloak&&clock-lastWisp>.04){
+ const p=wisps.find(o=>!o.visible)
+ if(p){p.visible=true;p.born=clock;p.position.set(h.x+rand()*.65-.325,.33,h.z+rand()*.5-.25);lastWisp=clock}}
+ for(let p of wisps)if(p.visible){
+ let t=(clock-p.born)/.4;p.visible=t<1;p.position.y=.32+t*.89;p.scale.setScalar(Math.max(0,.24*(1-t)))}
+}
+function move(dt){
+ const h=hero.position,ox=h.x,oz=h.z
+ let x=ax+Number(!!(keys.d||keys.arrowright))-Number(!!(keys.a||keys.arrowleft))
+ let z=az+Number(!!(keys.s||keys.arrowdown))-Number(!!(keys.w||keys.arrowup))
+ let len=dist(x,z),speed=cfg.speed*(1+.055*save.levels[0])
+ if(len>.01)path=[]
+ if(path.length){
+ let p=path[0],dx=p.x-h.x,dz=p.z-h.z,d=dist(dx,dz),step=Math.min(speed*dt,d)
+ h.x+=dx*step/(d||1);h.z+=dz*step/(d||1)
+ if(d<=step+.001)path.shift()
+ }else{
+ let k=1-Math.exp(-dt*(len?27:46))
+ vx+=(speed*x/Math.max(1,len)-vx)*k;vz+=(speed*z/Math.max(1,len)-vz)*k
+ h.x=clamp(h.x+vx*dt,-limitX,limitX);h.z=clamp(h.z+vz*dt,-north,south)
+ for(let [a,b,w,d] of blocks){
+ let dx=h.x-clamp(h.x,a-w/2,a+w/2),dz=h.z-clamp(h.z,b-d/2,b+d/2),r=dist(dx,dz)
+ if(r>0&&r<.32){h.x+=dx*(.32/r-1);h.z+=dz*(.32/r-1)}}
+ }
+ marker.visible=!!path.length
+ let dx=h.x-ox,dz=h.z-oz,travel=dist(dx,dz)
+ if(travel>.001){
+ let diff=Math.atan2(dx,dz)-hero.body.rotation.y
+ hero.body.rotation.y+=Math.atan2(Math.sin(diff),Math.cos(diff))*(1-Math.exp(-25*dt))
+ stride+=travel*3.4}
+ walk(hero,stride,travel>.002)
+}
+root.onpointerdown=e=>{
+ if(phase

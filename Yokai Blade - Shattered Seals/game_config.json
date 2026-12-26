@@ -1,0 +1,125 @@
+{
+  "player": {
+    "speed": 320,
+    "radius": 26,
+    "maxHp": 100,
+    "iframes": 0.6,
+    "pickupRadius": 90,
+    "maxBlades": 60,
+    "dashSpeed": 1100,
+    "dashTime": 0.18,
+    "dashCooldown": 0.25,
+    "respawnInvuln": 2.5,
+    "respawnPeace": 6,
+    "respawnKeep": 0.7,
+    "respawnMin": 4,
+    "stamina": 100,
+    "dashCost": 40,
+    "staminaRegen": 30,
+    "staminaDelay": 0.5,
+    "hpRegen": 5,
+    "regenDelay": 3
+  },
+  "blades": {
+    "count": 4,
+    "orbitRadius": 78,
+    "spinSpeed": 3.4,
+    "damage": 10,
+    "length": 56
+  },
+  "enemyBlades": {
+    "length": 46,
+    "damage": 10
+  },
+  "slime": {
+    "hp": 20,
+    "speed": 85,
+    "radius": 24,
+    "damage": 10,
+    "knockback": 1,
+    "blades": 2,
+    "bladeOrbit": 56,
+    "bladeSpin": 2.6
+  },
+  "bat": {
+    "hp": 8,
+    "speed": 165,
+    "radius": 18,
+    "damage": 6,
+    "knockback": 1.2,
+    "blades": 1,
+    "bladeOrbit": 44,
+    "bladeSpin": 5
+  },
+  "brute": {
+    "hp": 90,
+    "speed": 55,
+    "radius": 38,
+    "damage": 18,
+    "knockback": 0.3,
+    "blades": 5,
+    "bladeOrbit": 78,
+    "bladeSpin": 1.6
+  },
+  "spawn": {
+    "interval": 1.6,
+    "maxEnemies": 26
+  },
+  "pickups": {
+    "min": 30,
+    "bonusDrop": 1,
+    "rare": 0.14,
+    "epic": 0.05,
+    "legendary": 0.015,
+    "local": 14
+  },
+  "rival": {
+    "hp": 40,
+    "speed": 255,
+    "radius": 26,
+    "damage": 8,
+    "knockback": 0.6,
+    "blades": 2,
+    "bladeOrbit": 70,
+    "bladeSpin": 3.2,
+    "maxBlades": 24,
+    "startTime": 12,
+    "max": 3,
+    "interval": 8,
+    "bonusDrop": 2
+  },
+  "boss": {
+    "time": 180,
+    "every": 240,
+    "awakenAfter": 45,
+    "hp": 1800,
+    "hpGrowth": 1.45,
+    "speed": 80,
+    "radius": 70,
+    "damage": 30,
+    "blades": 14,
+    "bladeLength": 76,
+    "bladeOrbit": 140,
+    "bladeSpin": 1.6,
+    "bladeDur": 2,
+    "regen": 1.6,
+    "drop": 16,
+    "chargeEvery": 4,
+    "chargeSpeed": 520
+  },
+  "powerups": {
+    "spawnEvery": 24,
+    "lifetime": 28,
+    "duration": 12,
+    "speedMultiplier": 1.55,
+    "damageMultiplier": 1.8,
+    "regenPerSecond": 16,
+    "instantHeal": 12
+  },
+  "props": {
+    "crates": 4,
+    "crateHp": 60,
+    "pinataHp": 160,
+    "pinataEvery": 35
+  }
+}

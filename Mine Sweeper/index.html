@@ -1,0 +1,1778 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mine Sweeper</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>/* ===== CSS RESET ===== */
+
+body, html { 
+            margin: 0; 
+            padding: 0; 
+            width: 100%; 
+            height: 100%; 
+            overflow: hidden; 
+            touch-action: none; 
+            -ms-touch-action: none;
+            font-family: "Press Start 2P", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+* {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+/* ===== CSS CUSTOM PROPERTIES ===== */
+
+:root {
+            /* Animation Timings */
+            --transition-fast: 150ms;
+            --transition-normal: 300ms;
+            --transition-slow: 500ms;
+            
+            /* Easing Functions */
+            --ease-out: cubic-bezier(0.0, 0, 0.2, 1);
+            --ease-bounce: cubic-bezier(0.68, -0.6, 0.32, 1.6);
+            
+            /* Spacing Scale */
+            --space-xs: 8px;
+            --space-sm: 16px;
+            --space-md: 24px;
+            --space-lg: 32px;
+            --space-xl: 48px;
+            
+            /* Color Schemes */
+            --bg-color: #f0f0f0;
+            --cell-hidden: #d0d0d0;
+            --cell-revealed: #ffffff;
+            --cell-border: #999999;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --flag-color: #ff0000;
+            --mine-color: #333333;
+            --mine-triggered: #ff4444;
+            --button-bg: #4CAF50;
+            --button-hover: #45a049;
+        }
+
+/* Theme: Ocean */
+
+.theme-ocean {
+            --bg-color: #e3f2fd;
+            --cell-hidden: #90caf9;
+            --cell-revealed: #ffffff;
+            --cell-border: #64b5f6;
+        }
+
+/* Theme: Forest */
+
+.theme-forest {
+            --bg-color: #e8f5e9;
+            --cell-hidden: #81c784;
+            --cell-revealed: #ffffff;
+            --cell-border: #66bb6a;
+        }
+
+/* Theme: Sunset */
+
+.theme-sunset {
+            --bg-color: #fff3e0;
+            --cell-hidden: #ffb74d;
+            --cell-revealed: #ffffff;
+            --cell-border: #ffa726;
+        }
+
+/* ===== GAME CONTAINER ===== */
+
+#game-container { width: 100%; height: 100%; background: var(--bg-color); background-image: none; background-size: cover; background-position: center; background-attachment: fixed; display: flex; flex-direction: column; align-items: center; transition: background var(--transition-normal); }
+
+/* ===== TOP BAR ===== */
+
+#top-bar {
+            width: 100%;
+            padding: var(--space-sm);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            z-index: 10;
+        }
+
+.counter {
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--text-primary);
+            min-width: 96px;
+            min-height: 96px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+#restart-btn {
+            width: 96px;
+            height: 96px;
+            font-size: 48px;
+            background: var(--button-bg);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all var(--transition-fast) var(--ease-out);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: "Press Start 2P", cursive;
+        }
+
+#restart-btn:hover {
+            background: var(--button-hover);
+            transform: scale(1.05);
+        }
+
+#restart-btn:active {
+            transform: scale(0.95);
+        }
+
+/* ===== GRID CONTAINER ===== */
+
+#grid-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-sm);
+            width: 100%;
+        }
+
+#grid {
+            display: grid;
+            gap: 2px;
+            background: var(--cell-border);
+            padding: 2px;
+            border-radius: 8px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+        }
+
+/* ===== CELL STYLES ===== */
+
+.cell {
+            background: var(--cell-hidden);
+            border: none;
+            cursor: pointer;
+            font-size: 20px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-fast) var(--ease-out);
+            user-select: none;
+            position: relative;
+            border-radius: 4px;
+        }
+
+.cell.hidden {
+            background: var(--cell-hidden);
+            box-shadow: inset -2px -2px 4px rgba(0, 0, 0, 0.2),
+                        inset 2px 2px 4px rgba(255, 255, 255, 0.7);
+        }
+
+.cell.hidden:hover {
+            filter: brightness(1.1);
+        }
+
+.cell.hidden:active {
+            box-shadow: inset 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+.cell.revealed {
+            background: var(--cell-revealed);
+            cursor: default;
+            box-shadow: inset 0 0 2px rgba(0, 0, 0, 0.1);
+        }
+
+.cell.flagged {
+            background: var(--cell-hidden);
+        }
+
+.cell.mine {
+            background: var(--mine-triggered);
+        }
+
+.cell.wrong-flag {
+            background: var(--cell-revealed);
+        }
+
+.cell.long-pressing {
+            animation: longPressIndicator 500ms ease-out forwards;
+        }
+
+@keyframes longPressIndicator {
+            0% {
+                transform: scale(1);
+                filter: brightness(1);
+            }
+            50% {
+                transform: scale(0.95);
+                filter: brightness(1.2);
+            }
+            100% {
+                transform: scale(0.95);
+                filter: brightness(1.2);
+            }
+        }
+
+/* Number Colors - Rainbow */
+
+.cell[data-number="1"] { color: #0000ff; }
+
+.cell[data-number="2"] { color: #008000; }
+
+.cell[data-number="3"] { color: #ff0000; }
+
+.cell[data-number="4"] { color: #000080; }
+
+.cell[data-number="5"] { color: #800000; }
+
+.cell[data-number="6"] { color: #008080; }
+
+.cell[data-number="7"] { color: #000000; }
+
+.cell[data-number="8"] { color: #808080; }
+
+/* Number Colors - Monochrome */
+
+.monochrome .cell[data-number] {
+            color: var(--text-primary);
+        }
+
+/* ===== OVERLAY ===== */
+
+#overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            animation: fadeIn var(--transition-normal) var(--ease-out);
+        }
+
+#overlay.show {
+            display: flex;
+        }
+
+.overlay-content {
+            background: white;
+            padding: var(--space-xl);
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            animation: slideUp var(--transition-slow) var(--ease-bounce);
+        }
+
+.overlay-content h1 {
+            font-size: 48px;
+            margin: 0 0 var(--space-md) 0;
+            color: var(--text-primary);
+        }
+
+.overlay-content p {
+            font-size: 24px;
+            margin: 0 0 var(--space-lg) 0;
+            color: var(--text-secondary);
+        }
+
+.overlay-btn {
+            padding: var(--space-md) var(--space-xl);
+            font-size: 28px;
+            background: var(--button-bg);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all var(--transition-fast) var(--ease-out);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            min-width: 200px;
+            min-height: 96px;
+            font-family: "Press Start 2P", cursive;
+            letter-spacing: 1px;
+        }
+
+.overlay-btn:hover {
+            background: var(--button-hover);
+            transform: scale(1.05);
+        }
+
+.overlay-btn:active {
+            transform: scale(0.95);
+        }
+
+/* ===== ANIMATIONS ===== */
+
+@keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+@keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+@keyframes reveal {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+.cell.revealing {
+            animation: reveal var(--transition-fast) var(--ease-out);
+        }
+
+/* ===== EDIT MODE ===== */
+
+.edit-mode #grid {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+.edit-mode .cell {
+            cursor: default;
+        }
+
+/* ===== MENU SCREENS ===== */
+
+#menu-screen {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+#difficulty-screen {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+#leaderboard-screen {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+#game-screen {
+            background: var(--bg-color);
+            background-image: url("https://cdn.astrocade.com/assets/arcade_background.png") !important;
+            background-size: cover !important;
+            background-position: center !important;
+            background-attachment: fixed !important;
+            position: relative;
+        }
+
+.menu-content {
+            text-align: center;
+            animation: slideUp var(--transition-slow) var(--ease-bounce);
+        }
+
+.menu-content h1 {
+            font-size: 56px;
+            color: white;
+            margin: 0 0 var(--space-lg) 0;
+            text-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+.menu-content p {
+            font-size: 20px;
+            color: rgba(255, 255, 255, 0.9);
+            margin: 0 0 var(--space-xl) 0;
+        }
+
+.menu-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-md);
+            width: 100%;
+            max-width: 300px;
+        }
+
+.menu-btn { padding: var(--space-lg) var(--space-sm); font-size: 24px; background: white; color: #667eea; border: none; border-radius: 12px; cursor: pointer; transition: all var(--transition-fast) var(--ease-out); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2); font-weight: bold; min-height: 96px; font-family: "Press Start 2P", cursive; letter-spacing: 1px; white-space: normal; width: 100%; max-width: 400px; }
+
+.menu-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+.menu-btn:active {
+            transform: scale(0.95);
+        }
+
+.difficulty-content {
+            text-align: center;
+            animation: slideUp var(--transition-slow) var(--ease-bounce);
+        }
+
+.difficulty-content h1 {
+            font-size: 48px;
+            color: white;
+            margin: 0 0 var(--space-lg) 0;
+            text-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+.difficulty-buttons { display: flex; flex-direction: column; gap: var(--space-md); width: 100%; max-width: 700px; }
+
+.difficulty-btn {
+            padding: var(--space-lg) var(--space-xl);
+            font-size: 24px;
+            background: white;
+            color: #667eea;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all var(--transition-fast) var(--ease-out);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+            font-weight: bold;
+            min-height: 96px;
+            font-family: "Press Start 2P", cursive;
+            letter-spacing: 1px;
+            width: 100%;
+            text-align: center;
+        }
+
+.difficulty-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+.difficulty-btn:active {
+            transform: scale(0.95);
+        }
+
+.difficulty-btn.easy {
+            background: #4CAF50;
+            color: white;
+        }
+
+.difficulty-btn.normal {
+            background: #FF9800;
+            color: white;
+        }
+
+.difficulty-btn.hard {
+            background: #f44336;
+            color: white;
+        }
+
+.back-btn {
+            position: absolute;
+            top: var(--space-md);
+            left: var(--space-md);
+            padding: var(--space-md);
+            font-size: 32px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all var(--transition-fast) var(--ease-out);
+            min-width: 96px;
+            min-height: 96px;
+            z-index: 20;
+            font-family: "Press Start 2P", cursive;
+            letter-spacing: 1px;
+        }
+
+.back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+.back-btn:active {
+            transform: scale(0.95);
+        }
+
+/* ===== SCREEN MANAGEMENT ===== */
+
+.screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-lg);
+            z-index: 150;
+        }
+
+.screen.active {
+            display: flex;
+        }
+
+.menu-title {
+            font-size: 56px;
+            font-weight: bold;
+            color: white;
+            margin-bottom: var(--space-xl);
+            text-align: center;
+            text-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            font-family: "Press Start 2P", cursive;
+            letter-spacing: 2px;
+        }
+
+/* ===== DIFFICULTY SELECTION ===== */
+
+.difficulty-card {
+            background: white;
+            padding: var(--space-lg);
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            cursor: pointer;
+            transition: all var(--transition-fast) var(--ease-out);
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            width: 100%;
+        }
+
+.difficulty-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+        }
+
+.difficulty-card h3 {
+            font-size: 40px;
+            margin: 0 0 var(--space-sm) 0;
+            color: white;
+        }
+
+.difficulty-card p {
+            font-size: 24px;
+            margin: 0;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+.difficulty-card[data-difficulty="easy"] {
+            background: #4CAF50;
+        }
+
+.difficulty-card[data-difficulty="normal"] {
+            background: #FFD700;
+        }
+
+.difficulty-card[data-difficulty="hard"] {
+            background: #f44336;
+        }
+
+/* ===== LEADERBOARD ===== */
+
+.leaderboard-container {
+            width: 100%;
+            max-width: 800px;
+            max-height: 80vh;
+            background: white;
+            border-radius: 16px;
+            padding: var(--space-lg);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+.leaderboard-title {
+            font-size: 48px;
+            font-weight: bold;
+            color: var(--text-primary);
+            margin: 0 0 var(--space-lg) 0;
+            text-align: center;
+            font-family: "Press Start 2P", cursive;
+            letter-spacing: 1px;
+        }
+
+.leaderboard-tabs {
+            display: flex;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-lg);
+            justify-content: center;
+        }
+
+.leaderboard-tab {
+            padding: var(--space-md) var(--space-lg);
+            font-size: 20px;
+            background: #f0f0f0;
+            color: var(--text-secondary);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            font-weight: bold;
+            min-width: 100px;
+            font-family: "Press Start 2P", cursive;
+            letter-spacing: 1px;
+        }
+
+.leaderboard-tab:hover {
+            background: #e0e0e0;
+        }
+
+.leaderboard-tab.active {
+            background: #667eea;
+            color: white;
+        }
+
+.leaderboard-content {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            min-height: 300px;
+        }
+
+.leaderboard-entry {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            padding: var(--space-md);
+            margin-bottom: var(--space-sm);
+            background: var(--bg-color);
+            border-radius: 12px;
+            transition: all var(--transition-fast);
+        }
+
+.leaderboard-entry:hover {
+            background: #e8e8e8;
+        }
+
+.leaderboard-rank {
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--text-secondary);
+            min-width: 60px;
+            text-align: center;
+        }
+
+.leaderboard-rank.gold { color: #FFD700; }
+
+.leaderboard-rank.silver { color: #C0C0C0; }
+
+.leaderboard-rank.bronze { color: #CD7F32; }
+
+.leaderboard-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: var(--cell-border);
+        }
+
+.leaderboard-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            overflow: hidden;
+        }
+
+.leaderboard-name {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--text-primary);
+            margin: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+.leaderboard-score {
+            font-size: 24px;
+            color: var(--text-secondary);
+            margin: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+.loading-message {
+            text-align: center;
+            font-size: 28px;
+            color: var(--text-secondary);
+            padding: var(--space-xl);
+            margin-bottom: var(--space-lg);
+        }
+
+.your-rank {
+            text-align: center;
+            font-size: 24px;
+            color: var(--text-primary);
+            margin-top: var(--space-md);
+            padding: var(--space-md);
+            background: #e3f2fd;
+            border-radius: 12px;
+            font-weight: bold;
+            border-top: 2px solid #667eea;
+        }</style>
+</head>
+<body>
+    <div id="game-container">
+        <!-- Main Menu -->
+        <div id="menu-screen" class="screen active">
+            <h1 class="menu-title">MINESWEEPER</h1>
+            <div class="menu-buttons">
+                <button class="menu-btn" id="play-btn">PLAY</button>
+                <button class="menu-btn" id="leaderboard-btn">LEADERBOARD</button>
+            </div>
+        </div>
+
+        <!-- Difficulty Selection -->
+        <div id="difficulty-screen" class="screen">
+            <button class="back-btn" id="back-from-difficulty">Back</button>
+            <h1 class="menu-title">SELECT DIFFICULTY</h1>
+            <div class="menu-buttons">
+                <div class="difficulty-card" data-difficulty="easy">
+                    <h3>EASY</h3>
+                    <p>8x8 grid, 10 mines</p>
+                </div>
+                <div class="difficulty-card" data-difficulty="normal">
+                    <h3>NORMAL</h3>
+                    <p>12x12 grid, 25 mines</p>
+                </div>
+                <div class="difficulty-card" data-difficulty="hard">
+                    <h3>HARD</h3>
+                    <p>16x16 grid, 50 mines</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Leaderboard Screen -->
+        <div id="leaderboard-screen" class="screen">
+            <button class="back-btn" id="back-from-leaderboard">Back</button>
+            <div class="leaderboard-container">
+                <h2 class="leaderboard-title">LEADERBOARD</h2>
+                <div class="leaderboard-tabs">
+                    <button class="leaderboard-tab active" data-difficulty="easy">EASY</button>
+                    <button class="leaderboard-tab" data-difficulty="normal">NORMAL</button>
+                    <button class="leaderboard-tab" data-difficulty="hard">HARD</button>
+                </div>
+                <div class="leaderboard-content">
+                    <div id="leaderboard-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="game-screen" class="screen">
+            <button class="back-btn" id="back-from-game">Menu</button>
+            <div id="top-bar">
+                <div class="counter" id="mine-counter">💣 <span id="mine-count">10</span></div>
+                <button id="restart-btn">🔄</button>
+                <div class="counter" id="timer">⏱️ <span id="time">0</span></div>
+            </div>
+            <div id="grid-container">
+                <div id="grid"></div>
+            </div>
+            <div id="overlay">
+                <div class="overlay-content">
+                    <h1 id="overlay-title">You Won!</h1>
+                    <p id="overlay-message">Time: 42 seconds</p>
+                    <button class="overlay-btn" id="overlay-restart">Play Again</button>
+                    <button class="overlay-btn" id="overlay-menu" style="background: #666; margin-top: 16px;">Main Menu</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ==================================================
+         * GAME OVERVIEW: Classic Minesweeper puzzle game where players reveal squares
+         * on a grid, using numbers to deduce mine locations. Tap to reveal, long-press
+         * to flag. First click is always safe. Win by revealing all non-mine squares.
+         * 
+         * GAME STATE SHAPE: window.gameConfig = {
+         *   gridWidth: number (5-20),
+         *   gridHeight: number (5-20),
+         *   mineCount: number (1 to gridWidth*gridHeight-9),
+         *   colorScheme: string ('classic'|'ocean'|'forest'|'sunset'),
+         *   useRainbowNumbers: boolean
+         * }
+         * ==================================================
+         */
+
+        // Runtime state (not in gameConfig)
+        let grid = [];
+        let gameState = 'playing'; // 'playing', 'won', 'lost'
+        let startTime = null;
+        let timerInterval = null;
+        let firstClick = true;
+        let flagCount = 0;
+        let revealedCount = 0;
+        let currentMode = 'play';
+        let longPressTimer = null;
+        let longPressTarget = null;
+        let currentDifficulty = 'normal';
+        let currentScreen = 'menu';
+        let currentLeaderboardTab = 'easy';
+        
+        // Audio state
+        let audioContext = null;
+        let audioCache = {};
+        let soundsEnabled = true;
+
+        // Difficulty configurations
+        const DIFFICULTIES = {
+            easy: { gridWidth: 8, gridHeight: 8, mineCount: 10 },
+            normal: { gridWidth: 12, gridHeight: 12, mineCount: 25 },
+            hard: { gridWidth: 16, gridHeight: 16, mineCount: 50 }
+        };
+
+        // DOM elements
+        let gridElement;
+        let mineCountElement;
+        let timeElement;
+        let restartBtn;
+        let overlay;
+        let overlayTitle;
+        let overlayMessage;
+        let overlayRestartBtn;
+        let overlayMenuBtn;
+        let gameContainer;
+        
+        // Screen elements
+        let menuScreen;
+        let difficultyScreen;
+        let leaderboardScreen;
+        let gameScreen;
+
+        function run(mode) {
+            lib.log('run() called. Mode: ' + mode);
+            currentMode = mode;
+
+            // Get DOM elements
+            gridElement = document.getElementById('grid');
+            mineCountElement = document.getElementById('mine-count');
+            timeElement = document.getElementById('time');
+            restartBtn = document.getElementById('restart-btn');
+            overlay = document.getElementById('overlay');
+            overlayTitle = document.getElementById('overlay-title');
+            overlayMessage = document.getElementById('overlay-message');
+            overlayRestartBtn = document.getElementById('overlay-restart');
+            overlayMenuBtn = document.getElementById('overlay-menu');
+            gameContainer = document.getElementById('game-container');
+            
+            // Get screen elements
+            menuScreen = document.getElementById('menu-screen');
+            difficultyScreen = document.getElementById('difficulty-screen');
+            leaderboardScreen = document.getElementById('leaderboard-screen');
+            gameScreen = document.getElementById('game-screen');
+
+            // Validate and initialize gameConfig
+            if (!window.gameConfig) {
+                window.gameConfig = {};
+            }
+            
+            // Set defaults if not present
+            if (!window.gameConfig.gridWidth) window.gameConfig.gridWidth = 9;
+            if (!window.gameConfig.gridHeight) window.gameConfig.gridHeight = 9;
+            if (!window.gameConfig.mineCount) window.gameConfig.mineCount = 10;
+            if (!window.gameConfig.colorScheme) window.gameConfig.colorScheme = 'classic';
+            if (window.gameConfig.useRainbowNumbers === undefined) window.gameConfig.useRainbowNumbers = true;
+
+            // Validate constraints
+            window.gameConfig.gridWidth = Math.max(5, Math.min(20, window.gameConfig.gridWidth));
+            window.gameConfig.gridHeight = Math.max(5, Math.min(20, window.gameConfig.gridHeight));
+            const maxMines = window.gameConfig.gridWidth * window.gameConfig.gridHeight - 9;
+            window.gameConfig.mineCount = Math.max(1, Math.min(maxMines, window.gameConfig.mineCount));
+
+            // Apply theme
+            applyTheme();
+
+            if (mode === 'edit') {
+                setupEditMode();
+            } else {
+                setupPlayMode();
+            }
+        }
+
+        function applyTheme() {
+            // Remove all theme classes
+            gameContainer.className = '';
+            
+            // Add theme class
+            if (window.gameConfig.colorScheme !== 'classic') {
+                gameContainer.classList.add('theme-' + window.gameConfig.colorScheme);
+            }
+            
+            // Add monochrome class if needed
+            if (!window.gameConfig.useRainbowNumbers) {
+                gameContainer.classList.add('monochrome');
+            }
+            
+            // Load arcade background directly by URL - apply to game screen only
+            if (gameScreen) {
+                const arcadeAsset = lib.getAsset('arcade_background');
+                if (arcadeAsset) {
+                    gameScreen.style.backgroundImage = `url('${arcadeAsset.url}')`;
+                    gameScreen.style.backgroundSize = 'cover';
+                    gameScreen.style.backgroundPosition = 'center';
+                    gameScreen.style.backgroundAttachment = 'fixed';
+                    lib.log('Arcade background loaded successfully');
+                } else {
+                    lib.log('Warning: arcade_background asset not found');
+                }
+            }
+        }
+
+        function initializeAudio() {
+            if (!audioContext) {
+                try {
+                    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                } catch (e) {
+                    lib.log('Audio context not available: ' + e.message);
+                    soundsEnabled = false;
+                    return;
+                }
+            }
+
+            // Preload audio assets
+            const soundIds = ['button_click_sound', 'click_sound', 'explosion_sound', 'flag_sound_light', 'restart_sound', 'victory_sound'];
+            soundIds.forEach(id => {
+                const assetInfo = lib.getAsset(id);
+                if (assetInfo) {
+                    fetch(assetInfo.url)
+                        .then(response => response.arrayBuffer())
+                        .then(arrayBuffer => audioContext.decodeAudioData(arrayBuffer))
+                        .then(audioBuffer => {
+                            audioCache[id] = audioBuffer;
+                        })
+                        .catch(e => {
+                            lib.log('Failed to load audio ' + id + ': ' + e.message);
+                        });
+                } else {
+                    lib.log('Audio asset not found: ' + id);
+                }
+            });
+        }
+
+        function playSound(soundId, volume = 1.0) {
+            if (!soundsEnabled || !audioContext || !audioCache[soundId]) {
+                return;
+            }
+
+            try {
+                const source = audioContext.createBufferSource();
+                source.buffer = audioCache[soundId];
+                
+                // Create gain node for volume control
+                const gainNode = audioContext.createGain();
+                gainNode.gain.value = volume;
+                
+                source.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                source.start(0);
+            } catch (e) {
+                lib.log('Failed to play sound ' + soundId + ': ' + e.message);
+            }
+        }
+
+        function setupEditMode() {
+            gameContainer.classList.add('edit-mode');
+            
+            // Show game screen in edit mode
+            showScreen('game');
+            
+            // Show game parameters UI
+            lib.showGameParameters({
+                name: 'Minesweeper Settings',
+                params: {
+                    'Grid Width': {
+                        key: 'gameConfig.gridWidth',
+                        type: 'slider',
+                        min: 5,
+                        max: 20,
+                        step: 1,
+                        onChange: (value) => {
+                            window.gameConfig.gridWidth = value;
+                            validateMineCount();
+                            initializeGame();
+                        }
+                    },
+                    'Grid Height': {
+                        key: 'gameConfig.gridHeight',
+                        type: 'slider',
+                        min: 5,
+                        max: 20,
+                        step: 1,
+                        onChange: (value) => {
+                            window.gameConfig.gridHeight = value;
+                            validateMineCount();
+                            initializeGame();
+                        }
+                    },
+                    'Mine Count': {
+                        key: 'gameConfig.mineCount',
+                        type: 'slider',
+                        min: 1,
+                        max: Math.max(1, window.gameConfig.gridWidth * window.gameConfig.gridHeight - 9),
+                        step: 1,
+                        onChange: (value) => {
+                            window.gameConfig.mineCount = value;
+                            initializeGame();
+                        }
+                    },
+                    'Color Scheme': {
+                        key: 'gameConfig.colorScheme',
+                        type: 'dropdown',
+                        options: [
+                            { label: 'Classic', value: 'classic' },
+                            { label: 'Ocean', value: 'ocean' },
+                            { label: 'Forest', value: 'forest' },
+                            { label: 'Sunset', value: 'sunset' }
+                        ],
+                        onChange: (value) => {
+                            window.gameConfig.colorScheme = value;
+                            applyTheme();
+                        }
+                    },
+                    'Rainbow Numbers': {
+                        key: 'gameConfig.useRainbowNumbers',
+                        type: 'checkbox',
+                        onChange: (value) => {
+                            window.gameConfig.useRainbowNumbers = value;
+                            applyTheme();
+                        }
+                    }
+                }
+            });
+
+            // Initialize grid for display only
+            initializeGame();
+        }
+
+        function validateMineCount() {
+            const maxMines = window.gameConfig.gridWidth * window.gameConfig.gridHeight - 9;
+            if (window.gameConfig.mineCount > maxMines) {
+                window.gameConfig.mineCount = maxMines;
+            }
+        }
+
+        function setupPlayMode() {
+            gameContainer.classList.remove('edit-mode');
+            
+            // Initialize audio
+            initializeAudio();
+            
+            // Setup menu event listeners
+            document.getElementById('play-btn').addEventListener('click', () => {
+                playSound('button_click_sound');
+                showDifficultyScreen();
+            });
+            document.getElementById('leaderboard-btn').addEventListener('click', () => {
+                playSound('button_click_sound');
+                showLeaderboardScreen();
+            });
+            document.getElementById('back-from-difficulty').addEventListener('click', () => {
+                playSound('button_click_sound');
+                showMenuScreen();
+            });
+            document.getElementById('back-from-leaderboard').addEventListener('click', () => {
+                playSound('button_click_sound');
+                showMenuScreen();
+            });
+            document.getElementById('back-from-game').addEventListener('click', () => {
+                playSound('button_click_sound');
+                returnToMenu();
+            });
+            
+            // Setup leaderboard tab listeners
+            document.querySelectorAll('.leaderboard-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    playSound('button_click_sound');
+                    const difficulty = tab.dataset.difficulty;
+                    switchLeaderboardTab(difficulty);
+                });
+            });
+            
+            // Setup difficulty selection
+            document.querySelectorAll('.difficulty-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    playSound('button_click_sound');
+                    const difficulty = card.dataset.difficulty;
+                    startGameWithDifficulty(difficulty);
+                });
+            });
+            
+            // Setup game event listeners
+            restartBtn.addEventListener('click', () => {
+                playSound('button_click_sound');
+                restartGame();
+            });
+            overlayRestartBtn.addEventListener('click', () => {
+                playSound('button_click_sound');
+                restartGame();
+            });
+            overlayMenuBtn.addEventListener('click', () => {
+                playSound('button_click_sound');
+                returnToMenu();
+            });
+            
+            // Setup input handlers - use touch for mobile, mouse for desktop
+            const isTouchDevice = () => {
+                return (('ontouchstart' in window) ||
+                        (navigator.maxTouchPoints > 0) ||
+                        (navigator.msMaxTouchPoints > 0));
+            };
+            
+            if (isTouchDevice()) {
+                setupTouchControls();
+            } else {
+                setupMouseControls();
+            }
+            
+            // Show menu screen
+            showMenuScreen();
+        }
+
+        function showScreen(screenName) {
+            // Hide all screens
+            menuScreen.classList.remove('active');
+            difficultyScreen.classList.remove('active');
+            leaderboardScreen.classList.remove('active');
+            gameScreen.classList.remove('active');
+            
+            // Show target screen
+            currentScreen = screenName;
+            switch(screenName) {
+                case 'menu':
+                    menuScreen.classList.add('active');
+                    break;
+                case 'difficulty':
+                    difficultyScreen.classList.add('active');
+                    break;
+                case 'leaderboard':
+                    leaderboardScreen.classList.add('active');
+                    break;
+                case 'game':
+                    gameScreen.classList.add('active');
+                    break;
+            }
+        }
+
+        function showMenuScreen() {
+            showScreen('menu');
+        }
+
+        function showDifficultyScreen() {
+            showScreen('difficulty');
+        }
+
+        async function showLeaderboardScreen() {
+            showScreen('leaderboard');
+            currentLeaderboardTab = 'easy';
+            
+            // Reset tab states
+            document.querySelectorAll('.leaderboard-tab').forEach(tab => {
+                tab.classList.remove('active');
+                if (tab.dataset.difficulty === 'easy') {
+                    tab.classList.add('active');
+                }
+            });
+            
+            // Load custom leaderboard
+            await loadLeaderboard();
+        }
+
+        function startGameWithDifficulty(difficulty) {
+            currentDifficulty = difficulty;
+            const config = DIFFICULTIES[difficulty];
+            
+            // Update game config
+            window.gameConfig.gridWidth = config.gridWidth;
+            window.gameConfig.gridHeight = config.gridHeight;
+            window.gameConfig.mineCount = config.mineCount;
+            
+            // Show game screen and initialize
+            showScreen('game');
+            initializeGame();
+        }
+
+        function returnToMenu() {
+            // Stop timer if running
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            
+            // Reset game state
+            gameState = 'playing';
+            overlay.classList.remove('show');
+            
+            showMenuScreen();
+        }
+
+        async function loadLeaderboard() {
+            const listElement = document.getElementById('leaderboard-list');
+            
+            listElement.innerHTML = '<div class="loading-message">Loading...</div>';
+            
+            try {
+                // Load player's personal best times from user game state
+                const response = await lib.getUserGameState();
+                
+                // Get player profile for avatar
+                let playerProfile = null;
+                try {
+                    playerProfile = await lib.getPlayerProfile();
+                } catch (e) {
+                    lib.log('Could not fetch player profile: ' + e.message);
+                }
+                
+                listElement.innerHTML = '';
+                
+                // Get scores for current difficulty tab
+                let scores = [];
+                if (response && response.state && response.state.bestTimes) {
+                    scores = response.state.bestTimes[currentLeaderboardTab] || [];
+                }
+                
+                if (scores.length > 0) {
+                    // Sort scores (ascending - fastest time wins)
+                    scores.sort((a, b) => a.time - b.time);
+                    
+                    // Show top 5
+                    const topScores = scores.slice(0, 5);
+                    
+                    topScores.forEach((scoreEntry, index) => {
+                        const entryDiv = document.createElement('div');
+                        entryDiv.className = 'leaderboard-entry';
+                        
+                        let rankClass = '';
+                        if (index === 0) rankClass = 'gold';
+                        else if (index === 1) rankClass = 'silver';
+                        else if (index === 2) rankClass = 'bronze';
+                        
+                        // Create avatar with player profile picture or default
+                        const avatarDiv = document.createElement('div');
+                        avatarDiv.className = 'leaderboard-avatar';
+                        
+                        if (playerProfile && playerProfile.avatar_url) {
+                            const img = document.createElement('img');
+                            img.src = playerProfile.avatar_url;
+                            img.style.width = '100%';
+                            img.style.height = '100%';
+                            img.style.borderRadius = '50%';
+                            avatarDiv.appendChild(img);
+                        } else {
+                            avatarDiv.style.background = '#667eea';
+                            avatarDiv.style.display = 'flex';
+                            avatarDiv.style.alignItems = 'center';
+                            avatarDiv.style.justifyContent = 'center';
+                            avatarDiv.style.fontSize = '32px';
+                            avatarDiv.textContent = '👤';
+                        }
+                        
+                        entryDiv.innerHTML = `
+                            <div class="leaderboard-rank ${rankClass}">#${index + 1}</div>
+                            <div class="leaderboard-info">
+                                <p class="leaderboard-name">Your Record</p>
+                                <p class="leaderboard-score">${scoreEntry.time}s</p>
+                            </div>
+                        `;
+                        
+                        // Insert avatar after rank
+                        entryDiv.insertBefore(avatarDiv, entryDiv.querySelector('.leaderboard-info'));
+                        
+                        listElement.appendChild(entryDiv);
+                    });
+                } else {
+                    listElement.innerHTML = `<div class="loading-message">No times yet for ${currentLeaderboardTab} difficulty.<br>Play a game to set your first record!</div>`;
+                }
+            } catch (error) {
+                lib.log('Failed to load leaderboard: ' + error.message);
+                listElement.innerHTML = '<div class="loading-message">Play a game to set your first record!</div>';
+            }
+        }
+
+        function switchLeaderboardTab(difficulty) {
+            currentLeaderboardTab = difficulty;
+            
+            // Update tab states
+            document.querySelectorAll('.leaderboard-tab').forEach(tab => {
+                tab.classList.remove('active');
+                if (tab.dataset.difficulty === difficulty) {
+                    tab.classList.add('active');
+                }
+            });
+            
+            // Reload leaderboard for new difficulty
+            loadLeaderboard();
+        }
+
+        function initializeGame() {
+            // Reset state
+            grid = [];
+            gameState = 'playing';
+            startTime = null;
+            firstClick = true;
+            flagCount = 0;
+            revealedCount = 0;
+            
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            
+            // Update UI
+            mineCountElement.textContent = window.gameConfig.mineCount;
+            timeElement.textContent = '0';
+            overlay.classList.remove('show');
+            
+            // Create grid
+            createGrid();
+            renderGrid();
+        }
+
+        function createGrid() {
+            const width = window.gameConfig.gridWidth;
+            const height = window.gameConfig.gridHeight;
+            
+            grid = [];
+            for (let y = 0; y < height; y++) {
+                grid[y] = [];
+                for (let x = 0; x < width; x++) {
+                    grid[y][x] = {
+                        x: x,
+                        y: y,
+                        isMine: false,
+                        isRevealed: false,
+                        isFlagged: false,
+                        adjacentMines: 0
+                    };
+                }
+            }
+        }
+
+        function renderGrid() {
+            const width = window.gameConfig.gridWidth;
+            const height = window.gameConfig.gridHeight;
+            
+            // Calculate cell size
+            const containerWidth = window.innerWidth - 32; // padding
+            const containerHeight = window.innerHeight - 200; // top bar + padding
+            const cellSize = Math.max(40, Math.min(
+                Math.floor(containerWidth / width),
+                Math.floor(containerHeight / height)
+            ));
+            
+            // Set grid template
+            gridElement.style.gridTemplateColumns = `repeat(${width}, ${cellSize}px)`;
+            gridElement.style.gridTemplateRows = `repeat(${height}, ${cellSize}px)`;
+            
+            // Clear grid
+            gridElement.innerHTML = '';
+            
+            // Create cells
+            for (let y = 0; y < height; y++) {
+                for (let x = 0; x < width; x++) {
+                    const cell = grid[y][x];
+                    const cellElement = document.createElement('div');
+                    cellElement.className = 'cell hidden';
+                    cellElement.dataset.x = x;
+                    cellElement.dataset.y = y;
+                    cellElement.style.fontSize = Math.floor(cellSize * 0.55) + 'px';
+                    
+                    gridElement.appendChild(cellElement);
+                }
+            }
+        }
+
+        function setupTouchControls() {
+            gridElement.addEventListener('touchstart', handleTouchStart, { passive: false });
+            gridElement.addEventListener('touchend', handleTouchEnd, { passive: false });
+            gridElement.addEventListener('touchmove', handleTouchMove, { passive: false });
+        }
+
+        function setupMouseControls() {
+            gridElement.addEventListener('click', handleClick);
+            gridElement.addEventListener('contextmenu', handleRightClick);
+        }
+
+        function handleClick(e) {
+            if (gameState !== 'playing') return;
+            
+            const cellElement = e.target.closest('.cell');
+            if (!cellElement) return;
+            
+            const x = parseInt(cellElement.dataset.x);
+            const y = parseInt(cellElement.dataset.y);
+            
+            revealCell(x, y);
+        }
+
+        function handleRightClick(e) {
+            e.preventDefault();
+            if (gameState !== 'playing') return;
+            
+            const cellElement = e.target.closest('.cell');
+            if (!cellElement) return;
+            
+            const x = parseInt(cellElement.dataset.x);
+            const y = parseInt(cellElement.dataset.y);
+            
+            toggleFlag(x, y);
+        }
+
+        function handleTouchStart(e) {
+            e.preventDefault();
+            if (gameState !== 'playing') return;
+            
+            const touch = e.touches[0];
+            const cellElement = document.elementFromPoint(touch.clientX, touch.clientY).closest('.cell');
+            if (!cellElement) return;
+            
+            longPressTarget = cellElement;
+            cellElement.classList.add('long-pressing');
+            longPressTimer = setTimeout(() => {
+                const x = parseInt(cellElement.dataset.x);
+                const y = parseInt(cellElement.dataset.y);
+                cellElement.classList.remove('long-pressing');
+                toggleFlag(x, y);
+                longPressTarget = null;
+            }, 500);
+        }
+
+        function handleTouchEnd(e) {
+            e.preventDefault();
+            
+            if (longPressTimer) {
+                clearTimeout(longPressTimer);
+                longPressTimer = null;
+            }
+            
+            if (longPressTarget) {
+                longPressTarget.classList.remove('long-pressing');
+                if (gameState === 'playing') {
+                    const x = parseInt(longPressTarget.dataset.x);
+                    const y = parseInt(longPressTarget.dataset.y);
+                    revealCell(x, y);
+                }
+            }
+            
+            longPressTarget = null;
+        }
+
+        function handleTouchMove(e) {
+            e.preventDefault();
+            
+            if (longPressTimer) {
+                clearTimeout(longPressTimer);
+                longPressTimer = null;
+            }
+            
+            if (longPressTarget) {
+                longPressTarget.classList.remove('long-pressing');
+                longPressTarget = null;
+            }
+        }
+
+        function revealCell(x, y) {
+            const cell = grid[y][x];
+            
+            if (cell.isRevealed || cell.isFlagged) return;
+            
+            // First click - place mines
+            if (firstClick) {
+                placeMines(x, y);
+                calculateAdjacentMines();
+                firstClick = false;
+                startTimer();
+            }
+            
+            // Check if mine
+            if (cell.isMine) {
+                gameOver(false);
+                return;
+            }
+            
+            // Reveal cell
+            cell.isRevealed = true;
+            revealedCount++;
+            
+            // Play click sound
+            playSound('click_sound');
+            
+            const cellElement = getCellElement(x, y);
+            cellElement.classList.remove('hidden');
+            cellElement.classList.add('revealed', 'revealing');
+            
+            if (cell.adjacentMines > 0) {
+                cellElement.textContent = cell.adjacentMines;
+                cellElement.dataset.number = cell.adjacentMines;
+            }
+            
+            // Auto-reveal adjacent cells if no adjacent mines
+            if (cell.adjacentMines === 0) {
+                setTimeout(() => {
+                    revealAdjacentCells(x, y);
+                }, 50);
+            }
+            
+            // Check win condition
+            checkWin();
+        }
+
+        function revealAdjacentCells(x, y) {
+            const directions = [
+                [-1, -1], [-1, 0], [-1, 1],
+                [0, -1],           [0, 1],
+                [1, -1],  [1, 0],  [1, 1]
+            ];
+            
+            for (const [dx, dy] of directions) {
+                const nx = x + dx;
+                const ny = y + dy;
+                
+                if (isValidCell(nx, ny)) {
+                    const cell = grid[ny][nx];
+                    if (!cell.isRevealed && !cell.isFlagged && !cell.isMine) {
+                        revealCell(nx, ny);
+                    }
+                }
+            }
+        }
+
+        function toggleFlag(x, y) {
+            const cell = grid[y][x];
+            
+            if (cell.isRevealed) return;
+            
+            cell.isFlagged = !cell.isFlagged;
+            
+            if (cell.isFlagged) {
+                flagCount++;
+            } else {
+                flagCount--;
+            }
+            
+            // Play flag sound at reduced volume
+            playSound('flag_sound_light', 0.3);
+            
+            const cellElement = getCellElement(x, y);
+            if (cell.isFlagged) {
+                cellElement.textContent = '🚩';
+                cellElement.classList.add('flagged');
+            } else {
+                cellElement.textContent = '';
+                cellElement.classList.remove('flagged');
+            }
+            
+            mineCountElement.textContent = window.gameConfig.mineCount - flagCount;
+        }
+
+        function placeMines(clickX, clickY) {
+            const width = window.gameConfig.gridWidth;
+            const height = window.gameConfig.gridHeight;
+            const mineCount = window.gameConfig.mineCount;
+            
+            // Create list of valid positions (excluding clicked cell and neighbors)
+            const validPositions = [];
+            for (let y = 0; y < height; y++) {
+                for (let x = 0; x < width; x++) {
+                    const dx = Math.abs(x - clickX);
+                    const dy = Math.abs(y - clickY);
+                    if (dx > 1 || dy > 1) {
+                        validPositions.push({ x, y });
+                    }
+                }
+            }
+            
+            // Shuffle and place mines
+            for (let i = validPositions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [validPositions[i], validPositions[j]] = [validPositions[j], validPositions[i]];
+            }
+            
+            for (let i = 0; i < Math.min(mineCount, validPositions.length); i++) {
+                const pos = validPositions[i];
+                grid[pos.y][pos.x].isMine = true;
+            }
+        }
+
+        function calculateAdjacentMines() {
+            const width = window.gameConfig.gridWidth;
+            const height = window.gameConfig.gridHeight;
+            
+            for (let y = 0; y < height; y++) {
+                for (let x = 0; x < width; x++) {
+                    if (!grid[y][x].isMine) {
+                        grid[y][x].adjacentMines = countAdjacentMines(x, y);
+                    }
+                }
+            }
+        }
+
+        function countAdjacentMines(x, y) {
+            const directions = [
+                [-1, -1], [-1, 0], [-1, 1],
+                [0, -1],           [0, 1],
+                [1, -1],  [1, 0],  [1, 1]
+            ];
+            
+            let count = 0;
+            for (const [dx, dy] of directions) {
+                const nx = x + dx;
+                const ny = y + dy;
+                
+                if (isValidCell(nx, ny) && grid[ny][nx].isMine) {
+                    count++;
+                }
+            }
+            
+            return count;
+        }
+
+        function isValidCell(x, y) {
+            return x >= 0 && x < window.gameConfig.gridWidth && 
+                   y >= 0 && y < window.gameConfig.gridHeight;
+        }
+
+        function getCellElement(x, y) {
+            return gridElement.querySelector(`[data-x="${x}"][data-y="${y}"]`);
+        }
+
+        function startTimer() {
+            startTime = Date.now();
+            timerInterval = setInterval(() => {
+                const elapsed = Math.floor((Date.now() - startTime) / 1000);
+                timeElement.textContent = elapsed;
+            }, 1000);
+        }
+
+        function checkWin() {
+            const totalCells = window.gameConfig.gridWidth * window.gameConfig.gridHeight;
+            const nonMineCells = totalCells - window.gameConfig.mineCount;
+            
+            if (revealedCount === nonMineCells) {
+                gameOver(true);
+            }
+        }
+
+        function gameOver(won) {
+            gameState = won ? 'won' : 'lost';
+            
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            
+            // Play sound based on outcome
+            if (won) {
+                playSound('victory_sound');
+            } else {
+                playSound('explosion_sound');
+            }
+            
+            // Reveal all cells
+            const width = window.gameConfig.gridWidth;
+            const height = window.gameConfig.gridHeight;
+            
+            for (let y = 0; y < height; y++) {
+                for (let x = 0; x < width; x++) {
+                    const cell = grid[y][x];
+                    const cellElement = getCellElement(x, y);
+                    
+                    if (cell.isMine) {
+                        cellElement.classList.remove('hidden', 'flagged');
+                        cellElement.classList.add('revealed');
+                        cellElement.textContent = '💣';
+                        
+                        if (!won && cell.isRevealed) {
+                            cellElement.classList.add('mine');
+                        }
+                    } else if (cell.isFlagged) {
+                        cellElement.classList.add('wrong-flag');
+                        cellElement.textContent = '❌';
+                    }
+                }
+            }
+            
+            // Calculate elapsed time
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            
+            // Show overlay
+            overlayTitle.textContent = won ? 'You Won!' : 'Game Over';
+            overlayMessage.textContent = won ? `Time: ${elapsed} seconds` : 'Better luck next time!';
+            overlay.classList.add('show');
+            
+            // Submit score to leaderboard if won
+            if (won) {
+                submitScoreToLeaderboard(elapsed);
+            }
+        }
+
+        async function submitScoreToLeaderboard(timeInSeconds) {
+            try {
+                // Load current saved state
+                const response = await lib.getUserGameState();
+                
+                // Initialize state structure if it doesn't exist
+                let state = response && response.state ? response.state : { bestTimes: { easy: [], normal: [], hard: [] } };
+                if (!state.bestTimes) {
+                    state.bestTimes = { easy: [], normal: [], hard: [] };
+                }
+                if (!state.bestTimes[currentDifficulty]) {
+                    state.bestTimes[currentDifficulty] = [];
+                }
+                
+                // Add new score for current difficulty
+                state.bestTimes[currentDifficulty].push({
+                    time: timeInSeconds,
+                    timestamp: Date.now()
+                });
+                
+                // Sort and keep only top 5 for this difficulty
+                state.bestTimes[currentDifficulty].sort((a, b) => a.time - b.time);
+                state.bestTimes[currentDifficulty] = state.bestTimes[currentDifficulty].slice(0, 5);
+                
+                // Save updated state
+                await lib.saveUserGameState(state);
+                
+                // Find rank in current difficulty
+                const rank = state.bestTimes[currentDifficulty].findIndex(entry => entry.time === timeInSeconds && entry.timestamp === state.bestTimes[currentDifficulty][state.bestTimes[currentDifficulty].length - 1].timestamp) + 1;
+                
+                lib.log(`Score saved! Time: ${timeInSeconds}s in ${currentDifficulty} difficulty`);
+                
+                // Update overlay message to show it was saved
+                overlayMessage.innerHTML = `
+                    Time: ${timeInSeconds} seconds<br>
+                    <span style="color: #4CAF50; font-weight: bold;">Difficulty: ${currentDifficulty.toUpperCase()}</span><br>
+                    <span style="color: #667eea; font-weight: bold;">Saved to your records!</span>
+                `;
+            } catch (error) {
+                lib.log('Failed to save score: ' + error.message);
+                // Game continues normally without saving
+            }
+        }
+
+        function restartGame() {
+            playSound('restart_sound');
+            initializeGame();
+        }
+    </script>
+</body>
+</html>

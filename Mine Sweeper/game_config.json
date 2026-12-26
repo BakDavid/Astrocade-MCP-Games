@@ -1,0 +1,12 @@
+{
+  "gridWidth": 9,
+  "gridHeight": 11,
+  "mineCount": 17,
+  "colorScheme": "sunset",
+  "useRainbowNumbers": true,
+  "persistent_storage_config": {
+    "leaderboard": {
+      "sort_ascending": true
+    }
+  }
+}

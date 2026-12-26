@@ -1,0 +1,101 @@
+{
+  "click_sound": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/063a1a15-d941-4aba-b862-ce91f67fb360.mp3",
+    "type": "audio",
+    "prompt": "Light, crisp, satisfying 'tap' or 'click' sound effect, upbeat and bright tone, for a game.",
+    "description": "A light, crisp click sound effect for revealing a safe tile in Minesweeper.",
+    "subtype": "effect",
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "duration_secs": 0.5,
+    "loop": false,
+    "animation": null
+  },
+  "explosion_sound": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/0fd052fb-0f35-44f0-b8c3-3a0f077b26a1.mp3",
+    "type": "audio",
+    "prompt": "Short, impactful explosion sound effect with deep bass and crackling tail, for a Minesweeper game. Around 0.7 seconds long.",
+    "description": "Dramatic explosion sound effect for hitting a mine in Minesweeper.",
+    "subtype": "effect",
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "duration_secs": 0.7,
+    "loop": false,
+    "animation": null
+  },
+  "flag_sound": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/a6e8ef5e-aef3-47d1-88e2-f3ec748dc2d6.mp3",
+    "type": "audio",
+    "prompt": "Realistic flag planting sound effect, whoosh as it goes down, solid thud as it hits the ground. Satisfying and grounded.",
+    "description": "Realistic sound of a flag being planted firmly into the ground, including a whoosh/swish and a solid thud.",
+    "subtype": "effect",
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "duration_secs": 0.8,
+    "loop": false,
+    "animation": null
+  },
+  "restart_sound": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/b3f53ddb-ac43-4c8b-a3d7-56adc78d070d.mp3",
+    "type": "audio",
+    "prompt": "Soft, gentle whoosh or delicate ding sound, quick and pleasant, signaling a game restart.",
+    "description": "A light, subtle sound effect for restarting the game, indicating a fresh start without being jarring.",
+    "subtype": "effect",
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "duration_secs": 0.8,
+    "loop": false,
+    "animation": null
+  },
+  "victory_sound": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/648a534b-6047-44dc-9e4b-adc634ef47b1.mp3",
+    "type": "audio",
+    "prompt": "Uplifting, triumphant, warm, and mellow celebratory fanfare or chime sequence. Use soft, rounded bell-like or orchestral tones. Approximately 1.5 seconds long, non-sharp, gentle celebration.",
+    "description": "Uplifting and triumphant sound for winning the game, warm and mellow with soft tones.",
+    "subtype": "effect",
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "duration_secs": 1.5,
+    "loop": false,
+    "animation": null
+  },
+  "button_click_sound": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/308b8898-f5e7-46bf-af67-cd1e6d5f164c.mp3",
+    "type": "audio",
+    "prompt": "Light, comforting, gentle button click sound effect, like a soft chime or warm beep, short and pleasant, non-jarring.",
+    "description": "A light, comforting sound effect for UI button clicks.",
+    "subtype": "effect",
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "duration_secs": 0.5,
+    "loop": false,
+    "animation": null
+  },
+  "arcade_background": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/577cbd09-bbcb-447e-9b35-5721c2d176a5.webp",
+    "type": "image",
+    "prompt": "Generate a 9:16 tall image of a vibrant arcade-style Minesweeper background. It should have a retro 80s/90s aesthetic with bright neon colors (blues, purples, pinks, yellows, greens). The image must include visual elements like flags and bombs, along with a pixel-art or cartoon explorer character searching for mines. Incorporate classic arcade grid patterns, geometric shapes, stars, and subtle scanlines. The composition should be fun, energetic, and thematic to Minesweeper gameplay, serving as a full-screen game background without being too busy.",
+    "description": "Arcade-style Minesweeper background image featuring flags, bombs, and a character searching for mines.",
+    "subtype": "background",
+    "aspect_ratio": [
+      1024,
+      1536
+    ],
+    "compression_suggestion": "low",
+    "duration_secs": null,
+    "loop": null,
+    "animation": null
+  },
+  "flag_sound_light": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/c532275b-d677-4af6-8896-20e85ca3beec.mp3",
+    "type": "audio",
+    "prompt": "Soft, quick, gentle 'whoosh' or 'tap' sound effect, like placing a small flag marker on paper. Brief, light, and not jarring.",
+    "description": "A light, subtle flag placement sound effect for Minesweeper, like placing a small marker.",
+    "subtype": "effect",
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "duration_secs": 0.6,
+    "loop": false,
+    "animation": null
+  }
+}

@@ -1,0 +1,296 @@
+// Asset Map (Read-Only)
+// Edit assets in the Media tab.
+// Use these IDs alongside lib to reference assets in your code:
+//
+// Example: lib.getAsset["player_sprite"]
+
+const assets = {
+  "floor_grass": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/0a5227dc4fcb43bca7e1f7656f74f761.webp",
+    "type": "image",
+    "aspect_ratio": [
+      1024,
+      1024
+    ]
+  },
+  "deco_bush": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/6d8510ebbe744130af43dc19c920cbff.webp",
+    "type": "image",
+    "aspect_ratio": [
+      777,
+      842
+    ]
+  },
+  "deco_rock": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/fc58eb8f61624f769875f853b03dbab1.webp",
+    "type": "image",
+    "aspect_ratio": [
+      822,
+      821
+    ]
+  },
+  "enemy_rival": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/3b841a94da754d41ba3e5ddbbcc3e9a8.webp",
+    "type": "image",
+    "aspect_ratio": [
+      1024,
+      1024
+    ]
+  },
+  "rival_samurai": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/9dd8aefbcadc4eb49bf49f2c34c602a8.webp",
+    "type": "image",
+    "aspect_ratio": [
+      1024,
+      1024
+    ]
+  },
+  "rival_kunoichi": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/b1b175b69bd04fd596a241629edff0cc.webp",
+    "type": "image",
+    "aspect_ratio": [
+      1024,
+      1024
+    ]
+  },
+  "rival_robot": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/0ae3585209ff4927a7e420503dec91f8.webp",
+    "type": "image",
+    "aspect_ratio": [
+      1024,
+      1024
+    ]
+  },
+  "floor_snow": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/858d1b9a560e4b3d832082df393bc0af.webp",
+    "type": "image",
+    "aspect_ratio": [
+      1024,
+      1024
+    ]
+  },
+  "floor_sand": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/06111b956fae4968a3bb5169f58aa952.webp",
+    "type": "image",
+    "aspect_ratio": [
+      1024,
+      1024
+    ]
+  },
+  "floor_lava": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/ab102481e29249dfb02b036cfb0dee24.webp",
+    "type": "image",
+    "aspect_ratio": [
+      1024,
+      1024
+    ]
+  },
+  "deco_pine": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/f22d8d70906f4553af8ea86472de77d5.webp",
+    "type": "image",
+    "aspect_ratio": [
+      764,
+      864
+    ]
+  },
+  "deco_ice": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/3020458ed7f64e638c62381a0e99ba40.webp",
+    "type": "image",
+    "aspect_ratio": [
+      721,
+      863
+    ]
+  },
+  "deco_cactus": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/ff5113344c2a496ea43bacfd5987ef30.webp",
+    "type": "image",
+    "aspect_ratio": [
+      754,
+      779
+    ]
+  },
+  "deco_sandrock": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/b70a70da5a1d41cba362558694d2ffbf.webp",
+    "type": "image",
+    "aspect_ratio": [
+      808,
+      763
+    ]
+  },
+  "deco_lavarock": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/93b3e25db4e546c7898597b492eaa0b7.webp",
+    "type": "image",
+    "aspect_ratio": [
+      838,
+      862
+    ]
+  },
+  "deco_lavapool": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/43f33e7a2d404b3795c21de7464d499a.webp",
+    "type": "image",
+    "aspect_ratio": [
+      810,
+      843
+    ]
+  },
+  "prop_crate": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/3cd5c3df9b8147b982b00d1784e0a498.webp",
+    "type": "image",
+    "aspect_ratio": [
+      869,
+      903
+    ]
+  },
+  "prop_pinata": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/f02521009f144c9598eeb94e7310d34d.webp",
+    "type": "image",
+    "aspect_ratio": [
+      808,
+      986
+    ]
+  },
+  "music_meadow": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/uploaded/e352f779ab6a4d0ba679d4b7b0067961.mp3",
+    "type": "audio"
+  },
+  "music_tundra": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/uploaded/1645e30b9ef641d288eeea308bbec6ba.mp3",
+    "type": "audio"
+  },
+  "music_dunes": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/uploaded/89e207c88b7e4781a8b32eece7f98781.mp3",
+    "type": "audio"
+  },
+  "music_magma": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/uploaded/4c39a73e92af46d1bc04bacf20b100f1.mp3",
+    "type": "audio"
+  },
+  "music_boss": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/uploaded/e77b08b0769544c4ac6cd5f3cd0964c8.mp3",
+    "type": "audio"
+  },
+  "sfx_hit": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/uploaded/a1ed65216be0424d94d91511e5f39fde.mp3",
+    "type": "audio"
+  },
+  "sfx_clash": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/uploaded/4890e6a8bf974ac0aa839827d0e7680d.mp3",
+    "type": "audio"
+  },
+  "sfx_kill": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/uploaded/f55d9f3dd9294056a31c7e0e2fd3705a.mp3",
+    "type": "audio"
+  },
+  "sfx_pickup": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/uploaded/76343b29ec4f4cb8b69632c9db03c843.mp3",
+    "type": "audio"
+  },
+  "sfx_rare": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/uploaded/5d946d1cf434434b98c7f102c693faa8.mp3",
+    "type": "audio"
+  },
+  "sfx_dash": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/uploaded/8899465698f14ca1908fed4ea56e2e7b.mp3",
+    "type": "audio"
+  },
+  "sfx_hurt": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/uploaded/c2084b010d174c5fbf7b3016465ce6fc.mp3",
+    "type": "audio"
+  },
+  "sfx_respawn": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/uploaded/91fe98ed4c9945fe9bfed27a8059ce5f.mp3",
+    "type": "audio"
+  },
+  "sfx_roar": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/uploaded/91df721171e64467aa9c19e4335e9c7b.mp3",
+    "type": "audio"
+  },
+  "sfx_warn": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/uploaded/e679127c21bf46a691cfbd1265ffa783.mp3",
+    "type": "audio"
+  },
+  "sfx_crate": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/uploaded/327d48afe4ed45ffa6fef1aa7c4cfbc4.mp3",
+    "type": "audio"
+  },
+  "sfx_pinata": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/uploaded/b8dbd14f5379404bb716bb60fce5effa.mp3",
+    "type": "audio"
+  },
+  "sfx_slash": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/uploaded/386f2561b19844368724ea0fb250c2a7.mp3",
+    "type": "audio"
+  },
+  "sfx_explode": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/uploaded/abf23fcaf0344e44b790282a8fb51d72.mp3",
+    "type": "audio"
+  },
+  "sfx_fanfare": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/uploaded/2a8e3847723948be940bcdae486531fe.mp3",
+    "type": "audio"
+  },
+  "hero_warden": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/90641175fe2d466e8d838b34092c1226.webp",
+    "type": "image",
+    "aspect_ratio": [
+      1024,
+      1024
+    ]
+  },
+  "yokai_oni": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/23297885a3b941598a2e96f0b7f8e510.webp",
+    "type": "image",
+    "aspect_ratio": [
+      1024,
+      1024
+    ]
+  },
+  "yokai_kitsune": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/bf899bfd8c0a40dc964d7daaa5f59eff.webp",
+    "type": "image",
+    "aspect_ratio": [
+      1024,
+      1024
+    ]
+  },
+  "yokai_kappa": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/31dc595af27444ef80b7a999a87e647e.webp",
+    "type": "image",
+    "aspect_ratio": [
+      1024,
+      1024
+    ]
+  },
+  "boss_oni_shogun": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/357cfac13d184dc986ce96c255b0b5d7.webp",
+    "type": "image",
+    "aspect_ratio": [
+      1024,
+      1024
+    ]
+  },
+  "boss_frost_shogun": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/fda873ff085043f9bc2f52018cadce47.webp",
+    "type": "image",
+    "aspect_ratio": [
+      1024,
+      1024
+    ]
+  },
+  "boss_sand_dragon": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/8b0544afdca346cea5f7e160f04a99ad.webp",
+    "type": "image",
+    "aspect_ratio": [
+      1024,
+      1024
+    ]
+  },
+  "boss_fire_dragon": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/991a0a9348ae461ebd32aef097b909b9.webp",
+    "type": "image",
+    "aspect_ratio": [
+      1024,
+      1024
+    ]
+  }
+};

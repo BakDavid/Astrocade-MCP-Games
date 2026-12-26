@@ -1,0 +1,73 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Dino.io</title><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><style>
+*{margin:0;touch-action:none;user-select:none}body{overflow:hidden;background:#85d744}canvas{position:absolute;inset:0;width:100%;height:100%}#hud{z-index:1}
+#splash{position:fixed;inset:0;z-index:5;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#fff5a8 0%,#8df1ec 41%,#13bbef 85%);display:grid;place-items:center;font:1000 18px Arial,sans-serif;color:white}
+#splash[hidden],#splash [hidden]{display:none}
+#jungle{position:absolute;width:100%;height:100%;inset:0}
+#cover{position:relative;width:min(96vw,58vh,540px);display:grid;justify-items:center;gap:2vh;animation:arrive .4s ease-out}
+#cover svg{width:100%;display:block}
+#action{height:clamp(54px,9vh,84px);width:65%;display:grid;place-items:center}
+#play,#meter{border:clamp(3px,.55vh,6px) solid #102942;border-radius:99px;background:#ffdd35;box-shadow:0 6px #102942,inset 0 5px #fff584,inset 0 -8px #f59817}
+#play{width:100%;height:100%;color:#102942;cursor:pointer;font:1000 clamp(21px,min(7.5vw,4vh),36px) Arial,sans-serif;letter-spacing:1px;display:flex;align-items:center;justify-content:center;gap:6%;animation:arrive .25s ease-out}
+#play:before{content:"";border:.44em solid transparent;border-left:.68em solid;border-right:0}
+#play:hover{filter:brightness(1.09)}#play:active{transform:translateY(4px);box-shadow:0 2px #102942,inset 0 -5px #f59817}
+#wait{width:100%;text-align:center;text-shadow:0 2px #102942;letter-spacing:2px}
+#meter{overflow:hidden;background:#102942;box-shadow:0 2px #ffffff66;height:15px;margin-top:8px}
+#meter:after{content:"";display:block;width:45%;height:100%;background:repeating-linear-gradient(115deg,#fff173 0 10px,#ffca28 10px 20px);border-radius:1em;animation:load 1s ease-in-out infinite alternate}
+@keyframes load{to{transform:translateX(122%)}}
+@keyframes arrive{from{transform:translateY(10px) scale(.93);opacity:.2}}
+@keyframes breathe{50%{transform:translateY(-5px) rotate(1deg)}}
+#rex{animation:breathe 3s ease-in-out infinite;transform-origin:190px 360px}
+@media(prefers-reduced-motion:reduce){#rex,#cover,#play{animation:none}}
+</style></head><body>
+<canvas id="hud"></canvas>
+<section id="splash" aria-label="Dino.io">
+<svg id="jungle" viewBox="0 0 420 840" preserveAspectRatio="none" aria-hidden="true">
+<defs>
+<linearGradient id="forest" x2="0" y2="1"><stop stop-color="#55bc5c"/><stop offset="1" stop-color="#064853"/></linearGradient>
+<path id="frond" d="M0 0Q35 -68 138 -36L106 -31L99 -40L101 -29L75 -20L68 -33L69 -18L45 -11L40 -23L41 -10Z"/>
+<g id="edge">
+<path fill="#319e83" d="M0 318L43 353L86 486L139 540L0 650Z"/>
+<path fill="#207b68" d="M0 431Q54 384 66 492Q110 439 140 544L0 620Z"/>
+<g fill="#09615a" transform="translate(0 56)"><use href="#frond" transform="rotate(-13)"/><use href="#frond" transform="rotate(32) scale(.76)"/><use href="#frond" transform="rotate(77) scale(.85)"/></g>
+<g fill="#16965d" transform="translate(0 2)"><use href="#frond" transform="rotate(32)"/><use href="#frond" transform="rotate(67) scale(.9)"/></g>
+</g>
+<g id="fern" fill="#043948"><use href="#frond" transform="rotate(-63) scale(1.5)"/><use href="#frond" transform="rotate(-30) scale(1.35)"/><use href="#frond" transform="rotate(2) scale(1.6)"/></g>
+</defs>
+<path fill="#fff" opacity=".58" d="M0 223Q25 169 66 202Q96 191 115 223ZM280 296Q296 269 320 274Q353 220 404 266L420 266V296Z"/>
+<path fill="#47bca4" d="M0 510L190 310L320 496L420 340V640H0Z"/>
+<use href="#edge"/><use href="#edge" transform="translate(420 0) scale(-1 1)"/>
+<path fill="url(#forest)" d="M0 478Q135 543 242 511T420 466V840H0Z"/>
+<use href="#fern" transform="translate(0 847)"/><use href="#fern" transform="translate(420 847) scale(-1 1)"/>
+</svg>
+<div id="cover">
+<svg viewBox="0 0 400 478" aria-hidden="true">
+<defs>
+<linearGradient id="blue" x2=".3" y2="1"><stop stop-color="#66f7ff"/><stop offset=".45" stop-color="#14bfff"/><stop offset="1" stop-color="#1265ca"/></linearGradient>
+<linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff385"/><stop offset="1" stop-color="#ffaa14"/></linearGradient>
+</defs>
+<g id="rex" stroke="#102942" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+<path fill="#ff8035" d="M92 271L39 233L101 219L44 160L128 166L87 99L170 130L168 94L213 146Z"/>
+<path fill="url(#blue)" d="M72 395Q141 330 101 273C27 122 210 83 263 196C371 189 384 299 321 316Q305 355 269 362L277 399Z"/>
+<path fill="#fff1bd" stroke="none" d="M177 389Q210 355 178 297L306 312L260 352L269 394Z"/>
+<path fill="#50233d" d="M161 274Q227 305 336 285Q308 376 213 333Q181 318 161 274Z"/>
+<path fill="#fb6381" stroke-width="4" d="M198 320Q229 294 284 338Q243 352 198 320Z"/>
+<path fill="white" stroke-width="4" d="M182 282L207 313L219 289L245 316L258 293L280 317L291 291L306 308L320 287"/>
+<path fill="#24beff" stroke="none" d="M228 227Q254 187 314 207Q359 221 348 272Q302 309 182 276Z"/>
+<path fill="none" d="M159 270Q207 301 319 284M157 280L164 264"/>
+<path fill="#1064bb" stroke="none" d="M85 210L121 226L90 233ZM91 248L126 257L105 274ZM116 296L149 309L124 323Z"/>
+<ellipse cx="187" cy="213" rx="35" ry="41" fill="white" transform="rotate(-22 187 213)"/>
+<ellipse cx="199" cy="219" rx="20" ry="28" fill="#102942"/><circle cx="204" cy="206" r="9" stroke="none" fill="white"/>
+<path d="M146 181Q172 162 207 176" fill="none" stroke-width="12"/>
+<path d="M126 172Q151 144 186 147M265 215Q285 209 305 217" fill="none" stroke="#87f6ff" stroke-width="9"/>
+<path d="M290 247L294 254M325 243L328 250" stroke-width="11"/>
+<g fill="#fff491" stroke="none"><circle cx="127" cy="234" r="5"/><circle cx="142" cy="244" r="4"/><circle cx="121" cy="249" r="3"/></g>
+</g>
+<g transform="rotate(-5 200 390)" font-family="Arial Black,Arial,sans-serif" font-weight="1000" font-size="97" stroke="#102942" stroke-width="16" stroke-linejoin="round" paint-order="stroke fill" text-anchor="middle">
+<text x="200" y="431" textLength="345" lengthAdjust="spacingAndGlyphs" fill="#102942">DINO.io</text>
+<text x="200" y="421" textLength="345" lengthAdjust="spacingAndGlyphs" fill="url(#gold)">DINO<tspan fill="white">.io</tspan></text>
+</g>
+<path fill="#fff" d="M53 287L58 302L72 307L58 312L53 329L48 312L34 307L48 302ZM311 138L315 151L328 155L315 159L311 172L307 159L294 155L307 151Z"/>
+</svg>
+<div id="action"><div id="wait" role="status">LOADING<div id="meter"></div></div><button id="play" hidden>PLAY</button></div>
+</div></section>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script><script type="module" src="./game.js"></script></body></html>
