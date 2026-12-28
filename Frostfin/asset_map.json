@@ -1,0 +1,75 @@
+{
+  "harbor_cover": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "Frostfin winter harbor cover artwork",
+    "duration_secs": null,
+    "loop": null,
+    "opus_url": null,
+    "prompt": "Generate a 2:3 tall thumbnail for my game, the title is Frostfin Grill Harbor. The artwork should be a polished, stylized 3D mobile tycoon cover with toy-like proportions and bold silhouettes. The central focal point is a cute chibi fisherman wearing a red pompom hat, a red parka, a gold scarf, and navy mittens, running toward the viewer. He is balancing a comically tall, swaying stack of sizzling grilled salmon steaks. The scene is set on a sunny peach-colored timber dock next to an icy turquoise river teeming with salmon. To the side, show sparks flying from a waist-high square grill and green bills (currency) fluttering in the air. In the background, a queue of little customers in colorful winter hats waits eagerly. Use a dramatic 3/4 overhead angled view. The lighting should be vibrant and warm to contrast with the icy water, ensuring the title \"Frostfin Grill Harbor\" is centered near the top in a complementary playful font.",
+    "subtype": null,
+    "type": "image",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/thumbnail_b571b4f7-a3ad-494e-b253-6cb6a33936f7.webp"
+  },
+  "pan": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "Close sizzle of butter on a hot grill, little crunchy pops and crisp crackling, medium intensity steady cooking foley, clean loop.",
+    "duration_secs": 5,
+    "loop": true,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAZ0D9FHB54QV490FF0FTB3T_c5308fa7-c98f-4156-9828-1535bb110891_90c1e346-d2fe-4bf0-8079-935fbe2d6460.ogg",
+    "prompt": "Close sizzle of butter on a hot grill, little crunchy pops and crisp crackling, medium intensity steady cooking foley, clean loop.",
+    "subtype": "effect",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAZ0D9FHB54QV490FF0FTB3T_c5308fa7-c98f-4156-9828-1535bb110891_90c1e346-d2fe-4bf0-8079-935fbe2d6460.mp3"
+  },
+  "rapids": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "Natural steady small alpine waterfall and bubbling stream, bright trickling splashes, gentle soft broad stereo ambience close to water, seamless quiet bed.",
+    "duration_secs": 9,
+    "loop": true,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAZ0D6WN05GFRCF4Y7774A9J_290f0649-789d-4e18-8a0a-60ca456c463c_415988e9-998c-48fb-b27e-91624bd8ae8c.ogg",
+    "prompt": "Natural steady small alpine waterfall and bubbling stream, bright trickling splashes, gentle soft broad stereo ambience close to water, seamless quiet bed.",
+    "subtype": "effect",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAZ0D6WN05GFRCF4Y7774A9J_290f0649-789d-4e18-8a0a-60ca456c463c_415988e9-998c-48fb-b27e-91624bd8ae8c.mp3"
+  },
+  "till": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "Bright quick rewarding ka-ching of cash register immediately on start, shiny clink of two gold coins with a soft resonant bell tail.",
+    "duration_secs": 0.91,
+    "loop": false,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAZ0DE3607RXQZEXQF0W14ZN_bb79abdc-b0ed-485d-87a9-4f9cf84e22d3_a806d970-8afc-460a-b119-92eedec6be97.ogg",
+    "prompt": "Bright quick rewarding ka-ching of cash register immediately on start, shiny clink of two gold coins with a soft resonant bell tail.",
+    "subtype": "effect",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAZ0DE3607RXQZEXQF0W14ZN_bb79abdc-b0ed-485d-87a9-4f9cf84e22d3_a806d970-8afc-460a-b119-92eedec6be97.mp3"
+  },
+  "scoop": {
+    "animation": null,
+    "aspect_ratio": null,
+    "compression_suggestion": "original",
+    "description": "Single short cartoony playful kerplunk with a wet net lifting from water at the start, then little droplets trailing off. Tight and crisp.",
+    "duration_secs": 2,
+    "loop": false,
+    "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAZ0DBPXBN5TC1PY1DZ39HVS_f6210a07-5c09-4303-bb9f-9666d48fc4eb_47e77dbc-dc63-447e-86cc-929d11f7d7a2.ogg",
+    "prompt": "Single short cartoony playful kerplunk with a wet net lifting from water at the start, then little droplets trailing off. Tight and crisp.",
+    "subtype": "effect",
+    "type": "audio",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAZ0DBPXBN5TC1PY1DZ39HVS_f6210a07-5c09-4303-bb9f-9666d48fc4eb_47e77dbc-dc63-447e-86cc-929d11f7d7a2.mp3"
+  },
+  "drift": {
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_113285622117126701486/1798484554214_01MAZ0GWF68PWN8GFPV6T8HB6E.mp3",
+    "type": "audio",
+    "subtype": "music",
+    "duration_secs": 64,
+    "loop": true,
+    "description": "Driftwood • original harbor theme"
+  }
+}

@@ -1,142 +1,209 @@
 // All menus and the battle HUD. Sheets are built on demand from save data.
-import { WORLDS, WEAPONS, HEROES, UPGRADES, UNIFORMS, PERKS, DAILY, CAMPAIGN, upCost, cardsNeed, cardsCost, weaponMul, heroPassive, heroSkillMul } from './data.js';
+import { WORLDS, WEAPONS, HEROES, UPGRADES, UNIFORMS, PERKS, DAILY, upCost, cardsNeed, cardsCost, weaponMul, heroPassive } from './data.js';
 import * as Sv from './save.js';
 import { sfx, sync, buzz, unlock } from './audio.js';
 const { S } = Sv, $ = id => document.getElementById(id);
-const P = (d, x = '') => `<svg viewBox="0 0 48 48" aria-hidden="true">${d}${x}</svg>`, F = (c, d) => `<path fill="${c}" d="${d}"/>`;
-export const ICON = {
-  coin: P('<circle cx="24" cy="24" r="20" fill="#e08a0c"/><circle cx="24" cy="22" r="19" fill="#ffc928"/><circle cx="24" cy="22" r="13" fill="#ffe27a"/>' + F('#e08a0c', 'M24 12l3 6.5 7 .8-5.2 4.7 1.5 7L24 27.500l-6.300 3.500 1.500-7-5.200-4.700 7-.8z')),
-  star: P('<path d="M24 3l6.300 13.200 14.500 1.900-10.600 10 2.600 14.400L24 35.500l-12.800 7 2.600-14.400-10.600-10 14.500-1.900z" fill="currentColor" stroke="#7a3f00" stroke-width="2.500" stroke-linejoin="round"/>'),
-  dmg: P(F('#ff6a3d', 'M24 4l5 11 12-3-6 11 9 8-12 1-1 12-9-8-9 8-1-12-12-1 9-8-6-11 12 3z') + '<circle cx="24" cy="25" r="7" fill="#ffe27a"/>'),
-  men: P('<circle cx="24" cy="25" r="11" fill="#f3bd92"/>' + F('#2f8df5', 'M10 24a14 14 0 0 1 28 0h3v4H7v-4z') + F('#fff', 'M22 8h4v10h-4z') + F('#2468bd', 'M10 45c0-8 6-10 14-10s14 2 14 10z')),
-  rate: P(F('#ffcf33', 'M6 20l12-8v16zM19 20l12-8v16z') + F('#ff9a1f', 'M32 20l12-8v16z') + F('#ffcf33', 'M8 32h30v5H8z')),
-  crit: P('<circle cx="24" cy="24" r="17" fill="none" stroke="#ff4a5e" stroke-width="5"/><circle cx="24" cy="24" r="5" fill="#ff4a5e"/>' + F('#ff4a5e', 'M22 2h4v11h-4zM22 35h4v11h-4zM2 22h11v4H2zM35 22h11v4H35z')),
-  armor: P(F('#3f86d8', 'M24 4l17 6v13c0 11-7 18-17 22C14 41 7 34 7 23V10z') + F('#9fd0ff', 'M24 10l11 4v9c0 8-4 12-11 15z')),
-  loot: P(F('#9a5b2b', 'M15 14h18c8 8 10 14 10 20 0 8-6 10-19 10S5 42 5 34c0-6 2-12 10-20z') + F('#7a431b', 'M14 5h20l-4 8H18z') + '<circle cx="24" cy="30" r="8" fill="#ffc928"/>'),
-  drone: P(F('#eef4ff', 'M14 18h20v12c0 8-20 8-20 0z') + F('#7f8fb0', 'M8 14h12v4H8zM28 14h12v4H28z') + '<ellipse cx="11" cy="12" rx="10" ry="3" fill="#8fd2ff"/><ellipse cx="37" cy="12" rx="10" ry="3" fill="#8fd2ff"/><circle cx="24" cy="25" r="5" fill="#25d6f0"/>' + F('#46506a', 'M22 34h4v9h-4z')),
-  mortar: P(F('#55873f', 'M8 34L28 8l10 8-18 25z') + F('#2a2e3b', 'M4 38h34v6H4z') + '<circle cx="38" cy="8" r="6" fill="#ff7a2e"/>'), storm: P(F('#8f96c8', 'M12 20a9 9 0 0 1 4-15 11 11 0 0 1 19 3 8 8 0 0 1 1 15H14z') + F('#ffe04a', 'M26 20l-11 15h7l-3 12 13-17h-8l5-10z')),
-  mine: P('<ellipse cx="24" cy="32" rx="19" ry="10" fill="#3a4156"/><ellipse cx="24" cy="28" rx="19" ry="10" fill="#5b6684"/><circle cx="24" cy="23" r="7" fill="#ff3a2a"/><circle cx="22" cy="21" r="2" fill="#fff"/>'), saw: P(F('#cfd9e6', 'M24 2l5 7 8-3 0 9 9 2-5 7 5 7-9 2 0 9-8-3-5 7-5-7-8 3 0-9-9-2 5-7-5-7 9-2 0-9 8 3z') + '<circle cx="24" cy="24" r="8" fill="#ff5a3a"/>'),
-  frost: P('<circle cx="24" cy="24" r="21" fill="#2f86c8"/><path d="M24 7v34M9 15l30 18M9 33l30-18M19 10l5 5 5-5M19 38l5-5 5 5" stroke="#e8fbff" stroke-width="4" fill="none" stroke-linecap="round"/>'), medic: P('<rect x="5" y="11" width="38" height="31" rx="6" fill="#f4f7fc"/>' + F('#9fb0c8', 'M17 11V5h14v6h-4V9h-6v2z') + F('#f0384e', 'M21 17h7v6h6v7h-6v6h-7v-6h-6v-7h6z')),
-  gate: P(F('#1f86f2', 'M4 12h40v18H4z') + F('#eaf4ff', 'M4 8h4v36H4zM40 8h4v36h-4z') + F('#fff', 'M22 14h4v5h5v4h-5v5h-4v-5h-5v-4h5z')),
-  pierce: P(F('#8ce8ff', 'M4 20h26v-8l15 12-15 12v-8H4z')), boom: P('<circle cx="22" cy="28" r="15" fill="#363a4c"/>' + F('#ffb52e', 'M32 14l4-9 3 6 6 0-5 5 2 6-6-3z')),
-  skill: P(F('#ffe04a', 'M28 2L9 27h12l-3 19 21-27H26z')), chisel: P(F('#c08a58', 'M8 40L26 20l5 5L12 44z') + F('#b9c6d8', 'M22 12l8-8 14 14-8 8z')), slow: P(F('#9beaff', 'M22 3h4v42h-4z') + '<path d="M6 13l36 22M6 35l36-22" stroke="#9beaff" stroke-width="4"/>'),
-  giant: P(F('#d98d78', 'M10 20c0-12 28-12 28 0v14c0 10-28 10-28 0z') + F('#e9f7ff', 'M10 18L3 6l13 6zM38 18l7-12-13 6z') + '<circle cx="18" cy="25" r="3" fill="#201018"/><circle cx="30" cy="25" r="3" fill="#201018"/>'),
-  gear: P(F('#dfe9f8', 'M20 3h8l1 6 5 2 5-3 6 6-4 5 2 5 5 1v0l-5 7-5 0-3 5 2 5-7 4-4-4h-5l-4 4-7-4 2-5-3-5-6-1v-8l6-1 2-5-3-5 6-6 5 3 5-2z') + '<circle cx="24" cy="24" r="7" fill="#29406b"/>'),
-  pause: P(F('#fff', 'M12 8h8v32h-8zM28 8h8v32h-8z')), back: P('<path d="M31 8L15 24l16 16" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'), next: P('<path d="M17 8l16 16-16 16" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'),
-  lock: P(F('#c3cfe2', 'M10 22h28v22H10z') + '<path d="M15 22v-6a9 9 0 0 1 18 0v6" fill="none" stroke="#c3cfe2" stroke-width="5"/>'), check: P('<path d="M8 25l11 11 21-24" fill="none" stroke="#7dff8a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>'),
-  up: P(F('#7dff8a', 'M24 4l18 20H31v20H17V24H6z')), hero: P(F('#ffcf33', 'M5 14l10 9 9-16 9 16 10-9-4 26H9z') + '<circle cx="24" cy="31" r="4" fill="#e5483a"/>'),
-  gun: P(F('#9fb2cf', 'M3 16h34v-3h5v13H29l-3 5h-7v11H9V29H3z') + F('#ffcf33', 'M8 18h14v4H8z')), skull: P(F('#fff', 'M24 4c12 0 18 8 18 17 0 6-3 9-7 11v8H13v-8c-4-2-7-5-7-11C6 12 12 4 24 4z') + '<circle cx="16" cy="22" r="5" fill="#3a1830"/><circle cx="32" cy="22" r="5" fill="#3a1830"/><path d="M20 34v6M28 34v6" stroke="#3a1830" stroke-width="3"/>'),
-  endless: P('<path d="M14 15c-14 0-14 18 0 18 9 0 11-18 20-18 14 0 14 18 0 18-9 0-11-18-20-18z" fill="none" stroke="#ff8a5a" stroke-width="7"/>'),
-  list: P(F('#fff', 'M8 4h32v40H8z') + F('#2f8df5', 'M20 12h14v4H20zM20 22h14v4H20zM20 32h14v4H20z') + F('#35c26a', 'M12 11h5v5h-5zM12 21h5v5h-5zM12 31h5v5h-5z')), gift: P(F('#ff5f8f', 'M5 16h38v9H5zM8 27h32v17H8z') + F('#ffe04a', 'M21 16h6v28h-6zM23 15c-14 0-12-14-3-10 3 2 4 6 4 6s1-4 4-6c9-4 11 10-3 10z')),
-  chest: P(F('#8a4d22', 'M4 22h40v20H4z') + F('#b9692d', 'M4 20c0-18 40-18 40 0v4H4z') + F('#ffcf33', 'M4 21h40v4H4zM20 17h8v13h-8zM4 8h0zM8 9h4v33H8zM36 9h4v33h-4z')), sound: P(F('#fff', 'M5 17h9L26 6v36L14 31H5z') + '<path d="M32 15c5 5 5 13 0 18M37 9c9 9 9 21 0 30" fill="none" stroke="#fff" stroke-width="4"/>'), music: P(F('#fff', 'M16 8l24-5v29a7 6 0 1 1-5-6V13l-14 3v20a7 6 0 1 1-5-6z')), play: P(F('#fff', 'M12 5l30 19-30 19z')), home: P(F('#fff', 'M24 4l21 19h-6v20H28V30h-8v13H9V23H3z')), retry: P('<path d="M39 24a15 15 0 1 1-5-11" fill="none" stroke="#fff" stroke-width="6"/>' + F('#fff', 'M28 14h15V1z')), trophy: P(F('#ffcf33', 'M12 4h24v14c0 14-24 14-24 0zM21 28h6v8h-6zM13 36h22v8H13z') + '<path d="M12 9H4c0 9 4 12 9 13M36 9h8c0 9-4 12-9 13" fill="none" stroke="#ffcf33" stroke-width="4"/>'),
-};
+
+// Painted icons live in one 8 x 4 atlas (asset "ui_icons").
+export const ICONS = 'coin star gift list gear tools skull trophy lock drone mortar storm mine saw frost medic boom giant dmg rate men crit armor loot gate pierce skill chisel hero gun chest'.split(' ');
+const ic = (id, cls = '') => { const i = ICONS.indexOf(id); return `<i class="ic ${cls}" style="background-position:${i % 8 / 7 * 100}% ${Math.floor(i / 8) / 3 * 100}%"></i>`; };
+const url = id => { const a = window.lib && lib.getAsset && lib.getAsset(id); return a ? a.url : ''; };
+const HAND = '<svg class="hand" viewBox="0 0 48 48"><path d="M19 4c3 0 5 2 5 5v11l13 3c4 1 6 4 5 8l-3 14H20L8 31c-2-3 2-7 5-5l2 2V9c0-3 1-5 4-5z" fill="#fff" stroke="#14284e" stroke-width="3" stroke-linejoin="round"/></svg>', K = t => `<kbd>${t}</kbd>`, AR = l => `<kbd><svg viewBox="0 0 20 20"><path d="${l ? 'M14 3v14L4 10z' : 'M6 3v14l10-7z'}" fill="#14284e"/></svg></kbd>`;
+// Both sets are in the page; the body class picks the one that fits the device in use.
+const CONTROLS = `<div class="ctl touch"><p><span class="slide">${HAND}</span><b>Drag to move</b></p><p><span class="press">${HAND}</span><b>Tap hero for skill</b></p></div><div class="ctl keys"><p><span>${K('A')}${K('D')}${AR(1)}${AR(0)}</span><b>Move</b></p><p><span>${K('Space')}</span><b>Hero skill</b></p><p><span>${K('Esc')}</span><b>Pause</b></p></div>`;
+const MIS_ICON = { kills: 'skull', gates: 'gate', statues: 'chisel', giants: 'giant', skills: 'skill', wins: 'trophy' };
+const RARITY = ['#5fb2ff', '#4fd860', '#b566ff', '#ffb521'];
 export const fmt = n => { n = Math.floor(n); return n >= 1e9 ? (n / 1e9).toFixed(1) + 'B' : n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e4 ? (n / 1e3).toFixed(1) + 'K' : String(n); };
-const coin = n => `<i class="ic">${ICON.coin}</i><b>${fmt(n)}</b>`;
+const coin = n => ic('coin') + fmt(n);
+const ribbon = (t, c = '') => `<h2 class="ribbon ${c}"><span>${t}</span></h2>`;
+const bar = (n, need) => `<div class="bar ${n >= need ? 'full' : ''}"><i style="width:${Math.min(100, n / need * 100)}%"></i><span class="out">${n}/${need}</span></div>`;
+
+// Mouse users can grab a page and throw it, just like touch. A drag never counts as a click on what is under it.
+function dragScroll(el) {
+  let id = null, y0 = 0, top0 = 0, moved = false, v = 0, ly = 0, lt = 0, raf = 0, k = 1;
+  el.addEventListener('pointerdown', e => { cancelAnimationFrame(raf); moved = false; if (e.pointerType === 'touch' || e.button) return; k = el.getBoundingClientRect().width / el.offsetWidth || 1; id = e.pointerId; y0 = ly = e.clientY; top0 = el.scrollTop; v = 0; lt = e.timeStamp; });
+  window.addEventListener('pointermove', e => { if (e.pointerId !== id) return; const d = (e.clientY - y0) / k; if (!moved && Math.abs(d) < 9) return; if (!moved) { moved = true; el.classList.add('drag'); } el.scrollTop = top0 - d; const dt = Math.max(1, e.timeStamp - lt); v = v * .6 + (ly - e.clientY) / k / dt * .4; ly = e.clientY; lt = e.timeStamp; });
+  const end = e => { if (e.pointerId !== id) return; id = null; el.classList.remove('drag'); if (!moved) return; if (e.timeStamp - lt > 90) v = 0; let t = performance.now(); const glide = n => { const dt = Math.min(40, n - t); t = n; el.scrollTop += v * dt; v *= Math.pow(.995, dt); if (Math.abs(v) > .03) raf = requestAnimationFrame(glide); }; raf = requestAnimationFrame(glide); setTimeout(() => { moved = false; }, 0); };
+  window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
+  el.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+}
 
 export class UI {
   constructor(view, api) {
-    this.view = view; this.api = api; this.page = null; this.sel = 1; this.open = null;
-    document.querySelectorAll('[data-i]').forEach(e => { e.insertAdjacentHTML('afterbegin', `<i class="ic">${ICON[e.dataset.i]}</i>`); });
+    this.view = view; this.api = api; this.page = null; this.sel = 1; this.open = null; this.timers = []; this.picking = false;
+    document.documentElement.style.setProperty('--atlas', `url("${url('ui_icons')}")`); for (const k of ['chest_closed', 'chest_open', 'boss_faces']) { const im = new Image(); im.src = url(k); }
+    document.querySelectorAll('[data-i]').forEach(e => { e.insertAdjacentHTML('afterbegin', ic(e.dataset.i)); });
     const tap = (id, f) => $(id).addEventListener('click', e => { unlock(); sfx.click(); buzz('tick'); f(e); });
-    tap('play', () => api.start(this.sel)); tap('wprev', () => this.turn(-1)); tap('wnext', () => this.turn(1));
+    tap('play', () => api.start(this.sel));
     for (const t of ['upgrades', 'heroes', 'arsenal', 'endless', 'missions', 'daily', 'chest', 'settings']) tap('n-' + t, () => this.sheet(t));
     tap('close', () => this.sheet(null)); tap('pause', () => api.pause(true)); tap('resume', () => api.pause(false)); tap('quit', () => { api.pause(false); api.home(); });
     $('skill').addEventListener('pointerdown', e => { e.stopPropagation(); unlock(); api.skill(); });
+    dragScroll($('sheetBody')); $('pauseCtl').innerHTML = CONTROLS;
+    $('hint').innerHTML = `<div class="touch"><span class="rail">${HAND}</span><b>Drag to move</b></div><div class="keys">${K('A')}${K('D')}<i>or</i>${AR(1)}${AR(0)}<b>Move</b></div>`; $('tapTip').innerHTML = `<div class="touch">${HAND}<b>Tap</b></div><div class="keys">${K('Space')}</div>`;
     $('sheetBody').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; unlock(); this.act(b.dataset.a, b.dataset.v, b); });
     $('result').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; unlock(); sfx.click(); api.after(b.dataset.a); });
-    $('perks').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; sfx.power(); buzz('success'); if (performance.now() < this.lockT) return; $('perks').hidden = true; api.perk(b.dataset.p, b.dataset.e === '1'); });
-    $('path').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b || b.classList.contains('locked')) { if (b) sfx.no(); return; } unlock(); sfx.click(); this.sel = +b.dataset.l; this.home(); });
+    $('perks').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) this.takePerk(b); });
+    $('path').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b) return; if (b.classList.contains('locked')) { sfx.no(); this.shake(b); return; } unlock(); sfx.click(); this.sel = +b.dataset.l; this.home(true); });
+    $('wprev').addEventListener('click', () => { unlock(); this.turn(-1); }); $('wnext').addEventListener('click', () => { unlock(); this.turn(1); });
+    // swipe between worlds
+    let sx = null; const sw = $('swipe'); sw.addEventListener('pointerdown', e => { sx = e.clientX; }); window.addEventListener('pointerup', e => { if (sx === null) return; const d = (e.clientX - sx) / (sw.getBoundingClientRect().width || 720); sx = null; if (Math.abs(d) > .08) this.turn(d < 0 ? 1 : -1); }); window.addEventListener('pointercancel', () => { sx = null; });
   }
-  face(key, cls = '') { return `<span class="face ${cls}" data-face="${key}"></span>`; }
-  faces(root) { root.querySelectorAll('[data-face]').forEach(e => { if (e.firstChild) return; const s = this.view.portrait(e.dataset.face), c = document.createElement('canvas'); c.width = c.height = s.width; c.getContext('2d').drawImage(s, 0, 0); e.appendChild(c); }); }
-  money() { $('coins').textContent = fmt(S.coins); $('stars').textContent = Sv.starTotal(); $('sheetCoins').textContent = fmt(S.coins); }
+  face(key, size = 0) { return `<span class="face" data-face="${key}" data-size="${size}"></span>`; }
+  faces(root) { root.querySelectorAll('[data-face]').forEach(e => { if (e.firstChild) return; const bs = /^boss:(\d)/.exec(e.dataset.face); if (bs) { e.innerHTML = `<i class="bf" style="background-image:url('${url('boss_faces')}');background-position:${bs[1] % 4 / 3 * 100}% ${bs[1] > 3 ? 100 : 0}%"></i>`; return; } const s = this.view.portrait(e.dataset.face, +e.dataset.size || 176), c = document.createElement('canvas'); c.width = c.height = s.width; c.getContext('2d').drawImage(s, 0, 0); e.appendChild(c); }); }
+  money() { $('coins').textContent = $('sheetCoins').textContent = fmt(S.coins); $('stars').textContent = Sv.starTotal(); }
+  shake(el) { el.classList.remove('nope'); void el.offsetWidth; el.classList.add('nope'); }
+  // rewards leave the button and land in the purse
+  fly(from, icon = 'coin', n = 9) {
+    const st = $('stage'), R = st.getBoundingClientRect(), k = R.width / 720, a = from.getBoundingClientRect(), b = $('sheet').querySelector('.pill').getBoundingClientRect(), x = (a.left + a.width / 2 - R.left) / k - 32, y = (a.top + a.height / 2 - R.top) / k - 32, X = (b.left - R.left) / k, Y = (b.top - R.top) / k;
+    for (let i = 0; i < n; i++) { const d = document.createElement('div'); d.className = 'fly'; d.innerHTML = ic(icon).replace('class="ic ', 'class="ic fl '); d.firstChild.style.width = d.firstChild.style.height = '64px'; st.appendChild(d); const q = i * 2.4, r = 60 + Math.random() * 90, an = d.animate([{ transform: `translate(${x}px,${y}px) scale(.3)` }, { transform: `translate(${x + Math.cos(q) * r}px,${y + Math.sin(q) * r}px) scale(1.15)`, offset: .35, easing: 'ease-in' }, { transform: `translate(${X}px,${Y}px) scale(.7)` }], { duration: 620 + i * 45, easing: 'ease-out' }); an.onfinish = () => { d.remove(); if (i % 2 === 0) sfx.coin(); }; }
+  }
 
   // ---- home ----
-  turn(d) { const max = Math.ceil(S.level / 10) + 1; this.page = Math.max(0, Math.min(max - 1, this.page + d)); this.home(true); }
-  showHome() { this.sel = S.level; this.page = Math.floor((S.level - 1) / 10); $('home').hidden = false; $('hud').hidden = $('result').hidden = true; this.sheet(null); this.home(); }
+  pages() { return Math.max(WORLDS.length, Math.floor((S.level - 1) / 10) + 2); }
+  turn(d) { const p = Math.max(0, Math.min(this.pages() - 1, this.page + d)); if (p === this.page) return; this.page = p; sfx.click(); buzz('tick'); this.home(true); const w = $('wbox'); w.className = ''; void w.offsetWidth; w.className = d > 0 ? 'inr' : 'inl'; }
+  showHome() { this.sel = S.level; $('home').hidden = false; $('hud').hidden = $('result').hidden = $('perks').hidden = true; this.sheet(null); this.home(); }
   home(keepPage) {
     if (!keepPage) this.page = Math.floor((this.sel - 1) / 10);
-    const p = this.page, W = WORLDS[p % 8], night = p >= 8, wl = p * 10; this.money(); this.api.preview(p % 8);
-    $('wname').textContent = W.name; $('wnum').textContent = night ? 'Nightmare ' + (p - 7) : 'World ' + (p + 1); $('wprev').style.visibility = p ? '' : 'hidden'; $('wnext').style.visibility = wl + 10 < S.level + 10 ? '' : 'hidden';
-    let h = ''; for (let i = 1; i <= 10; i++) { const L = wl + i, st = Sv.starsOf(L), lock = L > S.level; h += `<button class="node ${lock ? 'locked' : ''} ${L === this.sel ? 'sel' : ''} ${i === 10 ? 'boss' : ''}" data-l="${L}" aria-label="Level ${L}"><span>${i === 10 ? ICON.skull : lock ? ICON.lock : L}</span><em>${[1, 2, 3].map(k => `<i class="${k <= st ? 'on' : ''}">${ICON.star}</i>`).join('')}</em></button>`; } $('path').innerHTML = h;
+    const p = this.page, wl = p * 10, max = this.pages(); this.money(); this.api.preview(p % 8); $('wname').textContent = WORLDS[p % 8].name;
+    const open = Math.floor((S.level - 1) / 10), from = Math.floor(p / 8) * 8; let d = ''; for (let i = from; i < Math.min(max, from + 8); i++) d += `<i class="${i < open ? 'won' : i > open ? 'shut' : ''} ${i === p ? 'on' : ''}">${i > open ? ic('lock') : ''}</i>`; $('dots').innerHTML = d;
+    $('wprev').classList.toggle('end', p === 0); $('wnext').classList.toggle('end', p === max - 1); $('wlock').hidden = p <= open; $('wlock').innerHTML = ic('lock') + 'Level ' + (wl + 1);
+    let h = ''; for (let i = 1; i <= 10; i++) { const L = wl + i, st = Sv.starsOf(L), lock = L > S.level, boss = i === 10; h += `<button class="node tap ${boss ? 'boss' : ''} ${lock ? 'locked' : ''} ${L === this.sel ? 'sel' : ''}" data-l="${L}" aria-label="Level ${L}">${boss ? this.face('boss:' + p % 8) : `<span class="${lock ? '' : 'out'}">${L}</span>`}${st ? `<em>${[1, 2, 3].map(k => ic('star', k <= st ? '' : 'no')).join('')}</em>` : ''}</button>`; } $('path').innerHTML = h; this.faces($('path'));
     $('playL').textContent = 'Level ' + this.sel;
     const dot = (id, on) => $('n-' + id).classList.toggle('dot', !!on);
-    dot('upgrades', UPGRADES.some(Sv.canBuy)); dot('heroes', HEROES.some((q, i) => Sv.heroOpen(i) && Sv.cardReady('h', q.id))); dot('arsenal', WEAPONS.some(w => Sv.cardReady('w', w.id))); dot('missions', S.missions.some(m => Sv.missionInfo(m).done)); dot('daily', Sv.dailyReady()); dot('chest', S.chests > 0); $('chestN').textContent = S.chests || ''; 
-    $('n-endless').classList.toggle('locked', S.level < 6); $('n-chest').classList.toggle('ready', S.chests > 0);
-    const early = S.level < 3; for (const id of ['n-missions', 'n-daily', 'n-chest']) $(id).hidden = early;
+    dot('upgrades', UPGRADES.some(Sv.canBuy)); dot('heroes', HEROES.some((q, i) => Sv.heroOpen(i) && Sv.cardReady('h', q.id))); dot('arsenal', WEAPONS.some(w => Sv.cardReady('w', w.id))); dot('missions', S.missions.some(m => Sv.missionInfo(m).done)); dot('daily', Sv.dailyReady()); $('chestN').textContent = S.chests || ''; dot('endless', S.level > 5 && Sv.mileReady());
+    const e = $('n-endless'), shut = S.level < 6; e.classList.toggle('locked', shut); if (shut && !e.querySelector('.lk')) e.insertAdjacentHTML('beforeend', ic('lock', 'lk')); if (!shut && e.querySelector('.lk')) e.querySelector('.lk').remove();
+    $('n-chest').classList.toggle('ready', S.chests > 0); const early = S.level < 3; for (const id of ['n-missions', 'n-daily', 'n-chest']) $(id).hidden = early;
   }
 
   // ---- sheets ----
   sheet(t) {
-    if (t === 'endless' && S.level < 6) { sfx.no(); this.toast('Reach level 6 to unlock'); return; }
-    this.open = t; $('sheet').hidden = !t; if (!t) { if (!$('home').hidden) this.home(true); return; }
-    $('sheetT').textContent = { upgrades: 'Upgrades', heroes: 'Heroes', arsenal: 'Arsenal', endless: 'Last Stand', missions: 'Missions', daily: 'Daily Gift', chest: 'Chests', settings: 'Settings' }[t];
-    $('sheetBody').scrollTop = 0; this.heroTab = 'heroes'; this.fill();
+    if (t === 'endless' && S.level < 6) { sfx.no(); this.toast('Level 6', 'lock'); return; }
+    this.clear(); this.open = t; $('sheet').hidden = !t; if (!t) { if (!$('home').hidden) this.home(true); return; }
+    $('sheetT').innerHTML = ribbon({ upgrades: 'Upgrades', heroes: 'Heroes', arsenal: 'Weapons', endless: 'Endless', missions: 'Missions', daily: 'Daily', chest: 'Chests', settings: 'Settings' }[t], t === 'endless' ? 'red' : t === 'daily' || t === 'chest' ? '' : 'blue');
+    this.tab = 'heroes'; this.hsel = S.hero; this.usel = S.uniform; this.wsel = this.wsel || 'pistol'; $('sheetBody').className = t === 'chest' ? 'still' : ''; this.fill(); $('sheetBody').scrollTop = 0;
   }
   fill() {
     const b = $('sheetBody'), t = this.open, y = b.scrollTop; this.money(); let h = '';
-    if (t === 'upgrades') h = '<div class="grid2">' + UPGRADES.map(u => { const l = S.up[u.id] || 0, max = l >= u.max, c = upCost(u, l); return `<button class="card up ${!max && S.coins >= c ? '' : 'poor'}" data-a="up" data-v="${u.id}"><i class="ic big">${ICON[u.id]}</i><h3>${u.name}</h3><p>${u.show(l)}${max ? '' : `<u>${u.show(l + 1)}</u>`}</p><span class="price">${max ? 'MAX' : coin(c)}</span><small>Lv ${l + 1}</small></button>`; }).join('') + '</div>';
-    if (t === 'heroes') {
-      h = `<div class="tabs"><button data-a="tab" data-v="heroes" class="${this.heroTab === 'heroes' ? 'on' : ''}">Heroes</button><button data-a="tab" data-v="uniforms" class="${this.heroTab === 'uniforms' ? 'on' : ''}">Uniforms</button></div>`;
-      if (this.heroTab === 'heroes') h += HEROES.map((q, i) => { const open = Sv.heroOpen(i), [l, n] = S.h[q.id] || [1, 0], need = cardsNeed(l), ps = heroPassive(q, l), ptxt = q.passive === 'men' ? '+' + Math.round(ps) : '+' + Math.round(ps * 100) + '%'; return `<div class="card row ${open ? '' : 'shut'} ${S.hero === i ? 'eq' : ''}">${this.face('hero:' + i)}<div class="info"><h3>${q.name}${open ? `<small>Lv ${l}</small>` : ''}</h3><p><b>${q.skill}</b> ${q.text}</p>${open ? `<p class="pas">${q.pt} ${ptxt}</p><div class="bar"><i style="width:${Math.min(100, n / need * 100)}%"></i><span>${n}/${need}</span></div>` : ''}</div><div class="acts">${open ? (S.hero === i ? `<span class="tick">${ICON.check}</span>` : `<button class="btn blue" data-a="equip" data-v="${i}">Pick</button>`) + (n >= need ? `<button class="btn ${S.coins >= cardsCost(l) ? 'green' : 'grey'}" data-a="lvh" data-v="${q.id}">${coin(cardsCost(l))}</button>` : '') : `<span class="lk"><i class="ic">${ICON.lock}</i>Beat ${q.unlock}</span>`}</div></div>`; }).join('');
-      else h += '<div class="grid2">' + UNIFORMS.map((u, i) => { const ok = Sv.starTotal() >= u.stars; return `<button class="card uni ${S.uniform === i ? 'eq' : ''} ${ok ? '' : 'shut'}" data-a="uni" data-v="${i}">${this.face('uniform:' + i)}<h3>${u.name}</h3>${ok ? '' : `<span class="lk"><i class="ic st">${ICON.star}</i>${u.stars}</span>`}</button>`; }).join('') + '</div>';
-    }
-    if (t === 'arsenal') h = '<div class="grid2">' + WEAPONS.map(w => { const [l, n] = S.w[w.id] || [1, 0], need = cardsNeed(l), rdy = n >= need, seen = w.id === 'pistol' || S.seen['w' + w.id]; return `<div class="card wpn ${seen ? '' : 'shut'}">${this.face('weapon:' + w.id)}<h3>${w.name}</h3><p>${Math.round(w.power * weaponMul(l) * 10)} dmg${rdy ? `<u>${Math.round(w.power * weaponMul(l + 1) * 10)}</u>` : ''}</p><div class="bar"><i style="width:${Math.min(100, n / need * 100)}%"></i><span>${n}/${need}</span></div>${rdy ? `<button class="btn ${S.coins >= cardsCost(l) ? 'green' : 'grey'}" data-a="lvw" data-v="${w.id}">${coin(cardsCost(l))}</button>` : ''}<small>Lv ${l}</small></div>`; }).join('') + '</div>';
-    if (t === 'missions') h = S.missions.map((m, k) => { const q = Sv.missionInfo(m); return `<div class="card row mis"><div class="info"><h3>${q.text}</h3><div class="bar"><i style="width:${Math.min(100, m.p / q.goal * 100)}%"></i><span>${fmt(Math.min(m.p, q.goal))}/${fmt(q.goal)}</span></div></div><button class="btn ${q.done ? 'green' : 'grey'}" data-a="mis" data-v="${k}">${coin(q.coins)}</button></div>`; }).join('') + `<div class="card row mis"><i class="ic big">${ICON.chest}</i><div class="info"><h3>Claim 3 missions</h3><div class="pips">${[0, 1, 2].map(i => `<i class="${i < S.claimed % 3 ? 'on' : ''}"></i>`).join('')}</div></div></div>`;
-    if (t === 'daily') { const r = Sv.dailyReady(), cur = S.dayN % 7; h = '<div class="days">' + DAILY.map((d, i) => `<button class="card day ${i < cur || (!r && cur === 0) ? 'got' : ''} ${r && i === cur ? 'now' : ''}" data-a="day" data-v="${i}"><h3>Day ${i + 1}</h3><i class="ic big">${d.chest ? ICON.chest : ICON.coin}</i><p>${[d.chest ? '×' + d.chest : '', d.coins ? fmt(d.coins) : ''].filter(Boolean).join(' + ')}</p></button>`).join('') + '</div>' + (r ? `<button class="btn green wide" data-a="day" data-v="${cur}">Claim</button>` : ''); }
-    if (t === 'chest') h = `<div class="chestbox"><button id="bigchest" class="${S.chests ? 'ready' : ''}" data-a="chest" aria-label="Open chest"><i>${ICON.chest}</i></button><div id="loot"></div>${S.chests ? `<button class="btn green wide" data-a="chest">Open <b>×${S.chests}</b></button>` : `<p class="hint">Next chest at <i class="ic st">${ICON.star}</i> ${(S.chestStars + 1) * 10}</p>`}</div>`;
-    if (t === 'endless') h = `<div class="chestbox"><div class="crest"><i class="ic">${ICON.trophy}</i><div><h2>Wave ${S.wave || 0}</h2><p>${fmt(S.score)} defeated</p></div></div><button class="btn red wide" data-a="endless"><i class="ic">${ICON.play}</i>Start</button><div id="board" class="board"></div></div>`;
-    if (t === 'settings') h = `<div class="chestbox"><button class="btn wide ${S.mus ? 'blue' : 'grey'}" data-a="mus"><i class="ic">${ICON.music}</i>Music ${S.mus ? 'on' : 'off'}</button><button class="btn wide ${S.sfx ? 'blue' : 'grey'}" data-a="sfx"><i class="ic">${ICON.sound}</i>Sound ${S.sfx ? 'on' : 'off'}</button></div>`;
+    if (t === 'upgrades') h = '<div class="grid2">' + UPGRADES.map(u => { const l = S.up[u.id] || 0, max = l >= u.max, c = upCost(u, l); return `<button class="panel tap up ${!max && S.coins >= c ? '' : 'poor'}" data-a="up" data-v="${u.id}">${ic(u.id, 'art')}<h3 class="out">${u.name}</h3><span class="val out">${u.show(l)}</span><span class="price out">${max ? 'MAX' : coin(c)}</span></button>`; }).join('') + '</div>';
+    if (t === 'heroes') h = `<div class="tabs"><button data-a="tab" data-v="heroes" class="${this.tab === 'heroes' ? 'on out' : ''}">Heroes</button><button data-a="tab" data-v="uniforms" class="${this.tab === 'uniforms' ? 'on out' : ''}">Costumes</button></div>` + (this.tab === 'heroes' ? this.heroPage() : this.costumePage());
+    if (t === 'arsenal') h = this.weaponPage();
+    if (t === 'missions') h = `<div class="panel mchest"><div class="segs">${[0, 1, 2].map(i => `<i class="${i < S.claimed % 3 ? 'on' : ''}"></i>`).join('')}</div>${ic('chest')}</div>` + S.missions.map((m, k) => { const q = Sv.missionInfo(m); return `<div class="panel mis ${q.done ? 'done' : ''}">${ic(MIS_ICON[q.d.id])}<h3 class="out">${q.text}</h3>${`<div class="bar ${q.done ? 'full' : ''}"><i style="width:${Math.min(100, m.p / q.goal * 100)}%"></i><span class="out">${fmt(Math.min(m.p, q.goal))}/${fmt(q.goal)}</span></div>`}${q.done ? `<button class="btn green" data-a="mis" data-v="${k}">${coin(q.coins)}</button>` : `<span class="pay out">${coin(q.coins)}</span>`}</div>`; }).join('');
+    if (t === 'daily') { const r = Sv.dailyReady(), cur = S.dayN % 7; h = '<div class="days">' + DAILY.map((d, i) => { const now = r && i === cur, got = i < cur || (!r && cur === 0); return `<button class="panel day ${i === 6 ? 'last' : ''} ${got ? 'got' : ''} ${now ? 'now' : ''}" data-a="day" data-v="${i}">${i < 6 ? `<small class="out">${i + 1}</small>` : ''}${ic(d.chest ? 'chest' : i > 2 ? 'loot' : 'coin')}${i === 6 ? ic('loot', 'two') : ''}<b class="out">${i === 6 ? 'Day 7' : d.chest ? '×' + d.chest : fmt(d.coins)}</b></button>`; }).join('') + '</div>' + (r ? `<button class="btn green wide claim" data-a="day" data-v="${cur}">Claim</button>` : ''); }
+    if (t === 'chest') { this.vault(); return; }
+    if (t === 'endless') h = this.endlessPage();
+    if (t === 'settings') h = [['mus', 'Music'], ['sfx', 'Sound']].map(([k, n]) => `<button class="panel tap set out" data-a="${k}" role="switch" aria-checked="${!!S[k]}"><span>${n}</span><i class="sw ${S[k] ? 'on' : ''}"></i></button>`).join('') + `<div class="panel ctlbox">${CONTROLS}</div>`;
     b.innerHTML = h; this.faces(b); b.scrollTop = y; if (t === 'endless') this.board();
   }
-  async board() { try { const r = await lib.getTopNEntriesFromLeaderboard(8); const b = $('board'); if (!b || !r || !r.entries) return; b.textContent = ''; r.entries.forEach((e, i) => { const d = document.createElement('div'); d.className = r.userRank === i + 1 ? 'me' : ''; for (const s of [i + 1, e.username, fmt(e.score)]) { const q = document.createElement('span'); q.textContent = s; d.appendChild(q); } b.appendChild(d); }); } catch (e) { /* offline or signed out */ } }
+  heroPage() {
+    const i = this.hsel, q = HEROES[i], open = Sv.heroOpen(i), [l, n] = S.h[q.id] || [1, 0], need = cardsNeed(l), ps = heroPassive(q, l), rdy = open && n >= need;
+    return `<div class="panel hcard ${open ? '' : 'shut'}"><span class="rays"></span>${this.face('hero:' + i, 400)}<h2 class="out">${q.name}</h2>${open ? `<span class="lv out">Lv ${l}</span><span class="stat out">${ic(q.passive)}+${q.passive === 'men' ? Math.round(ps) : Math.round(ps * 100) + '%'}</span>` : ''}<p class="say out">${q.text}</p>${open ? bar(n, need) : ''}<div class="acts">${!open ? `<span class="on out">${ic('lock')} Level ${q.unlock}</span>` : (S.hero === i ? (rdy ? '' : '<span class="on out">In battle</span>') : `<button class="btn" data-a="equip" data-v="${i}">Pick</button>`) + (rdy ? `<button class="btn ${S.coins >= cardsCost(l) ? 'green' : 'grey'}" data-a="lvh" data-v="${q.id}">${coin(cardsCost(l))}</button>` : '')}</div></div><div class="grid4">` + HEROES.map((h, k) => { const ok = Sv.heroOpen(k); return `<button class="thumb tap ${ok ? '' : 'shut'} ${k === i ? 'sel' : ''} ${ok && Sv.cardReady('h', h.id) ? 'dot' : ''}" data-a="hsel" data-v="${k}" aria-label="${h.name}">${this.face('hero:' + k)}${ok ? (S.hero === k ? ic('hero', 'mini') : '') : ic('lock', 'mini')}</button>`; }).join('') + '</div>';
+  }
+  costumePage() {
+    const have = Sv.starTotal(), i = this.usel, u = UNIFORMS[i], ok = have >= u.stars, tint = q => `style="--a:${q.a};--b:${q.b}"`;
+    return `<div class="panel cos" ${tint(u)}><span class="rays"></span><h2 class="out">${u.name}</h2><div class="duo">${this.face('uniback:' + i, 400)}${this.face('uniform:' + i, 480)}</div><div class="acts">${!ok ? `<div class="need">${ic('star')}${bar(have, u.stars)}</div>` : S.uniform === i ? '<span class="on out">Wearing</span>' : `<button class="btn green" data-a="uni" data-v="${i}">Wear</button>`}</div></div><div class="grid4">` + UNIFORMS.map((q, k) => { const own = have >= q.stars; return `<button class="thumb cost tap ${own ? '' : 'lockd'} ${k === i ? 'sel' : ''}" ${tint(q)} data-a="usel" data-v="${k}" aria-label="${q.name}">${this.face('uniform:' + k)}${own ? (S.uniform === k ? '<i class="tick"></i>' : '') : `<span class="need out">${ic('star')}${q.stars}</span>`}</button>`; }).join('') + '</div>';
+  }
+  weaponPage() {
+    const rank = q => Math.min(3, Math.floor(WEAPONS.indexOf(q) / 3)), seen = q => q.id === 'pistol' || S.seen['w' + q.id] || (S.w[q.id] && (S.w[q.id][1] || S.w[q.id][0] > 1)), w = WEAPONS.find(q => q.id === this.wsel), ok = seen(w), [l, n] = S.w[w.id] || [1, 0], need = cardsNeed(l), rdy = ok && n >= need, now = Math.round(w.power * weaponMul(l) * 10), then = Math.round(w.power * weaponMul(l + 1) * 10);
+    const top = Math.round(WEAPONS[WEAPONS.length - 1].power * 10), pw = v => 18 + 82 * Math.log(v / 20) / Math.log(top * weaponMul(l + 1) / 20), row = (icon, k, more, val) => `<div class="wst">${ic(icon)}<div class="wbar">${more ? `<i class="more" style="width:${Math.min(100, more)}%"></i>` : ''}<i style="width:${Math.min(100, k)}%"></i></div><b class="out">${val}</b></div>`;
+    return `<div class="panel gunbox r${rank(w)} ${ok ? '' : 'shut'}"><span class="rays"></span><h2 class="out">${ok ? w.name : '? ? ?'}</h2><span class="lvb out">${l}</span><div class="stand"></div>${this.face('gun:' + w.id, 520)}${ok ? '' : ic('lock', 'biglock')}</div>`
+      + `<div class="panel gunstat">${ok ? row('dmg', pw(now), rdy ? pw(then) : 0, rdy ? `${now}<em>+${then - now}</em>` : now) + row('rate', w.rate / 9 * 100, 0, w.rate) + row('crit', w.range / 36 * 100, 0, w.range) : ''}<div class="gunup">${ok ? bar(n, need) + `<button class="btn ${rdy && S.coins >= cardsCost(l) ? 'green' : 'grey'}" data-a="lvw" data-v="${w.id}">${coin(cardsCost(l))}</button>` : `<span class="out find">${ic('chisel')}Free its statue</span>`}</div></div>`
+      + '<div class="rack">' + WEAPONS.map(q => { const has = seen(q), [a, c] = S.w[q.id] || [1, 0], nd = cardsNeed(a); return `<button class="gcard tap r${rank(q)} ${has ? '' : 'shut'} ${q === w ? 'sel' : ''} ${has && Sv.cardReady('w', q.id) ? 'dot' : ''}" data-a="wsel" data-v="${q.id}" aria-label="${q.name}">${this.face('gun:' + q.id, 200)}${has ? `<span class="glv out">${a}</span><span class="gbar ${c >= nd ? 'full' : ''}"><i style="width:${Math.min(100, c / nd * 100)}%"></i></span>` : ic('lock', 'mini')}</button>`; }).join('') + '</div>';
+  }
+  endlessPage() {
+    const st = Sv.stats(), k = S.mile || 0, base = Math.floor(k / 8) * 8, next = Sv.mile(k), prev = next.wave - 5, rdy = Sv.mileReady(), pc = v => Math.round(v * 100) + '%';
+    const nodes = Array.from({ length: 8 }, (q, i) => { const n = base + i, m = Sv.mile(n), got = n < k, now = n === k; return `<button class="ms tap ${got ? 'got' : ''} ${now ? 'now' : ''} ${now && rdy ? 'rdy' : ''}" data-a="mile" data-v="${n}" aria-label="Wave ${m.wave}">${this.face('boss:' + n % 8)}<b class="out">${m.wave}</b><span class="rw">${ic('chest')}${m.chest > 1 ? `<em class="out">×${m.chest}</em>` : ''}</span></button>`; }).join('');
+    return `<div class="endl"><div class="panel rec"><span class="rays"></span>${this.face('boss:' + k % 8, 400)}<div class="nums"><div>${ic('trophy')}<b class="out">${S.wave || 0}</b><small class="out">Best wave</small></div><div>${ic('skull')}<b class="out">${fmt(S.score || 0)}</b><small class="out">Best kills</small></div></div></div>
+      <div class="panel track"><div class="tb"><div class="bar ${rdy ? 'full' : ''}"><i style="width:${Math.max(3, Math.min(100, (S.wave - prev) / 5 * 100))}%"></i><span class="out">Wave ${Math.min(S.wave, next.wave)}/${next.wave}</span></div>${rdy ? `<button class="btn green" data-a="mile" data-v="${k}">Claim</button>` : `<span class="pay out">${coin(next.coins)}</span>`}</div><div class="mss">${nodes}</div></div>
+      <div class="panel load"><button class="lh tap" data-a="goheroes" aria-label="Heroes">${this.face('hero:' + S.hero, 220)}</button><div class="ls">${[['men', st.men], ['dmg', '×' + st.dmg.toFixed(1)], ['rate', '×' + st.rate.toFixed(1)], ['crit', pc(st.crit)], ['armor', pc(st.armor)], ['loot', '×' + st.loot.toFixed(1)]].map(([i, v]) => `<span class="out">${ic(i)}${v}</span>`).join('')}</div></div>
+      <div id="board" class="board">${S.score ? `<div class="me"><span>${ic('trophy')}</span><span>You</span><span>${fmt(S.score)}</span></div>` : ''}</div></div><div class="fight"><button class="btn red wide" data-a="endless">Fight</button></div>`;
+  }
+  async board() { try { const r = await lib.getTopNEntriesFromLeaderboard(8); const b = $('board'); if (!b || !r || !r.entries || !r.entries.length) return; b.textContent = ''; r.entries.forEach((e, i) => { const d = document.createElement('div'); d.className = (r.userRank === i + 1 ? 'me' : '') + (i < 3 ? ' m' + (i + 1) : ''); for (const s of [i + 1, e.username, fmt(e.score)]) { const q = document.createElement('span'); q.textContent = s; d.appendChild(q); } b.appendChild(d); }); } catch (e) { /* offline or signed out */ } }
+
+  // ---- chest opening ---- idle hop, tap, rumble, burst, cards deal face down, then turn over one by one
+  clear() { for (const t of this.timers) clearTimeout(t); this.timers = []; this.busy = false; }
+  later(ms, f) { this.timers.push(setTimeout(f, ms)); }
+  vault() {
+    this.clear(); this.money(); const need = (S.chestStars + 1) * 10, have = Sv.starTotal(), left = have - S.chestStars * 10;
+    $('sheetBody').innerHTML = `<div id="vault" class="${S.chests ? 'ready' : 'none'}" data-a="chest"><span class="rays"></span><div id="glow"></div><div id="cbox"><img class="o" src="${url('chest_open')}" alt="" draggable="false"><img class="c" src="${url('chest_closed')}" alt="" draggable="false"></div>${S.chests > 1 ? `<span id="vcount" class="out">×${S.chests}</span>` : ''}<div id="cards"></div>${S.chests ? '<button id="vgo" class="btn green wide" data-a="chest">Open</button>' : `<div id="vnext">${ic('star')}<div class="bar"><i style="width:${Math.max(4, left * 10)}%"></i><span class="out">${have}/${need}</span></div></div>`}<div id="flash"></div></div>`;
+  }
+  openChest() {
+    if (this.busy) { if (this.skip) this.skip(); return true; }
+    if (this.dealt && S.chests) { this.dealt = false; this.vault(); } else if (this.dealt) { this.dealt = false; this.sheet(null); return true; }
+    const r = Sv.openChest(); if (!r) return false; const v = $('vault'); this.busy = true; this.skip = null; $('vgo').classList.add('off'); v.className = 'charge'; buzz('thud'); for (const [i, t] of [0, 170, 330, 470, 590, 690, 780, 860].entries()) this.later(t, () => { sfx.chip(); buzz('tick'); });
+    this.later(950, () => {
+      v.className = 'open'; sfx.unlock(); sfx.boom(.35); buzz('success');
+      for (let i = 0; i < 26; i++) { const d = document.createElement('div'); d.className = 'spark'; d.innerHTML = ic(i % 3 ? 'coin' : 'star'); d.firstChild.style.width = d.firstChild.style.height = 34 + Math.random() * 34 + 'px'; v.insertBefore(d, $('cards')); const a = Math.random() * 6.28, q = 240 + Math.random() * 320, x = Math.cos(a) * q, y = Math.sin(a) * q * .7 - 220; d.animate([{ transform: 'translate(0,0) scale(.3)' }, { transform: `translate(${x * .75}px,${y}px) rotate(${x}deg) scale(1.2)`, offset: .45, easing: 'ease-in' }, { transform: `translate(${x}px,${y + 900}px) rotate(${x * 3}deg)` }], { duration: 1100 + Math.random() * 500, easing: 'ease-out' }).onfinish = () => d.remove(); }
+      const N = r.length; $('cards').innerHTML = r.map((q, i) => { const k = q.k === 'coins' ? 0 : q.k === 'h' ? 2 : Math.min(3, Math.floor(WEAPONS.findIndex(w => w.id === q.id) / 3)), own = q.k === 'coins' ? null : S[q.k][q.id]; return `<div class="lc in ${k > 1 ? 'rare' : ''}" style="--x:${((N - 1) / 2 - i) * 174}px;--c:${q.k === 'coins' ? '#ffcf40' : RARITY[k]}"><div class="fr">${q.k === 'coins' ? ic('loot') : this.face(q.k === 'w' ? 'weapon:' + q.id : 'hero:' + HEROES.findIndex(h => h.id === q.id))}<b class="out">${q.k === 'coins' ? '+' : '×'}${fmt(q.n)}</b>${own ? `<div class="bar ${own[1] >= cardsNeed(own[0]) ? 'full' : ''}"><i style="width:${Math.min(100, own[1] / cardsNeed(own[0]) * 100)}%"></i></div>` : ''}</div><div class="bk">${ic('star')}</div></div>`; }).join(''); this.faces($('cards'));
+      const cards = [...$('cards').children], flip = (c, i) => { if (!c.classList.contains('down')) return; c.classList.remove('down'); sfx.star(Math.min(2, i)); buzz('tap'); if (c.classList.contains('rare')) { sfx.level(); c.classList.add('lit'); } if (!i) { this.money(); this.fly(c, 'coin', 7); } };
+      const done = () => { this.clear(); cards.forEach((c, i) => { if (c.classList.contains('in')) c.className = c.className.replace(' in', ' down'); flip(c, i); }); this.money(); this.dealt = true; const g = $('vgo'); g.textContent = S.chests ? 'Next ×' + S.chests : 'Collect'; g.classList.remove('off'); };
+      cards.forEach((c, i) => { this.later(260 + i * 130, () => { c.className = c.className.replace(' in', ' down'); sfx.click(); }); this.later(1150 + i * 430, () => flip(c, i)); }); this.later(1150 + N * 430 + 250, done); this.later(420, () => { this.skip = done; });
+    });
+    return true;
+  }
+
   act(a, v, el) {
     let ok = true; const good = () => { sfx.buy(); buzz('tap'); };
-    if (a === 'up') { ok = Sv.buy(UPGRADES.find(u => u.id === v)); if (ok) good(); }
-    else if (a === 'tab') { this.heroTab = v; sfx.click(); }
+    if (a === 'up') { ok = Sv.buy(UPGRADES.find(u => u.id === v)); if (ok) { good(); this.fill(); const c = $('sheetBody').querySelector(`[data-v="${v}"]`); c.classList.add('hit'); return; } }
+    else if (a === 'tab') { this.tab = v; sfx.click(); }
+    else if (a === 'hsel') { this.hsel = +v; sfx.click(); } else if (a === 'wsel') { this.wsel = v; sfx.click(); }
     else if (a === 'equip') { S.hero = +v; Sv.save(); good(); }
-    else if (a === 'lvh') { ok = Sv.levelCard('h', v); if (ok) good(); } else if (a === 'lvw') { ok = Sv.levelCard('w', v); if (ok) good(); }
+    else if (a === 'lvh') { ok = Sv.levelCard('h', v); if (ok) { good(); sfx.level(); } } else if (a === 'lvw') { ok = Sv.levelCard('w', v); if (ok) { good(); sfx.level(); } }
+    else if (a === 'usel') { this.usel = +v; sfx.click(); }
     else if (a === 'uni') { ok = Sv.starTotal() >= UNIFORMS[+v].stars; if (ok) { S.uniform = +v; this.view.setUniform(+v); Sv.save(); good(); } }
-    else if (a === 'mis') { const r = Sv.claimMission(+v); ok = !!r; if (r) { good(); if (r.chest) this.toast('Chest earned'); } }
-    else if (a === 'day') { ok = Sv.dailyReady() && +v === S.dayN % 7 && !!Sv.claimDaily(); if (ok) { good(); sfx.coin(); } }
-    else if (a === 'chest') { const r = Sv.openChest(); ok = !!r; if (r) { sfx.unlock(); buzz('success'); this.fill(); $('bigchest').classList.add('pop'); $('loot').innerHTML = r.map((q, i) => `<div class="card loot" style="animation-delay:${.15 + i * .13}s">${q.k === 'coins' ? `<i class="ic big">${ICON.coin}</i>` : this.face((q.k === 'w' ? 'weapon:' : 'hero:') + (q.k === 'w' ? q.id : HEROES.findIndex(h => h.id === q.id)))}<b>${q.k === 'coins' ? '+' : '×'}${fmt(q.n)}</b></div>`).join(''); this.faces($('loot')); return; } }
+    else if (a === 'mis') { const r = Sv.claimMission(+v); ok = !!r; if (r) { good(); this.fly(el); if (r.chest) { sfx.level(); this.toast('+1', 'chest'); } } }
+    else if (a === 'day') { ok = Sv.dailyReady() && +v === S.dayN % 7; const r = ok && Sv.claimDaily(); if (r) { good(); sfx.level(); const c = $('sheetBody').querySelector('.day.now') || el; if (r.coins) this.fly(c, 'coin', 12); if (r.chest) this.toast('+' + r.chest, 'chest'); } }
+    else if (a === 'chest') { if (!this.openChest()) { sfx.no(); this.shake($('cbox')); } return; }
+    else if (a === 'mile') { const r = +v === (S.mile || 0) && Sv.claimMile(); ok = !!r; if (r) { good(); sfx.level(); this.fly(el, 'coin', 12); this.toast('+' + r.chest, 'chest'); } }
+    else if (a === 'goheroes') { sfx.click(); this.sheet('heroes'); return; }
     else if (a === 'endless') { sfx.click(); this.sheet(null); this.api.endless(); return; }
-    else if (a === 'mus' || a === 'sfx') { S[a] = S[a] ? 0 : 1; sync(); sfx.click(); Sv.save(); }
-    if (!ok) { sfx.no(); el.classList.remove('nope'); void el.offsetWidth; el.classList.add('nope'); return; }
+    else if (a === 'mus' || a === 'sfx') { S[a] = S[a] ? 0 : 1; sync(); sfx.click(); Sv.save(); const w = el.querySelector('.sw'); w.classList.toggle('on', !!S[a]); el.setAttribute('aria-checked', !!S[a]); return; }
+    if (!ok) { sfx.no(); this.shake(el); return; }
     this.fill();
   }
 
   // ---- battle ----
   battle(sim) {
-    $('home').hidden = $('result').hidden = $('perks').hidden = true; $('hud').hidden = false; this.sheet(null); $('bossbar').hidden = true; $('hint').hidden = sim.level.L !== 1 || sim.endless || !!S.seen.drag;
-    $('lvl').textContent = sim.endless ? 'Wave ' + sim.wave : 'Level ' + sim.level.L; $('skillFace').textContent = ''; const s = this.view.portrait('hero:' + sim.stats.hero), c = document.createElement('canvas'); c.width = c.height = s.width; c.getContext('2d').drawImage(s, 0, 0); $('skillFace').appendChild(c);
+    $('home').hidden = $('result').hidden = $('perks').hidden = true; $('hud').hidden = false; this.sheet(null); $('bossbar').hidden = true; $('hint').hidden = !!S.seen.mv; $('hint').className = ''; $('tapTip').hidden = true; this.picking = false;
+    $('lvl').textContent = sim.endless ? sim.wave : sim.level.L; $('skillFace').textContent = ''; const s = this.view.portrait('hero:' + sim.stats.hero), c = document.createElement('canvas'); c.width = c.height = s.width; c.getContext('2d').drawImage(s, 0, 0); $('skillFace').appendChild(c);
     $('waves').innerHTML = sim.level.waves > 1 ? Array.from({ length: sim.level.waves }, (q, i) => `<i style="left:${(i + 1) / sim.level.waves * 100}%"></i>`).join('') : ''; this.build(sim);
     $('skill').hidden = !sim.endless && sim.level.L < 2; this.cache = {};
   }
   set(k, v, f) { if (this.cache[k] !== v) { this.cache[k] = v; f(v); } }
   tick(sim) {
     this.set('p', Math.round(Math.min(1, sim.levelKills / sim.level.total) * 200) / 2, v => { $('prog').style.width = v + '%'; }); this.set('c', fmt(sim.coins), v => { $('gain').textContent = v; });
-    if (!sim.endless) { const a = sim.ranks ? sim.rankAt(sim.ranks) : 0, b = sim.rankAt(sim.ranks + 1), full = sim.ranks >= sim.level.picks; this.set('r', full ? 100 : Math.round((sim.levelKills - a) / (b - a) * 100), v => { $('rankp').style.width = v + '%'; }); } this.set('rh', !!sim.endless, v => { $('rank').hidden = v; });
+    if (!sim.endless) { const a = sim.ranks ? sim.rankAt(sim.ranks) : 0, b = sim.rankAt(sim.ranks + 1), full = sim.ranks >= sim.level.picks; this.set('r', full ? 100 : Math.round((sim.levelKills - a) / (b - a) * 100), v => { $('rankp').style.width = v + '%'; $('rank').classList.toggle('near', v > 80 && !full); }); } this.set('rh', !!sim.endless, v => { $('rank').hidden = v; });
     this.set('s', Math.round(sim.skillCharge * 60), v => { $('charge').style.strokeDashoffset = 352 * (1 - v / 60); $('skill').classList.toggle('ready', v >= 60); });
+    this.set('st', sim.skillCharge >= 1 && !S.seen.sk && !$('skill').hidden, v => { $('tapTip').hidden = !v; });
     const b = sim.boss; this.set('b', !!b, v => { $('bossbar').hidden = !v; if (v) $('bossname').textContent = b.name; }); if (b) this.set('bh', Math.max(0, Math.round(b.hp / b.max * 200) / 2), v => { $('bosshp').style.width = v + '%'; });
   }
-  banner(title, sub, face, cls = '') { const b = $('banner'); b.className = 'show ' + cls; b.innerHTML = (face ? this.face(face) : '') + `<div><h2>${title}</h2>${sub ? `<p>${sub}</p>` : ''}</div>`; this.faces(b); clearTimeout(this.bt); this.bt = setTimeout(() => { b.className = ''; }, cls === 'enemy' ? 2100 : 1700); }
-  wave(n, of) { this.banner(n === of ? 'Final Wave' : `Wave ${n}`, '', '', 'enemy'); }
+  banner(title, face, cls = '') { const b = $('banner'); if (face && cls === 'enemy') cls += ' big'; b.className = 'on ' + cls; b.innerHTML = (face ? this.face(face, 260) : '') + `<h2>${title}</h2>`; this.faces(b); clearTimeout(this.bt); this.bt = setTimeout(() => { b.className = cls; }, cls.includes('big') ? 2300 : 1500); }
   // picks collected so far, shown under the level bar
-  build(sim) { $('build').innerHTML = PERKS.filter(p => sim.perks[p.id]).sort((a, b) => (b.g || 0) - (a.g || 0)).map(p => `<span class="${sim.perks[p.id] >= 5 ? 'maxed' : ''}"><i class="ic">${ICON[p.id]}</i><b>${sim.perks[p.id]}</b></span>`).join(''); }
-  toast(t) { const e = $('toast'); e.textContent = t; e.className = 'show'; clearTimeout(this.tt); this.tt = setTimeout(() => { e.className = ''; }, 1700); }
+  build(sim) { $('build').innerHTML = PERKS.filter(p => sim.perks[p.id]).sort((a, b) => (b.g || 0) - (a.g || 0)).slice(0, 7).map(p => `<span class="${sim.perks[p.id] >= 5 ? 'maxed' : ''}">${ic(p.id)}<b>${sim.perks[p.id]}</b></span>`).join(''); }
+  toast(t, icon) { const e = $('toast'); e.innerHTML = (icon ? ic(icon) : '') + ' ' + t; e.classList.add('on'); clearTimeout(this.tt); this.tt = setTimeout(() => { e.classList.remove('on'); }, 1500); }
+
+  // ---- rank-up picker ---- three big cards dealt from below; the chosen one bursts and the others drop away
   perkPick(sim) {
-    const list = sim.choices(), endless = sim.state === 'wave'; this.lockT = performance.now() + 380; $('perkT').textContent = endless ? `Wave ${sim.wave} cleared` : 'Rank Up!';
-    $('perkList').innerHTML = list.map((c, i) => { const p = PERKS.find(q => q.id === c.id), l = sim.perks[p.id] || 0, to = Math.min(5, l + (c.epic ? 2 : 1)), mx = to === 5; return `<button class="card perk ${p.g ? 'gadget' : ''} ${c.epic ? 'epic' : ''} ${mx ? 'ultra' : ''}" data-p="${p.id}" data-e="${c.epic ? 1 : 0}" style="animation-delay:${i * .08}s"><i class="ic big">${ICON[p.id]}</i><div><h3>${p.name}</h3><p>${mx ? p.max : p.text}</p><div class="pips5">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= l ? 'on' : k <= to ? 'nw' : ''}"></i>`).join('')}</div></div>${mx ? '<small>MAX</small>' : c.epic ? '<small>EPIC</small>' : !l ? '<small>NEW</small>' : ''}</button>`; }).join(''); $('perks').hidden = false;
+    const list = sim.choices(), endless = sim.state === 'wave'; this.lockT = performance.now() + 450; this.picking = false; $('perkT').innerHTML = ribbon(endless ? 'Wave ' + (sim.wave + 1) : 'Rank Up!');
+    $('perkList').innerHTML = list.map((c, i) => { const p = PERKS.find(q => q.id === c.id), l = sim.perks[p.id] || 0, to = Math.min(5, l + (c.epic ? 2 : 1)), mx = to === 5, val = p.per ? '+' + p.per * (to - l + (mx ? 1 : 0)) + (p.unit === undefined ? '%' : p.unit) : ''; return `<div class="pkw">${mx ? '<span class="tag m">MAX</span>' : c.epic ? '<span class="tag e">EPIC</span>' : !l && p.g ? '<span class="tag">NEW</span>' : ''}<button class="pk ${mx ? 'ultra' : c.epic ? 'epic' : p.g ? 'gadget' : ''}" data-p="${p.id}" data-e="${c.epic ? 1 : 0}" style="animation-delay:${.08 + i * .11}s"><span class="halo"></span>${ic(p.id)}<h3 class="out">${p.name}</h3><p class="out ${val ? 'num' : ''}">${val || p.text}</p><span class="pips5">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= l ? 'on' : k <= to ? 'nw' : ''}"></i>`).join('')}</span></button></div>`; }).join(''); $('perks').hidden = false;
+    list.forEach((c, i) => setTimeout(() => { if (!$('perks').hidden) sfx.click(); }, 120 + i * 110));
+  }
+  takePerk(b) {
+    if (this.picking || performance.now() < this.lockT) return; this.picking = true; sfx.power(); sfx.star(2); buzz('success');
+    for (const w of $('perkList').children) w.classList.add(w.contains(b) ? 'take' : 'lose');
+    setTimeout(() => { if (!this.picking) return; this.picking = false; $('perks').hidden = true; this.api.perk(b.dataset.p, b.dataset.e === '1'); }, 430);
   }
   result(r) {
     const e = $('result'); $('hud').hidden = true; e.hidden = false; e.className = 'layer ' + (r.win ? 'win' : r.endless ? 'end' : 'lost');
-    const btn = (a, c, t, i) => `<button class="btn ${c}" data-a="${a}"><i class="ic">${ICON[i]}</i>${t}</button>`;
-    e.innerHTML = `<div class="box"><h1>${r.endless ? 'Wave ' + r.wave : r.win ? 'Victory!' : 'Overrun'}</h1>` + (r.win ? `<div class="st3">${[1, 2, 3].map(k => `<i class="${k <= r.stars ? 'on' : ''}" style="animation-delay:${.25 + k * .22}s">${ICON.star}</i>`).join('')}</div><p class="sub">${r.revived ? 'Skip Second Wind for more stars' : r.stars < 3 ? `${r.men} soldiers left, 3 stars at ${r.need}` : `${r.men} soldiers left`}</p>` + (r.streak > 1 ? `<p class="sub hot">Win streak ×${r.streak}: +${(r.streak - 1) * 10}% coins</p>` : '') : r.endless ? `<p class="sub">${r.best ? 'New best! ' : ''}${fmt(r.kills)} defeated</p>` : `<div class="bar huge"><i style="width:${r.pct}%"></i><span>${r.pct}%</span></div>`) + `<div class="gain"><i class="ic">${ICON.coin}</i><b id="count">0</b>${r.chests ? `<span><i class="ic">${ICON.chest}</i>×${r.chests}</span>` : ''}</div>` + (r.hero !== undefined ? `<div class="card row newhero">${this.face('hero:' + r.hero)}<div class="info"><h3>${HEROES[r.hero].name} joins you</h3><p>${HEROES[r.hero].skill}</p></div></div>` : '') + (r.endless ? '' : this.goal()) + '<div class="btns">' + (r.win ? btn('next', 'green', 'Next', 'play') + btn('home', 'blue', 'Base', 'home') : btn('upgrade', 'green', 'Upgrade', 'up') + btn('retry', 'blue', 'Retry', 'retry')) + '</div></div>';
+    const btn = (a, c, t) => `<button class="btn ${c}" data-a="${a}">${t}</button>`;
+    e.innerHTML = (r.win || r.best ? '<span class="rays"></span>' : '') + `<div class="panel box">${ribbon(r.endless ? 'Wave ' + r.wave : r.win ? 'Victory!' : 'Defeat', r.win || r.best ? '' : 'red')}`
+      + (r.win ? `<div class="st3">${[1, 2, 3].map(k => `<i class="${k <= r.stars ? 'on' : 'no'}" style="animation-delay:${.25 + k * .22}s;display:inline-block">${ic('star')}</i>`).join('')}</div>` : r.endless ? '' : `<div class="pct"><div class="bar"><i style="width:${r.pct}%"></i><span class="out">${r.pct}%</span></div></div>`)
+      + `<div class="gains out"><div>${ic('coin')}<span id="count">0</span></div>${r.chests ? `<div>${ic('chest')}×${r.chests}</div>` : ''}${r.endless ? `<div>${ic('skull')}${fmt(r.kills)}</div>` : ''}${r.win && r.stars < 3 && !r.revived ? `<div>${ic('men')}${r.men}/${r.need}</div>` : ''}</div>`
+      + (r.hero !== undefined ? `<div class="panel newhero"><span class="rays"></span>${this.face('hero:' + r.hero, 300)}<h3 class="out">${HEROES[r.hero].name}</h3></div>` : r.endless ? '' : this.goal()) + '<div class="btns">' + (r.win ? btn('next', 'green', 'Next') + btn('home', '', 'Base') : btn(r.endless ? 'retry' : 'upgrade', 'green', r.endless ? 'Again' : 'Upgrade') + btn(r.endless ? 'home' : 'retry', '', r.endless ? 'Base' : 'Retry')) + '</div></div>';
     this.faces(e); if (r.win) for (let k = 0; k < r.stars; k++) setTimeout(() => { if (!e.hidden) { sfx.star(k); buzz('tap'); } }, 480 + k * 220);
     const t0 = performance.now(), roll = () => { const c = $('count'); if (!c) return; const k = Math.min(1, (performance.now() - t0 - 300) / 900); c.textContent = '+' + fmt(r.coins * Math.max(0, k)); if (k < 1) { requestAnimationFrame(roll); if (k > 0) sfx.coin(); } }; roll();
   }
-  // always show what is just ahead
-  goal() { const L = S.level, h = HEROES.findIndex((q, i) => i && !Sv.heroOpen(i)), boss = Math.ceil(L / 10) * 10, useH = h > 0 && HEROES[h].unlock <= boss + 5, at = useH ? HEROES[h].unlock : boss, from = useH ? HEROES[h - 1].unlock : boss - 10, left = at - L + 1, k = Math.max(4, Math.min(100, (L - 1 - from) / (at - from) * 100)); return `<div class="card row goal">${this.face(useH ? 'hero:' + h : 'boss:' + Math.floor((boss - 1) / 10) % 8)}<div class="info"><h3>${useH ? HEROES[h].name + ' joins' : WORLDS[Math.floor((boss - 1) / 10) % 8].boss} ${left > 1 ? `in ${left} levels` : useH ? 'after this level' : 'is next'}</h3><div class="bar"><i style="width:${k}%"></i></div></div></div>`; }
+  // always show what is just ahead: the next hero or the next boss
+  goal() { const L = S.level, h = HEROES.findIndex((q, i) => i && !Sv.heroOpen(i)), boss = Math.ceil(L / 10) * 10, useH = h > 0 && HEROES[h].unlock <= boss + 5, at = useH ? HEROES[h].unlock : boss, from = useH ? HEROES[h - 1].unlock : boss - 10, k = Math.max(5, Math.min(100, (L - 1 - from) / (at - from) * 100)); return `<div class="goal">${this.face(useH ? 'hero:' + h : 'boss:' + Math.floor((boss - 1) / 10) % 8)}<h3 class="out">${useH ? HEROES[h].name : WORLDS[Math.floor((boss - 1) / 10) % 8].boss}</h3><div class="bar"><i style="width:${k}%"></i><span class="out">Level ${at}</span></div></div>`; }
   paused(on) { $('pausebox').hidden = !on; }
+  moved() { if (S.seen.mv) return; S.seen.mv = 1; $('hint').className = 'done'; setTimeout(() => { $('hint').hidden = true; }, 700); }
 }

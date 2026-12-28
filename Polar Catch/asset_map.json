@@ -1,0 +1,139 @@
+{
+ "icons": {
+  "type": "image",
+  "subtype": "ui",
+  "aspect_ratio": [
+   1195,
+   1161
+  ],
+  "description": "3x3 icon sheet: cash, pearl, map, album, gift, gear, orders, trophy, golden fish",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/direct_asset_generation_01MAWKC6D8YBGNBSMRT8Q6QFD8_042933b7-ef1d-456c-b365-c59b4c3fbec3_5e43ca79-3da6-4395-94ac-44226eee8f4b.webp"
+ },
+ "music_day": {
+  "type": "audio",
+  "subtype": "music",
+  "loop": true,
+  "duration_secs": 73.166,
+  "description": "Cosy arctic village loop",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/music/direct_asset_generation_01MAWKC77ASGBCC5Q5C4FM2T91_35af7b08-cf3c-4b31-ade3-8b4e95ca9891_8f4a5dc0-b81b-4898-80e4-fc737f06b418.mp3"
+ },
+ "music_night": {
+  "type": "audio",
+  "subtype": "music",
+  "loop": true,
+  "duration_secs": 60.627,
+  "description": "Dreamy northern lights loop",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/music/direct_asset_generation_01MAWKC80FFHCVW6BH4WC341RW_628e8408-e732-4f79-bba5-69e76a4f648d_30bbce93-46c4-4d38-9341-91686e4f85e6.mp3"
+ },
+ "s_pop": {
+  "animation": null,
+  "aspect_ratio": null,
+  "compression_suggestion": "original",
+  "description": "Bubble pop with soft punch impact, instant attack, one hit, dry, juicy",
+  "duration_secs": 0.21,
+  "loop": false,
+  "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7W5BVT1DBG2E2P2TC3R7V_f86d9376-3f95-4ead-b75f-d19e51f9e0bb_7917c26b-bd1e-44bd-973d-d97300c56250.ogg",
+  "prompt": "Bubble pop with soft punch impact, instant attack, one hit, dry, juicy",
+  "subtype": "effect",
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7W5BVT1DBG2E2P2TC3R7V_f86d9376-3f95-4ead-b75f-d19e51f9e0bb_7917c26b-bd1e-44bd-973d-d97300c56250.mp3"
+ },
+ "s_coin": {
+  "animation": null,
+  "aspect_ratio": null,
+  "compression_suggestion": "original",
+  "description": "One single gold coin pickup, real metallic coin clink with warm sparkle, very short, premium casual mobile game sound, only one then silence",
+  "duration_secs": 0.55,
+  "loop": false,
+  "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CKP7M3F53END5H7Q9JRA_441fa212-caf9-40f4-b1f8-5f53a28f3b5d_ea4c41e2-5e76-478a-97c1-b20aa55fbfad.ogg",
+  "prompt": "One single gold coin pickup, real metallic coin clink with warm sparkle, very short, premium casual mobile game sound, only one then silence",
+  "subtype": "effect",
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CKP7M3F53END5H7Q9JRA_441fa212-caf9-40f4-b1f8-5f53a28f3b5d_ea4c41e2-5e76-478a-97c1-b20aa55fbfad.mp3"
+ },
+ "s_click": {
+  "animation": null,
+  "aspect_ratio": null,
+  "compression_suggestion": "original",
+  "description": "One single soft tactile wooden UI button tap, rounded and warm, extremely short, premium casual mobile game interface sound, only one tap then silence",
+  "duration_secs": 0.28,
+  "loop": false,
+  "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CNKZZ9BTK8AGRNBYGKT5_c8c26245-d4fc-4afb-abe8-7eee60a25843_bd855ddd-9478-4991-8ca7-3c2bf75b0213.ogg",
+  "prompt": "One single soft tactile wooden UI button tap, rounded and warm, extremely short, premium casual mobile game interface sound, only one tap then silence",
+  "subtype": "effect",
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CNKZZ9BTK8AGRNBYGKT5_c8c26245-d4fc-4afb-abe8-7eee60a25843_bd855ddd-9478-4991-8ca7-3c2bf75b0213.mp3"
+ },
+ "s_level": {
+  "animation": null,
+  "aspect_ratio": null,
+  "compression_suggestion": "original",
+  "description": "Triumphant level-up sound, quick rising harp and bells into a bright brass and choir-like shimmer hit, exciting reward, premium mobile game sound",
+  "duration_secs": 1.6,
+  "loop": false,
+  "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CQ8MCEAWGKHDRK7ZQBQQ_fe709aa2-bf0e-4e62-80d5-6bed189f6bea_97930867-6213-45d6-ab08-53376a5c1130.ogg",
+  "prompt": "Triumphant level-up sound, quick rising harp and bells into a bright brass and choir-like shimmer hit, exciting reward, premium mobile game sound",
+  "subtype": "effect",
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CQ8MCEAWGKHDRK7ZQBQQ_fe709aa2-bf0e-4e62-80d5-6bed189f6bea_97930867-6213-45d6-ab08-53376a5c1130.mp3"
+ },
+ "s_win": {
+  "animation": null,
+  "aspect_ratio": null,
+  "compression_suggestion": "original",
+  "description": "Short glorious orchestral victory fanfare with brass, snare roll, cymbal and a small cheering squad of soldiers, joyful, premium mobile game sound",
+  "duration_secs": 2.54,
+  "loop": false,
+  "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CT9E6HSJ1NB6W7HXBJ7R_14315e4c-431d-49ab-8728-3d5eff239e99_0c666b05-eafa-45c6-89cb-ec0ac5c52770.ogg",
+  "prompt": "Short glorious orchestral victory fanfare with brass, snare roll, cymbal and a small cheering squad of soldiers, joyful, premium mobile game sound",
+  "subtype": "effect",
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CT9E6HSJ1NB6W7HXBJ7R_14315e4c-431d-49ab-8728-3d5eff239e99_0c666b05-eafa-45c6-89cb-ec0ac5c52770.mp3"
+ },
+ "s_horn": {
+  "animation": null,
+  "aspect_ratio": null,
+  "compression_suggestion": "original",
+  "description": "Deep viking war horn blast announcing an enemy wave, one single menacing note with a drum hit, premium mobile game sound",
+  "duration_secs": 1.76,
+  "loop": false,
+  "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CS0E29B63ECWDW0RBJXN_df9aa592-357b-4452-94d1-6e8c1f26e560_55748d8a-6aae-459c-b438-028339bc3fb0.ogg",
+  "prompt": "Deep viking war horn blast announcing an enemy wave, one single menacing note with a drum hit, premium mobile game sound",
+  "subtype": "effect",
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CS0E29B63ECWDW0RBJXN_df9aa592-357b-4452-94d1-6e8c1f26e560_55748d8a-6aae-459c-b438-028339bc3fb0.mp3"
+ },
+ "s_power": {
+  "animation": null,
+  "aspect_ratio": null,
+  "compression_suggestion": "original",
+  "description": "Hero ultimate ability activation, fast magical energy surge building into a powerful bass impact with sparkle, premium mobile game sound",
+  "duration_secs": 1.5,
+  "loop": false,
+  "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CWTWDYJ2H3T12WW8NMVH_b9f39638-85d0-40d0-8797-9bbfc0fb671f_7ada8b6d-765e-4103-9fde-6acf27e398f7.ogg",
+  "prompt": "Hero ultimate ability activation, fast magical energy surge building into a powerful bass impact with sparkle, premium mobile game sound",
+  "subtype": "effect",
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CWTWDYJ2H3T12WW8NMVH_b9f39638-85d0-40d0-8797-9bbfc0fb671f_7ada8b6d-765e-4103-9fde-6acf27e398f7.mp3"
+ },
+ "splash": {
+  "type": "image",
+  "subtype": "background",
+  "aspect_ratio": [
+   768,
+   1376
+  ],
+  "description": "Loading screen key art with logo",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/direct_asset_generation_01MAWNM249E69F181J2N7MK9M2_89d16d78-9fc9-4804-ba44-a85c3c2576c8_f901a612-7373-4649-a138-e7d66b102be0.webp"
+ },
+ "gear_icons": {
+  "type": "image",
+  "subtype": "ui",
+  "aspect_ratio": [
+   951,
+   969
+  ],
+  "description": "3x3 icon sheet: fins, hoop, pack, tips, crew boots, night lantern, lure, parka, padlock",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/direct_asset_generation_01MAWNM2Y0MFEE51YFM93FPDDE_30e2d470-f772-4d73-9a74-4d443daab00c_4f007ecd-9a56-493e-8dd5-b544a8dbf644.webp"
+ }
+}

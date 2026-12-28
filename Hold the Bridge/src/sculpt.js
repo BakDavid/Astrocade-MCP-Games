@@ -77,12 +77,14 @@ export class Sculpt {
     const b = new T.Color(g.c); if (!g.mix) { this.C.push(b.r, b.g, b.b); return; }
     let r = 0, e = 0, l = 0, w = 0; for (const p of g.p) { if (p.cut) continue; const k = Math.exp(-Math.max(-.05, dist(p, x, y, z)) * 70), c = p.col || b; r += c.r * k; e += c.g * k; l += c.b * k; w += k; } this.C.push(r / w, e / w, l / w);
   }
-  done() {
-    for (const g of this.gs) this.mesh(g);
+  done() { const it = this.steps(); let r; do r = it.next(); while (!r.done); return r.value; }
+  * steps() {
+    for (const g of this.gs) { this.mesh(g); yield; }
     // Soft contact shadows: look a short way out from each point and darken it if something else is close.
     const list = this.gs.filter(g => g.p.length).map(g => { let r = 0, c = [0, 0, 0], n = 0; for (const p of g.p) if (!p.cut) { c[0] += p.x; c[1] += p.y; c[2] += p.z; n++; } c = c.map(v => v / n); for (const p of g.p) if (!p.cut) r = Math.max(r, Math.hypot(p.x - c[0], p.y - c[1], p.z - c[2]) + p.R); return { g, c, r }; });
     let top = 0; for (let i = 1; i < this.P.length; i += 3) top = Math.max(top, this.P[i]);
     for (let i = 0; i < this.P.length; i += 3) {
+      if (i % 900 === 0) yield;
       const x = this.P[i], y = this.P[i + 1], z = this.P[i + 2], a = this.N[i], b = this.N[i + 1], c = this.N[i + 2]; let o = 0; if (this.M[i / 3] === 3) continue;
       for (const [h, w] of [[.05, .5], [.13, .5]]) { const X = x + a * h, Y = y + b * h, Z = z + c * h; let d = h; for (const q of list) if (Math.abs(X - q.c[0]) < q.r + h && Math.abs(Y - q.c[1]) < q.r + h && Math.abs(Z - q.c[2]) < q.r + h) d = Math.min(d, field(q.g, X, Y, Z)); o += w * Math.min(1, Math.max(0, (h - d) / h) * .8); }
       const f = (1 - .62 * o) * (.8 + .2 * Math.min(1, y / (top * .55))); this.C[i] *= f; this.C[i + 1] *= f * (1 - .04 * o); this.C[i + 2] *= f;
@@ -90,4 +92,23 @@ export class Sculpt {
     const g = new T.BufferGeometry(), f = (a, n) => new T.Float32BufferAttribute(a, n);
     g.setAttribute('position', f(this.P, 3)); g.setAttribute('normal', f(this.N, 3)); g.setAttribute('color', f(this.C, 3)); g.setAttribute('aLimb', f(this.L, 2)); g.setAttribute('aTeam', f(this.M, 1)); g.setIndex(this.I); return g;
   }
+}
+
+// Merge every vertex inside a cell of size c. Triangles smaller than a pixel cost phones a lot and show nothing.
+export function simplify(g, c) {
+  if (!c) return g; const at = g.attributes, P = at.position.array, N = at.normal.array, C = at.color.array, L = at.aLimb.array, M = at.aTeam.array, I = g.index.array, n = P.length / 3, ids = new Map(), to = new Uint32Array(n), v = [];
+  for (let i = 0; i < n; i++) {
+    const k = [Math.round(P[i * 3] / c), Math.round(P[i * 3 + 1] / c), Math.round(P[i * 3 + 2] / c), L[i * 2], M[i]].join(); let j = ids.get(k); if (j === undefined) { j = v.length; ids.set(k, j); v.push([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, L[i * 2], L[i * 2 + 1], M[i]]); }
+    to[i] = j; const q = v[j]; for (let a = 0; a < 3; a++) { q[a] += P[i * 3 + a]; q[3 + a] += N[i * 3 + a]; q[6 + a] += C[i * 3 + a]; } q[9]++;
+  }
+  const o = { position: [], normal: [], color: [], aLimb: [], aTeam: [] }, idx = [], seen = new Set();
+  for (const q of v) { const w = 1 / q[9], l = Math.hypot(q[3], q[4], q[5]) || 1; o.position.push(q[0] * w, q[1] * w, q[2] * w); o.normal.push(q[3] / l, q[4] / l, q[5] / l); o.color.push(q[6] * w, q[7] * w, q[8] * w); o.aLimb.push(q[10], q[11]); o.aTeam.push(q[12]); }
+  for (let i = 0; i < I.length; i += 3) { let a = to[I[i]], b = to[I[i + 1]], d = to[I[i + 2]]; if (a === b || b === d || a === d) continue; while (a > b || a > d) { const t = a; a = b; b = d; d = t; } const k = (a * 65536 + b) * 65536 + d; if (seen.has(k)) continue; seen.add(k); idx.push(a, b, d); }
+  const r = new T.BufferGeometry(); for (const k in o) r.setAttribute(k, new T.Float32BufferAttribute(o[k], k === 'aLimb' ? 2 : k === 'aTeam' ? 1 : 3)); r.setIndex(idx); g.dispose(); return r;
+}
+// Bake meshes that share a material into one, so they cost a single draw call.
+export function bake(list) {
+  const P = [], N = [], I = [], v = new T.Vector3(), nm = new T.Matrix3();
+  for (const m of list) { m.updateMatrix(); nm.getNormalMatrix(m.matrix); const g = m.geometry, p = g.attributes.position, n = g.attributes.normal, b = P.length / 3; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m.matrix); P.push(v.x, v.y, v.z); v.fromBufferAttribute(n, i).applyMatrix3(nm).normalize(); N.push(v.x, v.y, v.z); } for (let i = 0; i < g.index.count; i++) I.push(b + g.index.getX(i)); }
+  const r = new T.BufferGeometry(); r.setAttribute('position', new T.Float32BufferAttribute(P, 3)); r.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); r.setIndex(I); for (const m of list) m.geometry.dispose(); return new T.Mesh(r, list[0].material);
 }

@@ -28,12 +28,12 @@ export const ENEMIES = {
   brute:   { hp: 16,  speed: .85, r: .5,  scale: 1.85, kills: 3, coin: 6 },
   thief:   { hp: 26,  speed: 1,   r: .42, scale: 1.35, kills: 0, coin: 0 },
   giant:   { hp: 85,  speed: .8,  r: .95, scale: 3.4,  kills: 3, coin: 30, big: true },
-  boss:    { hp: 320, speed: .8,  r: 1.3, scale: 4.6,  kills: 4, coin: 120, big: true },
+  boss:    { hp: 320, speed: .8,  r: 1.3, scale: 4.3,  kills: 4, coin: 120, big: true },
 };
 
 export const WORLDS = [
   { name: 'Frost Harbor',   fresh: 'runner',  boss: 'Grumbo',        attacks: ['slam', 'summon'],
-    sky: 0x8fd3f0, fog: 0x4d9cc6, water: 0x1670a8, water2: 0x3ca6d6, deck: 0xdfe8f0, deck2: 0xc3d0dd, rail: 0xc0453f, enemy: 0xe2342f, skin: 0xf2b48c, bossC: 0xd98d78, prop: 'ice' },
+    sky: 0x8fd3f0, fog: 0x4d9cc6, water: 0x1670a8, water2: 0x3ca6d6, deck: 0xdfe8f0, deck2: 0xc3d0dd, rail: 0xc0453f, enemy: 0xe2342f, skin: 0xf2b48c, bossC: 0x78a6c8, prop: 'ice' },
   { name: 'Scorched Dunes', fresh: 'shield',  boss: 'Sandmaw',       attacks: ['barrage', 'summon'],
     sky: 0xffd99a, fog: 0xe8b06c, water: 0xd49a50, water2: 0xeebf74, deck: 0xf2dfb8, deck2: 0xdcc190, rail: 0x2d8c8c, enemy: 0x8f3fc4, skin: 0xd9a06b, bossC: 0xb98048, prop: 'desert' },
   { name: 'Lost Jungle',    fresh: 'bomber',  boss: 'Vinefist',      attacks: ['slam', 'sweep'],
@@ -84,36 +84,36 @@ export const heroPassive = (h, l) => ({ dmg: .08, crit: .02, men: 2, rate: .04 }
 export const heroSkillMul = l => 1 + (l - 1) * .22;
 
 export const UNIFORMS = [
-  { name: 'Blue Company', stars: 0,   color: null },
-  { name: 'Lime Squad',   stars: 12,  color: 0x7ccf1c },
-  { name: 'Tangerine',    stars: 30,  color: 0xff8a1f },
-  { name: 'Bubblegum',    stars: 55,  color: 0xff62b0 },
-  { name: 'Royal Guard',  stars: 85,  color: 0x7b3ff2 },
-  { name: 'Arctic Ops',   stars: 120, color: 0xeaf6ff },
-  { name: 'Night Shift',  stars: 160, color: 0x2a2f45 },
-  { name: 'Solid Gold',   stars: 210, color: 0xffc21f },
+  { name: 'Blue Company', stars: 0,   color: null, a: '#8fd6ff', b: '#1f63c9' },
+  { name: 'Dino Squad',   stars: 12,  color: 0x7ccf1c, a: '#fff09a', b: '#d98a12' },
+  { name: 'Fire Crew',    stars: 30,  color: 0xff8a1f, a: '#ffd9a0', b: '#a8322a' },
+  { name: 'Bunny Brigade',    stars: 55,  color: 0xff62b0, a: '#e6d4ff', b: '#7a52d8' },
+  { name: 'Royal Guard',  stars: 85,  color: 0x7b3ff2, a: '#ffe9a6', b: '#c2771c' },
+  { name: 'Arctic Ops',   stars: 120, color: 0xeaf6ff, a: '#8fd0ff', b: '#1c4f9c' },
+  { name: 'Night Ninjas',  stars: 160, color: 0x2a2f45, a: '#ff9d94', b: '#a81d3c' },
+  { name: 'Golden Wings',   stars: 210, color: 0xffc21f, a: '#c9a6ff', b: '#5a21b8' },
 ];
 
 // Rank-up picks. Gadgets (g) fight on their own; each perk has five ranks and the fifth is a big jump.
 export const PERKS = [
-  { id: 'drone',  g: 1, name: 'Gun Drone',    text: 'A drone hunts the nearest enemy', max: 'Drones fire twice as hard' },
-  { id: 'mortar', g: 1, name: 'Mortar Crew',  text: 'Shells rain on the horde', max: 'Giant shells' },
-  { id: 'storm',  g: 1, name: 'Storm Rod',    text: 'Lightning strikes the front rank', max: 'Lightning never rests' },
-  { id: 'mine',   g: 1, name: 'Mine Layer',   text: 'Drops mines ahead of the squad', max: 'Mega mines' },
-  { id: 'saw',    g: 1, name: 'Saw Ring',     text: 'Blades circle the squad', max: 'Blades of steel' },
-  { id: 'frost',  g: 1, name: 'Frost Nova',   text: 'Pulses that chill close enemies', max: 'Deep freeze' },
-  { id: 'medic',  g: 1, name: 'Field Medic',  text: 'New soldiers keep arriving', max: 'Double recruits' },
-  { id: 'dmg',    name: 'Hollow Points', text: '+25% damage', max: '+50% damage' },
-  { id: 'rate',   name: 'Fast Hands',    text: '+18% fire rate', max: '+36% fire rate' },
-  { id: 'men',    name: 'Fresh Boots',   text: 'Reinforcements join now', max: 'A platoon joins now' },
-  { id: 'crit',   name: 'Keen Eye',      text: '+10% critical', max: '+20% critical' },
-  { id: 'gate',   name: 'Recruiter',     text: 'Gates give +1 more', max: 'Gates give +2 more' },
-  { id: 'armor',  name: 'Plating',       text: '+10% armor', max: '+20% armor' },
-  { id: 'pierce', name: 'Drill Rounds',  text: 'Shots cut deeper', max: 'Shots cut much deeper' },
-  { id: 'boom',   name: 'Volatile',      text: 'Kills may explode', max: 'Kills explode often' },
-  { id: 'skill',  name: 'Commander',     text: 'Hero skill charges 30% faster', max: 'Charges 60% faster' },
-  { id: 'chisel', name: 'Chisel',        text: '+50% damage to statues', max: '+100% damage to statues' },
-  { id: 'giant',  name: 'Giant Slayer',  text: '+40% damage to giants', max: '+80% damage to giants' },
+  { id: 'drone',  g: 1, name: 'Gun Drone',  text: 'Hunts enemies' },
+  { id: 'mortar', g: 1, name: 'Mortar',     text: 'Shells the horde' },
+  { id: 'storm',  g: 1, name: 'Storm',      text: 'Lightning strikes' },
+  { id: 'mine',   g: 1, name: 'Mines',      text: 'Blow up on touch' },
+  { id: 'saw',    g: 1, name: 'Saw Ring',   text: 'Guards the squad' },
+  { id: 'frost',  g: 1, name: 'Frost Nova', text: 'Slows close enemies' },
+  { id: 'medic',  g: 1, name: 'Medic',      text: 'Adds soldiers' },
+  { id: 'dmg',    name: 'Damage',       per: 25 },
+  { id: 'rate',   name: 'Fire Rate',    per: 18 },
+  { id: 'men',    name: 'Recruits',     per: 18 },
+  { id: 'crit',   name: 'Critical',     per: 10 },
+  { id: 'gate',   name: 'Gate Bonus',   per: 1, unit: '' },
+  { id: 'armor',  name: 'Armor',        per: 10 },
+  { id: 'pierce', name: 'Piercing',     text: 'Shots pass through' },
+  { id: 'boom',   name: 'Explosive',    text: 'Kills can explode' },
+  { id: 'skill',  name: 'Hero Charge',  per: 30 },
+  { id: 'chisel', name: 'Statue Damage', per: 50 },
+  { id: 'giant',  name: 'Giant Damage', per: 40 },
 ];
 
 export const MISSIONS = [
@@ -148,18 +148,20 @@ const LADDERS = [
 const LAYOUTS = ['classic', 'mirror', 'twin', 'classic', 'ambush', 'pincer', 'mirror', 'twin', 'ambush', 'classic'];
 
 export const clearCoins = L => Math.round((60 + 14 * L + .35 * L * L) / 5) * 5;
-// Enemy toughness by level, found by a bot searching for a fair win rate with typical upgrades. Interpolated on a log scale.
-const CURVE = [[1, .9], [3, 1.15], [5, 1.7], [8, 2.4], [10, 2.8], [15, 5.2], [20, 9.5], [30, 23], [45, 60], [60, 105], [80, 175]];
-const late = L => Math.max(0, Math.min(1, (L - 10) / 50));
-// Per-level toughness for the multi-wave battles, measured by bots playing each level with typical upgrades.
-const TUNE = [2.77, 1.62, 4.08, 3.77, 3.31, 3.69, 4.3, 2.78, 3.89, 3.69, 6.61, 8.53, 4.66, 6.13, 5.01, 4.05, 4.62, 2.93, 3.33, 2.27, 4.64, 5.65, 4.99, 4.08, 4.27, 5.6, 4.69, 3.84, 5.71, 3.49, 3.2, 2.62, 2.02, 2.32, 3.01, 2.62, 2.7, 2.19, 2.85, 1.71, 1.66, 1.81, 1.57, 1.57, 2.3, 2.4, 1.54, 1.58, 2.05, 1.16, 1.73, 1.78, 1.86, 1.42, 1.65, 1.55, 1.81, 1.57, 2.0, 1.46, 1.42, 1.89, 1.41, 1.68, 1.79, 1.81, 1.79, 1.57, 1.41, 1.38, 1.33, 1.39, 1.46, 1.6, 1.65, 2.27, 1.95, 1.39, 1.55, 1.32];
-const LAYOUT_HP = { classic: () => 1.15, mirror: () => 1, ambush: L => 1 - .22 * late(L), twin: L => .78 - .36 * late(L), pincer: L => .5 - .29 * late(L) };
-export function hpAt(L) {
-  if (L >= 80) return 175 * Math.pow(1.03, L - 80);
-  let i = 0; while (CURVE[i + 1][0] < L) i++;
-  const [a, x] = CURVE[i], [b, y] = CURVE[i + 1];
-  return x * Math.pow(y / x, (L - a) / (b - a));
-}
+// Enemy toughness, measured by bots playing every kind of level until a fair fight was found. Interpolated on a log scale.
+// Two-front and charge-gate levels hand out fewer upgrades, so they follow their own curves.
+const HP = {
+  main:   [[1, 5], [2, 3.5], [3, 10], [4, 12], [5, 13], [7, 26], [10, 42], [14, 84], [20, 104], [25, 240], [30, 380], [40, 620], [50, 800], [60, 1050], [80, 1500]],
+  pincer: [[6, 14], [16, 54], [26, 180], [36, 340], [46, 430], [56, 520], [66, 1000], [80, 1400]],
+  twin:   [[8, 4.8], [18, 14.3], [28, 50], [38, 63], [48, 80], [58, 126], [68, 210], [80, 228]],
+};
+function along(t, L) { const n = t.length - 1; if (L >= t[n][0]) return t[n][1] * Math.pow(1.03, L - t[n][0]); if (L <= t[0][0]) return t[0][1]; let i = 0; while (t[i + 1][0] < L) i++; const [a, x] = t[i], [b, y] = t[i + 1]; return x * Math.pow(y / x, (L - a) / (b - a)); }
+// Raid levels swap the gate lane for a second attack, so their horde is thinner-skinned.
+const hpAt = (L, layout) => along(HP[layout] || HP.main, L) * (1 + Math.max(0, Math.min(1, (L - 4) / 6))) * (layout === 'ambush' ? (1 - .54 * Math.min(1, L / 17)) * (1 - .2 * Math.max(0, Math.min(1, (L - 45) / 10)) - .15 * Math.max(0, Math.min(1, (L - 60) / 9))) : 1);
+
+// Statue toughness follows the firepower a player normally has at that level, not how tough the enemies are.
+const GUN = [[1, 1.4], [5, 2.6], [10, 4.4], [20, 9], [30, 15], [40, 22], [50, 30], [60, 40], [80, 58]];
+export const statueHp = L => along(GUN, L);
 
 // Everything the simulation needs for one level. L starts at 1 and may exceed the campaign (nightmare).
 export function makeLevel(L, opts = {}) {
@@ -184,7 +186,7 @@ export function makeLevel(L, opts = {}) {
   const pick = () => { let s = 0; for (const p of pool) s += p[1]; let v = r() * s; for (const p of pool) if ((v -= p[1]) <= 0) return p[0]; return 'grunt'; };
 
   // A level is a battle of several waves. Each wave is bigger and tougher and ends with something large.
-  const waves = opts.waves || (L < 5 ? 3 : L < 25 ? 4 : 5), queue = []; let z = 0;
+  const waves = opts.waves || (L < 2 ? 6 : 7), queue = []; let z = 0;
   const density = .1 + .2 * Math.min(1, eff / 50), side = () => (layout === 'pincer' ? (r() < .5 ? LANE.left : LANE.right) : 0);
   const laneX = c => layout === 'pincer' ? (c < 4 ? LANE.left : LANE.right) + ((c % 4) - 1.5) * .6 : (c - 3) * .6;
   for (let wv = 0; wv < waves; wv++) {
@@ -218,11 +220,12 @@ export function makeLevel(L, opts = {}) {
 
   const ladder = LADDERS[wi].map(id => WI[id]);
   const statues = [];
-  const hp = (.8 + .42 * late(L)) * hpAt(L) * (L < 6 ? 1 : LAYOUT_HP[layout](L)) * (isBoss ? 1.2 : 1) * (opts.waves === 1 ? 1 : TUNE[L - 1] || 1.1) * (opts.hpk || 1);
-  const mult = [15, 95, 420, 1250, 2600];
-  ladder.forEach((w, i) => statues.push({ kind: 'weapon', weapon: w, hp: Math.max(5, Math.round(mult[i] * hp * (L < 3 ? .75 : 1))) }));
-  const extras = ['nuke', 'men', 'freeze', 'men', 'nuke'];
-  for (let i = 0; i < 12; i++) statues.push({ kind: extras[(i + L) % 5], hp: Math.round((mult[Math.min(4, ladder.length)] * .6) * hp * Math.pow(1.45, i)) });
+  const hp = hpAt(L, layout) * (opts.hpk || 1);
+  // The statue lane alternates weapons with squad boosts. Every step costs about 1.5 times the last, so there is never a wall.
+  const boosts = ['rate', 'men', 'dmg', 'crit', 'men', 'charge', 'rate', 'dome', 'dmg', 'men', 'nuke', 'crit', 'freeze'], gun = statueHp(L); let cost = 14, bi = L % 2 ? 0 : 1;
+  const step2 = (kind, weapon) => { statues.push({ kind, weapon, hp: Math.max(8, Math.round(cost * gun)) }); cost *= statues.length < 14 ? 1.52 : 1.35; };
+  const boost = () => step2(boosts[bi++ % boosts.length]);
+  ladder.forEach((w, i) => { step2('weapon', w); for (let k = 0; k < (i ? 3 : 2); k++) boost(); }); while (statues.length < 26) boost();
 
   const lanes = layout === 'mirror' ? { left: 'gates', mid: 'horde', right: 'statue' }
     : layout === 'twin' ? { left: 'charge', mid: 'horde', right: 'gates' }
@@ -230,7 +233,7 @@ export function makeLevel(L, opts = {}) {
     : layout === 'ambush' ? { left: 'statue', mid: 'horde', right: 'raid' }
     : { left: 'statue', mid: 'horde', right: 'gates' };
 
-  return { L, wi, step, layout, lanes, queue, total, waves, picks, grow: opts.waves === 1 ? 1 : opts.grow || 2.1, bites: [1, 1, 1.4, 1.9, 2.5], statues, ladder, hp, isBoss,
+  return { L, wi, step, layout, lanes, queue, total, waves, picks, grow: opts.waves === 1 ? 1 : opts.grow || (layout === 'twin' && L < 14 ? 3.1 : 2.4), bites: [1, 1, 1.3, 1.7, 2.1, 2.6, 3], statues, ladder, hp, gun, isBoss,
     march: 1 + eff * .004, gateValue: 2 + Math.floor(eff / 14), gateSeed: L * 31 + (opts.seed || 0),
     bossAttacks: world.attacks, bossName: world.boss, coin: 1 + eff * .055,
     stars: [0, Math.round(20 + eff * 1.2)] };

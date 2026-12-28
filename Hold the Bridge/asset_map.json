@@ -388,5 +388,21 @@
   "subtype": "effect",
   "type": "audio",
   "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7W6HEF3W7T0RPS749EB98_b0a9b336-d435-47e6-ba95-e446348aa68c_177f2c0a-949e-4911-9883-acd696e0233c.mp3"
+ },
+ "ui_icons": {
+  "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_113285622117126701486/1798403151434_01MAWJWNJANBV8FBY1P6V8SZVE.webp",
+  "type": "image"
+ },
+ "chest_closed": {
+  "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_113285622117126701486/1798403152643_01MAWJWPR3JXRMBYAADVA8XD4W.webp",
+  "type": "image"
+ },
+ "chest_open": {
+  "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_113285622117126701486/1798403153483_01MAWJWQJBHM38CN09FPZGWDBW.webp",
+  "type": "image"
+ },
+ "boss_faces": {
+  "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_113285622117126701486/1798483789072_01MAYZSH8GZ47V3AJ874XS3HAE.webp",
+  "type": "image"
  }
 }

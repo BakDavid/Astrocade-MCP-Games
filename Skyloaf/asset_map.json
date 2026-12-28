@@ -1,0 +1,139 @@
+{
+ "icons": {
+  "type": "image",
+  "subtype": "ui",
+  "aspect_ratio": [
+   1,
+   1
+  ],
+  "description": "3x3 icon sheet: cash, sugar star, map, recipe album, gift, tools, orders, trophy, golden wheat",
+  "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_113285622117126701486/1798487749964_01MAZ3JDAC8R910V5CH9KNNWXA.webp"
+ },
+ "gear_icons": {
+  "type": "image",
+  "subtype": "ui",
+  "aspect_ratio": [
+   1,
+   1
+  ],
+  "description": "3x3 upgrade icon sheet: winged boots, scythe, basket, tip jar, straw hat, moon lantern, clover, jacket, kite",
+  "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_113285622117126701486/1798487750913_01MAZ3JE81ZNP913A57KNEAP8S.webp"
+ },
+ "splash": {
+  "type": "image",
+  "subtype": "background",
+  "aspect_ratio": [
+   940,
+   1672
+  ],
+  "description": "Skyloaf loading screen key art",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/direct_asset_generation_01MAZ2DHJR9QNS29MPGE5NCCZC_665ab148-80ef-4e46-8650-94c6c47bc02a_82896df3-87da-4dd7-83c5-27b225226a67.webp"
+ },
+ "music_day": {
+  "type": "audio",
+  "subtype": "music",
+  "loop": true,
+  "duration_secs": 61.7,
+  "description": "Breezy bakery loop: accordion, whistle, ukulele",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/music/direct_asset_generation_01MAZ2DFYTD1SVGN377DPWGWXT_7968a6c5-a714-4a41-98e4-2d25844eea1d_e4b896af-533f-4366-9f83-2cd015c47598.mp3"
+ },
+ "music_night": {
+  "type": "audio",
+  "subtype": "music",
+  "loop": true,
+  "duration_secs": 70.4,
+  "description": "Moonlit bakery loop: music box, felt piano, clarinet",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/music/direct_asset_generation_01MAZ2DGS9EN06ZAZ43P9WYV8E_7c2a8a8c-b229-46af-adef-cfd564b39d83_6d1e6c79-57a0-4dfa-8ad4-8e021f718fde.mp3"
+ },
+ "s_pop": {
+  "animation": null,
+  "aspect_ratio": null,
+  "compression_suggestion": "original",
+  "description": "Bubble pop with soft punch impact, instant attack, one hit, dry, juicy",
+  "duration_secs": 0.21,
+  "loop": false,
+  "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7W5BVT1DBG2E2P2TC3R7V_f86d9376-3f95-4ead-b75f-d19e51f9e0bb_7917c26b-bd1e-44bd-973d-d97300c56250.ogg",
+  "prompt": "Bubble pop with soft punch impact, instant attack, one hit, dry, juicy",
+  "subtype": "effect",
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7W5BVT1DBG2E2P2TC3R7V_f86d9376-3f95-4ead-b75f-d19e51f9e0bb_7917c26b-bd1e-44bd-973d-d97300c56250.mp3"
+ },
+ "s_coin": {
+  "animation": null,
+  "aspect_ratio": null,
+  "compression_suggestion": "original",
+  "description": "One single gold coin pickup, real metallic coin clink with warm sparkle, very short, premium casual mobile game sound, only one then silence",
+  "duration_secs": 0.55,
+  "loop": false,
+  "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CKP7M3F53END5H7Q9JRA_441fa212-caf9-40f4-b1f8-5f53a28f3b5d_ea4c41e2-5e76-478a-97c1-b20aa55fbfad.ogg",
+  "prompt": "One single gold coin pickup, real metallic coin clink with warm sparkle, very short, premium casual mobile game sound, only one then silence",
+  "subtype": "effect",
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CKP7M3F53END5H7Q9JRA_441fa212-caf9-40f4-b1f8-5f53a28f3b5d_ea4c41e2-5e76-478a-97c1-b20aa55fbfad.mp3"
+ },
+ "s_click": {
+  "animation": null,
+  "aspect_ratio": null,
+  "compression_suggestion": "original",
+  "description": "One single soft tactile wooden UI button tap, rounded and warm, extremely short, premium casual mobile game interface sound, only one tap then silence",
+  "duration_secs": 0.28,
+  "loop": false,
+  "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CNKZZ9BTK8AGRNBYGKT5_c8c26245-d4fc-4afb-abe8-7eee60a25843_bd855ddd-9478-4991-8ca7-3c2bf75b0213.ogg",
+  "prompt": "One single soft tactile wooden UI button tap, rounded and warm, extremely short, premium casual mobile game interface sound, only one tap then silence",
+  "subtype": "effect",
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CNKZZ9BTK8AGRNBYGKT5_c8c26245-d4fc-4afb-abe8-7eee60a25843_bd855ddd-9478-4991-8ca7-3c2bf75b0213.mp3"
+ },
+ "s_level": {
+  "animation": null,
+  "aspect_ratio": null,
+  "compression_suggestion": "original",
+  "description": "Triumphant level-up sound, quick rising harp and bells into a bright brass and choir-like shimmer hit, exciting reward, premium mobile game sound",
+  "duration_secs": 1.6,
+  "loop": false,
+  "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CQ8MCEAWGKHDRK7ZQBQQ_fe709aa2-bf0e-4e62-80d5-6bed189f6bea_97930867-6213-45d6-ab08-53376a5c1130.ogg",
+  "prompt": "Triumphant level-up sound, quick rising harp and bells into a bright brass and choir-like shimmer hit, exciting reward, premium mobile game sound",
+  "subtype": "effect",
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CQ8MCEAWGKHDRK7ZQBQQ_fe709aa2-bf0e-4e62-80d5-6bed189f6bea_97930867-6213-45d6-ab08-53376a5c1130.mp3"
+ },
+ "s_win": {
+  "animation": null,
+  "aspect_ratio": null,
+  "compression_suggestion": "original",
+  "description": "Short glorious orchestral victory fanfare with brass, snare roll, cymbal and a small cheering squad of soldiers, joyful, premium mobile game sound",
+  "duration_secs": 2.54,
+  "loop": false,
+  "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CT9E6HSJ1NB6W7HXBJ7R_14315e4c-431d-49ab-8728-3d5eff239e99_0c666b05-eafa-45c6-89cb-ec0ac5c52770.ogg",
+  "prompt": "Short glorious orchestral victory fanfare with brass, snare roll, cymbal and a small cheering squad of soldiers, joyful, premium mobile game sound",
+  "subtype": "effect",
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CT9E6HSJ1NB6W7HXBJ7R_14315e4c-431d-49ab-8728-3d5eff239e99_0c666b05-eafa-45c6-89cb-ec0ac5c52770.mp3"
+ },
+ "s_horn": {
+  "animation": null,
+  "aspect_ratio": null,
+  "compression_suggestion": "original",
+  "description": "Deep viking war horn blast announcing an enemy wave, one single menacing note with a drum hit, premium mobile game sound",
+  "duration_secs": 1.76,
+  "loop": false,
+  "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CS0E29B63ECWDW0RBJXN_df9aa592-357b-4452-94d1-6e8c1f26e560_55748d8a-6aae-459c-b438-028339bc3fb0.ogg",
+  "prompt": "Deep viking war horn blast announcing an enemy wave, one single menacing note with a drum hit, premium mobile game sound",
+  "subtype": "effect",
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CS0E29B63ECWDW0RBJXN_df9aa592-357b-4452-94d1-6e8c1f26e560_55748d8a-6aae-459c-b438-028339bc3fb0.mp3"
+ },
+ "s_power": {
+  "animation": null,
+  "aspect_ratio": null,
+  "compression_suggestion": "original",
+  "description": "Hero ultimate ability activation, fast magical energy surge building into a powerful bass impact with sparkle, premium mobile game sound",
+  "duration_secs": 1.5,
+  "loop": false,
+  "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CWTWDYJ2H3T12WW8NMVH_b9f39638-85d0-40d0-8797-9bbfc0fb671f_7ada8b6d-765e-4103-9fde-6acf27e398f7.ogg",
+  "prompt": "Hero ultimate ability activation, fast magical energy surge building into a powerful bass impact with sparkle, premium mobile game sound",
+  "subtype": "effect",
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CWTWDYJ2H3T12WW8NMVH_b9f39638-85d0-40d0-8797-9bbfc0fb671f_7ada8b6d-765e-4103-9fde-6acf27e398f7.mp3"
+ }
+}

@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Frostfin • Grill Harbor</title>
+<style>*{margin:0;touch-action:none;user-select:none}body{overflow:hidden;background:#103854;display:grid;place-items:center;height:100dvh}canvas{display:block;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}#launch{position:absolute;inset:0;margin:auto;max-width:min(100vw,61vh);overflow:hidden;background:linear-gradient(#2bb2e6,#0b4176);font-family:'Arial Black',Arial,sans-serif;isolation:isolate;text-align:center;color:white}
+#launch[hidden],#launch button[hidden]{display:none}
+#launch img,#launch:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+#launch:after{content:'';background:linear-gradient(transparent,transparent 30%,transparent 65%,#062246df);z-index:-1}
+h1{font-size:min(15.6vw,9vh);letter-spacing:-.055em;font-weight:1000;line-height:1;margin-top:8vh;transform:rotate(-5deg);-webkit-text-stroke:min(2vw,1.1vh) #113465;paint-order:stroke fill;text-shadow:0 .075em #78dcff,0 .15em #143268}
+h1 small{display:block;color:#ffdd4f;letter-spacing:.03em;font-size:.52em;margin-top:.21em;text-shadow:0 .09em #df642b,0 .19em #143268}
+#launch button,#track{position:absolute;bottom:10%;left:50%;transform:translateX(-50%);width:62%;border:4px solid #123357;border-radius:2.5vh}
+#launch button{background:linear-gradient(#beff67,#55cb26);box-shadow:0 .7vh #277a25,0 1.15vh #123357,inset 0 .6vh #ecffac;color:white;font:1000 min(8vw,5vh) Arial;padding:1.55vh;cursor:pointer;-webkit-text-stroke:.16em #194925;paint-order:stroke fill;text-shadow:0 .085em #194925}
+#launch button:active{bottom:9.4%}
+#track{height:1.6vh;background:#153452;overflow:hidden}
+#track i{display:block;background:linear-gradient(#fff597,#ffae13);height:100%;width:7%;border-radius:1vh;transition:width .35s}
+#launch img{object-fit:cover;object-position:top center;height:min(100%,170vw);mask-image:linear-gradient(black 80%,transparent)}
+#launch img.loaded+h1{display:none}
+</style></head>
+<body><canvas id="world"></canvas><canvas aria-label="Frostfin Grill Harbor"></canvas><section id="launch"><img id="splash" alt=""><h1>FROSTFIN<small>GRILL HARBOR</small></h1><div id="track"><i></i></div><button hidden id="play">PLAY</button></section><script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script><script type="module" src="./game.js"></script></body></html>

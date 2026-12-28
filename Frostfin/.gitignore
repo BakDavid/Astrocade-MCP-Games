@@ -1,0 +1,12 @@
+# Keep the Astrocade source and manifest. Local builds, test tools,
+# downloaded assets and temporary encoder files stay on this machine.
+/*
+!/.gitignore
+!/README.md
+!/index.html
+!/asset_map.json
+!/game_config.json
+!/game.js
+!/src/
+/src/*
+!/src/*.js

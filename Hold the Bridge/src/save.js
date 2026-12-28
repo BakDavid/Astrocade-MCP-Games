@@ -1,7 +1,7 @@
 // Player progress, derived combat stats, chests and missions.
 import { WEAPONS, HEROES, UPGRADES, MISSIONS, DAILY, missionGoal, missionCoins, heroPassive, cardsNeed, cardsCost, upCost, WORLDS } from './data.js';
 const lib = () => window.lib || {};
-export const S = { coins: 0, level: 1, stars: '', up: {}, w: {}, h: {}, hero: 0, uniform: 0, chests: 0, chestStars: 0, missions: null, claimed: 0, day: 0, dayN: 0, wave: 0, score: 0, seen: {}, sfx: 1, mus: 1, v: 1 };
+export const S = { coins: 0, level: 1, stars: '', up: {}, w: {}, h: {}, hero: 0, uniform: 0, chests: 0, chestStars: 0, missions: null, claimed: 0, day: 0, dayN: 0, wave: 0, score: 0, mile: 0, seen: {}, sfx: 1, mus: 1, v: 1 };
 let timer = 0, chain = Promise.resolve(), readable = false;
 
 export async function load() {
@@ -46,6 +46,11 @@ export function openChest() {
   save(true); return out;
 }
 export function starChests() { const due = Math.floor(starTotal() / 10); let n = 0; while (S.chestStars < due) { S.chestStars++; S.chests++; n++; } return n; }
+
+// Endless milestones: one reward per five waves, each claimed once.
+export const mile = k => ({ wave: (k + 1) * 5, coins: 150 + k * 90, chest: k % 2 ? 2 : 1 });
+export const mileReady = () => S.wave >= mile(S.mile || 0).wave;
+export function claimMile() { if (!mileReady()) return null; const r = mile(S.mile || 0); S.mile = (S.mile || 0) + 1; S.coins += r.coins; S.chests += r.chest; save(true); return r; }
 
 export function track(id, n) { for (const m of S.missions) if (MISSIONS[m.i].id === id) m.p += n; }
 export const missionInfo = m => { const d = MISSIONS[m.i], goal = missionGoal(d, m.t); return { d, goal, done: m.p >= goal, coins: missionCoins(m.t), text: d.text(goal) }; };
