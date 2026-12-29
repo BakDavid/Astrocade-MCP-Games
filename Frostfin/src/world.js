@@ -139,6 +139,33 @@ export function harbor3D(canvas) {
   function pine(x, z, k) {
     group(x, 0, z, 0, k, () => {
       cyl(0, 14, 0, 12, 30, 12, wood);
+      if (driver.region === 1) {
+        cyl(0, 39, 0, 13, 80, 13, wood, 0, 0, -0.12);
+        for (let j = 0; j < 6; j++) {
+          const a = (j * PI) / 3;
+          ball(
+            6 + sin(a) * 24,
+            80 + sin(t * 2 + j) * 3,
+            cos(a) * 24,
+            23,
+            14,
+            72,
+            j % 2 ? 0x37b76b : 0x9aca48,
+            -0.29,
+            a,
+          );
+        }
+        for (let j = -1; j < 2; j++) ball(6 + j * 9, 70, 7, 13, 16, 14, 0xb95a28);
+        return;
+      }
+      if (driver.region === 2) {
+        for (let j = -1; j <= 1; j++) {
+          const h = j ? 64 : 104;
+          cone(16 * j, h * 0.5, 0, 34, h, 34, j ? 0x78eafd : 0xe697f7, 0, 0, -0.26 * j);
+          light(22 * j, h + 8 + sin(t * 2 + j) * 6, 0, 6, 9, 6, lemon);
+        }
+        return;
+      }
       if (id === 1 || id === 3) {
         const leaves = id === 1 ? [0x126650, 0x24af72, 0x94d76a] : [0xad4474, 0xf6819c, 0xffc7ba];
         cyl(0, 28, 0, 11, 54, 11, wood);
@@ -251,7 +278,7 @@ export function harbor3D(canvas) {
     }
     // River marker poles and reeds at the water's edge.
     for (let j = 0; j < 7; j++) {
-      const a = -717 + 9 * sin(j * 3),
+      const a = -1117 + 9 * sin(j * 3),
         z = 131 + j * 57;
       for (let k = -2; k <= 2; k++) {
         const h = 14 + ((j * 7 + k * 17 + 60) % 29);
@@ -262,6 +289,7 @@ export function harbor3D(canvas) {
   }
   function landscape(port, dock) {
     dockside(port, dock);
+    const cap = [snow, 0xaedc6a, 0xd19cfa][driver.region];
     if (id !== 0) {
       const accent = driver.colorsByPort[id];
       for (const x of [115, 255]) {
@@ -308,29 +336,29 @@ export function harbor3D(canvas) {
     }
     // Forest continues behind the playable bank, including the outermost camera corners.
     const channel = id === 0 || id === 3;
-    if (!channel) box(-145, 0, -686, 1420, 104, 718, 0xc7ddfb);
-    else box(-545, 0, -544, 590, 104, 434, 0xc7ddfb);
-    if (id === 2) box(-1360, -16, 30, 1100, 72, 1770, 0xc9dff6);
-    for (let i = 0; i < 13; i++) {
+    if (!channel) box(-345, 0, -686, 1820, 104, 718, 0xc7ddfb);
+    else box(-745, 0, -544, 990, 104, 434, 0xc7ddfb);
+    if (id === 2) box(-1760, -16, 30, 1100, 72, 1770, 0xc9dff6);
+    for (let i = -4; i < 13; i++) {
       const a = i * 111 - 815,
-        h = 160 + ((i * 113) % 186);
+        h = 160 + (((i + 186) * 113) % 186);
       if (channel && a > -165) continue;
       cone(a, 60, -430, 350, h * 1.6, 416, i % 2 ? 0x769ccb : 0x6889b5);
       cone(a, 60 + h * 0.4, -430, 188, h * 0.85, 221, 0xe3efff);
       if (a < 120 || a > 430) ball(a, 59, -247, 241, 92, 198, 0xe8f6ff);
       if (a < 120 || a > 430)
-        group(a, 93, -234 + sin(i) * 33, 0, 1, () => pine(0, 0, 0.8 + (i % 4) * 0.19));
+        group(a, 93, -234 + sin(i) * 33, 0, 1, () => pine(0, 0, 0.8 + (abs(i) % 4) * 0.19));
       if (id === 2) {
         const b = 470 - i * 73;
-        ball(-993, 29, b, 371, 106, 223, 0xe7f5ff);
-        group(-938 + cos(i) * 43, 65, b, 0, 1, () => pine(0, 0, 1.1 + (i % 3) * 0.34));
-        cone(-1193, 47, b, 395, h * 1.55, 401, 0x829dc0);
-        cone(-1193, 47 + h * 0.4, b, 195, h * 0.8, 205, snow);
+        ball(-1393, 29, b, 371, 106, 223, 0xe7f5ff);
+        group(-1338 + cos(i) * 43, 65, b, 0, 1, () => pine(0, 0, 1.1 + (i % 3) * 0.34));
+        cone(-1593, 47, b, 395, h * 1.55, 401, 0x829dc0);
+        cone(-1593, 47 + h * 0.4, b, 195, h * 0.8, 205, cap);
       }
     }
     // The headwaters form a continuous terraced gorge, wrapping around the bend.
     const slate = [0x476483, 0x346878, 0x845575, 0x42838c, 0x605198][id];
-    for (let i = -4; i < 11; i++) {
+    for (let i = -10; i < 11; i++) {
       const a = -535 + i * 66,
         z = -12 + 17 * sin(i * 1.52),
         h = 72 + (((i + 51) * 31) % 51);
@@ -338,11 +366,11 @@ export function harbor3D(canvas) {
       const falls = i >= 3 && i <= 5;
       cyl(a, h * 0.5 - 35, z - 40, 114, h + 38, 152, slate, 0, i);
       cyl(a, h - 16, z - 40, 116, 18, 151, 0x8bbddd, 0, i);
-      ball(a, h - 7, z - 40, 134, 32, 165, snow);
+      ball(a, h - 7, z - 40, 134, 32, 165, cap);
       if (!falls) {
         ball(a, 5, z + 34, 114, 64, 88, 0x7696ac);
-        ball(a, 29, z + 33, 108, 27, 83, snow);
-        group(a, h, -38 + z, 0, 1, () => pine(0, 0, 0.7 + (i % 4) * 0.23));
+        ball(a, 29, z + 33, 108, 27, 83, cap);
+        group(a, h, -38 + z, 0, 1, () => pine(0, 0, 0.7 + (abs(i) % 4) * 0.23));
       }
       group(a - 13, h + 4, z - 131, 0, 1, () => pine(0, 0, 1.3 + (i % 5) * 0.24));
     }
@@ -359,24 +387,24 @@ export function harbor3D(canvas) {
       light(x, -6 + sin(u * PI) * 24, z + 37 + u * 44, 6, 6, 6, snow);
     }
     for (let j = 0; j < 10; j++) {
-      let a = -810 - 18 * sin(j),
+      let a = -1210 - 18 * sin(j),
         z = 18 + j * 43,
         h = 35 + 23 * cos(j * 0.9);
       ball(a, h * 0.35 - 18, z, 192, h + 60, 108, slate);
-      ball(a, h * 0.86 + 2, z, 191, 24, 106, snow);
+      ball(a, h * 0.86 + 2, z, 191, 24, 106, cap);
       group(a - 27, h * 0.86 + 10, z, 0, 1, () => pine(0, 0, 1 + (j % 4) * 0.19));
-      ball(-719 + 7 * cos(j), -15, z, 44, 32, 49, 0x82a1b5);
-      ball(-719 + 7 * cos(j), -2, z, 42, 12, 43, snow);
+      ball(-1119 + 7 * cos(j), -15, z, 44, 32, 49, 0x82a1b5);
+      ball(-1119 + 7 * cos(j), -2, z, 42, 12, 43, snow);
     }
     // Buoy line at the downstream edge. Driftwood and tiny floes continue out into the bay.
-    for (let k = 0; k < 21; k++) {
-      const x = -714 + k * 29,
+    for (let k = 0; k < 35; k++) {
+      const x = -1120 + k * 29,
         z = 537 + sin(t + k * 0.6) * 3;
       box(x, -19, z, 31, 3, 3, wood);
       ball(x, -17 + sin(t * 3 + k) * 2, z, 14, 16, 14, k % 2 ? red : snow);
     }
     for (let j = 0; j < 34; j++) {
-      const x = -735 + ((j * 131) % 580),
+      const x = -1135 + ((j * 131) % 980),
         z = 690 + ((j * 83) % 380) + sin(t * 0.4 + j) * 8;
       cyl(x, -19, z, 38 + (j % 5) * 11, 14, 34 + (j % 3) * 12, 0x7ccce3, 0, j);
       cyl(x, -12, z, 37 + (j % 5) * 11, 6, 32 + (j % 3) * 12, snow, 0, j);
@@ -385,7 +413,7 @@ export function harbor3D(canvas) {
     for (let i = 0; i < 5; i++) {
       let z = 170 - i * 105;
       ball(503, -26, z, 298, 76, 185, 0x78cadf);
-      ball(503, -11, z, 289, 61, 181, snow);
+      ball(503, -11, z, 289, 61, 181, cap);
       pine(360 + (i % 3) * 57, z, 0.95 + (i % 4) * 0.23);
       pine(490, z + 32, 1.38);
     }
@@ -427,6 +455,8 @@ export function harbor3D(canvas) {
       [0xeab376, 0xf1c98a, 0xe3ac78],
       [0x9b7693, 0xb38a9c, 0xbd949d],
     ][id];
+    if (driver.region === 1) palette = [0xe09851, 0xffba70, 0xebaa59];
+    if (driver.region === 2) palette = [0x8772a3, 0x927caa, 0xa48ab5];
     for (let i = 0; i < 40; i++) {
       let z = 256 + i * 22,
         q = 65 + ((i * 83) % 245);
@@ -447,20 +477,50 @@ export function harbor3D(canvas) {
     }
     for (let j = 0; j < 9; j++) {
       let z = 401 - j * 79;
-      ball(-756, -17, z, 107, 39, 146, 0xc0e1fc);
-      pine(-757 + sin(j) * 17, z, 1.3);
+      ball(-1156, -17, z, 107, 39, 146, 0xc0e1fc);
+      pine(-1157 + sin(j) * 17, z, 1.3);
     }
-    // Lantern line and striped eaves over the customer side of the pass.
-    for (const a of [202, 353]) {
-      cyl(a, 59, 214, 9, 130, 9, wood);
-      cyl(a, 125, 214, 13, 9, 13, lemon);
+    // Brass fasteners, staggered grain and painted edges.
+    for (let i = 0; i < 40; i++) {
+      const z = 256 + i * 22,
+        q = 65 + ((i * 83) % 245);
+      for (const x of [q - 7, q + 7]) cyl(x, -1.35, z, 2.7, 0.7, 2.7, 0x844635);
+      const x = -60 + ((i * 137) % 455);
+      box(x, -1.34, z + 4, 20 + (i % 5) * 7, 0.46, 1.3, palette[(i + 2) % 3]);
+      if (i % 4 === 0) ball(x, -1.28, z + 2, 12, 0.7, 4, 0xb57554);
     }
-    for (let i = 0; i < 11; i++) {
-      const a = 196 + i * 16,
-        c = i % 2 ? snow : port[5];
-      box(a, 115, 208, 16, 6, 54, c, 0.22);
-      ball(a, 106, 234, 16, 18, 8, c);
-      if (i % 2) light(a, 93, 230, 8, 11, 8, 0xffd564);
+
+    for (const x of [-96, 468]) {
+      for (let j = 0; j < 20; j++) {
+        const z = 271 + 44 * j;
+        if (abs(z - 592) < 80 || (x < 0 && z < 520)) continue;
+        box(x, -0.8, z, 8, 1.6, 43, port[6]);
+        box(x, -0.7, z, 3, 1.7, 43, lemon);
+      }
+    }
+    if (dock.kitchen) {
+      // Lantern line and striped eaves over the customer side of the pass.
+      for (const a of [202, 353]) {
+        cyl(a, 59, 214, 9, 130, 9, wood);
+        cyl(a, 125, 214, 13, 9, 13, lemon);
+      }
+      for (let i = 0; i < 11; i++) {
+        const a = 196 + i * 16,
+          c = i % 2 ? snow : port[5];
+        box(a, 115, 208, 16, 6, 54, c, 0.22);
+        ball(a, 106, 234, 16, 18, 8, c);
+        if (i % 2) light(a, 93, 230, 8, 11, 8, 0xffd564);
+      }
+      // Spinning seafood crest over the stall.
+      group(277, 138, 209, 0.42 + 0.14 * sin(t * 1.6), 1, () => {
+        ball(0, 0, 0, 95, 46, 16, navy);
+        ball(0, 1, 3, 90, 42, 14, lemon);
+        ball(0, 1, 6, 83, 36, 13, port[6]);
+        ball(4, 1, 13, 42, 22, 10, snow);
+        for (let k of [-1, 1]) box(-20, 1 + k * 5, 12, 16, 9, 6, snow, 0, 0, -k * 0.55);
+        ball(15, 4, 18, 5, 5, 3, navy);
+        for (let j = -1; j < 2; j++) box(j * 6 - 1, 2, 18, 2, 12, 2, port[5], 0, 0, -0.3);
+      });
     }
     // Moored skiff, floats, lanterns and pier furniture
     for (let j of [444]) {
@@ -487,8 +547,9 @@ export function harbor3D(canvas) {
       for (let k = -1; k <= 1; k++) box(a, 32, 1055 + k * 15, 101, 6, 14, 0xf0af5c);
       cyl(a, 42, 1055, 10, 16, 10, port[6]);
       ball(a, 52, 1055, 17, 9, 17, snow);
-      if (j < id || id === 4) person(a + 20, 1020, 0.76, 0.5, coats[id], false, j);
+      if (dock.kitchen && (j < id || id === 4)) person(a + 20, 1020, 0.76, 0.5, coats[id], false, j);
     }
+    if (!dock.freight) return;
     // The local bow is +X. Yaw follows the tangent of an oval trip out and back.
     const u = dock.depart ? 1 - min(1, dock.depart / 5) : 0;
     const a = 2 * PI * u * u * (3 - 2 * u),
@@ -562,12 +623,13 @@ export function harbor3D(canvas) {
     };
   const sea = surfaces(scene);
   const guests = ['pom', 'bear', 'fox', 'fur'].map((hat) => addActor(makePerson({ hat, lo: 1 }), 64));
-  const heroes = ['fur', 'captain', 'crown'].map((hat, i) =>
-    addActor(
-      makePerson({ hat, pack: 1, trim: '#ffca41', acc: i === 2 ? '#f3386f' : '#193d70' }),
-      1,
-      0.024,
-    ),
+  const heroes = ['fur', 'captain', 'crown', 'fox', 'penguin', 'chef', 'shark', 'dragon', 'astro'].map(
+    (hat, i) =>
+      addActor(
+        makePerson({ hat, pack: 1, trim: '#ffca41', acc: i === 2 ? '#f3386f' : '#193d70' }),
+        1,
+        0.024,
+      ),
   );
   const stockFish = species.map((types) =>
     types.map((f, i) => addActor(creature(f, false, i === 0), 264, 0.026)),
@@ -580,7 +642,7 @@ export function harbor3D(canvas) {
     driver;
   function swimmer(f) {
     if (f.rest > 0) return;
-    const size = [30, 47, 63][f.kind] * max(0.01, f.growth ?? 1);
+    const size = [29, 39, 49][f.kind] * max(0.01, f.growth ?? 1);
     const spot = f.gold ? prize : stockFish[id][f.kind];
     cart.set(f.x, -18 + sin(t * 3 + f.i) * 1.6, f.z).applyMatrix4(origin);
     bound.center.copy(cart);
@@ -601,7 +663,7 @@ export function harbor3D(canvas) {
     );
     shadow(f.x + 4, -21, f.z + 6, size * 0.52, 0.2, size * 0.98, navy, 0, f.dir);
     if (driver.finder && f.kind === 2) {
-      const size = 72 + sin(t * 4) * 6;
+      const size = 58 + sin(t * 4) * 4;
       ring(f.x, -12, f.z, size, size, size, lemon, -PI / 2);
       cone(f.x, 38 + sin(t * 4) * 6, f.z, 13, 16, 13, lemon, PI);
     }
@@ -609,15 +671,22 @@ export function harbor3D(canvas) {
   }
   function dish(x, y, z, hot, k = 1) {
     cart.set(x, y - 3, z).applyMatrix4(origin);
-    if (hot) plates[id].add(cart.x, cart.y, cart.z, 0.15, 40 * k);
-    else
+    if (hot) {
+      if (id === 1) {
+        cyl(x, y - 2, z, 32 * k, 3, 32 * k, 0x3583a0);
+        cyl(x, y, z, 33 * k, 2.4, 33 * k, snow);
+      }
+      plates[id].add(cart.x, cart.y + (id === 1 ? 4 : 0), cart.z, 0.15, (id === 1 ? 33 : 40) * k);
+    } else
       stockFish[id][0].add(cart.x, cart.y + 5, cart.z, 1.13, 27 * k, 0xffffff, t * 3, 0.04, 0, 0, 1.16);
   }
   function person(x, z, k, rot, coat, moving, phase, hero = false, carry = 0, hot = 0, action = 0) {
     const stride = moving ? sin(t * 15 + phase) : 0,
       swim = x < -110 && z < 525;
     cart.set(x, Math.abs(stride) * 3 + sin(t * 3 + phase) * 0.7, z).applyMatrix4(origin);
-    const b = hero ? heroes[stars >= 3 || rank >= 16 ? 2 : rank >= 6 ? 1 : 0] : guests[phase % 4];
+    const b = hero
+      ? heroes[driver.skin ?? (stars >= 3 || rank >= 16 ? 2 : rank >= 6 ? 1 : 0)]
+      : guests[phase % 4];
     b.add(
       cart.x,
       cart.y,
@@ -627,7 +696,7 @@ export function harbor3D(canvas) {
       coat,
       t * 15 + phase,
       moving ? 0.84 : 0.055,
-      carry || swim ? 1.23 : phase % 3 === 0 ? 0.34 : 0,
+      !hero && action ? 0.95 + action * 0.28 : carry || swim ? 1.23 : phase % 3 === 0 ? 0.34 : 0,
       swim ? 0.25 : 0,
       -stride * 0.038,
     );
@@ -815,7 +884,11 @@ export function harbor3D(canvas) {
     sea.update(
       state.t,
       state.docks,
-      ['#246bc0', '#0b9a98', '#5b55ba', '#1a95bf', '#2d347f'][state.p.id],
+      [
+        ['#246bc0', '#0b9a98', '#5b55ba', '#1a95bf', '#2d347f'],
+        ['#139caa', '#12af83', '#227abb', '#2a8e97', '#326897'],
+        ['#483595', '#564dbe', '#813488', '#434cb0', '#182768'],
+      ][state.region][state.p.id],
     );
     stars = state.stars;
     bills = state.bills;
@@ -858,7 +931,7 @@ export function harbor3D(canvas) {
       if (dock.locked) continue;
       const [offset, dz] = state.islands[dock.id];
       if (abs(dz + 550 - oz) > 2020) continue;
-      if (Math.abs(offset + 185 - ox) > 1950) continue;
+      if (Math.abs(offset + 185 - ox) > 2410) continue;
       const main = dock === state.p;
       id = dock.id;
       color = state.ports[id][5];
@@ -870,8 +943,8 @@ export function harbor3D(canvas) {
         if (id === 0) {
           // Every bridge starts at the hub. Local bridge +X runs toward the new island.
           for (const [to, x0, z0, yaw, length] of [
-            [1, 486, 591, 0, 800],
-            [2, -114, 591, PI, 800],
+            [1, 486, 591, 0, 1200],
+            [2, -114, 591, PI, 1200],
             [3, 75, 1125, -PI / 2, 1000],
             [4, 75, 245, PI / 2, 1000],
           ]) {
@@ -946,6 +1019,35 @@ export function harbor3D(canvas) {
           }
           person(231, 1112, 0.86, 3, 0x2b6fbe, false, 3);
         }
+        if (!p.kitchen) {
+          // A folded kit waits for the first hand-delivered catch.
+          group(150, 0, 576, 0.72, 1, () => {
+            shadow(0, 1, 0, 128, 1, 116, navy);
+            box(0, 2, 0, 104, 4, 94, navy);
+            box(0, 5, 0, 98, 3, 88, 0x237aa1);
+            for (const a of [-1, 1])
+              for (const b of [-1, 1]) {
+                box(a * 34, 8, b * 40, 24, 3, 4, lemon);
+                box(a * 46, 8, b * 30, 4, 3, 23, lemon);
+                cyl(52 * a, 13, 45 * b, 9, 26, 9, wood);
+                cyl(52 * a, 26, 45 * b, 11, 4, 11, snow);
+              }
+            for (let j = 0; j < 4; j++) box(0, 10 + j * 5, -28, 77, 5, 13, j % 2 ? wood : 0xf9b96a);
+            for (const a of [-1, 1]) box(a * 25, 20, -28, 7, 23, 15, state.ports[id][6]);
+            for (let j = 0; j < 3; j++) {
+              const f = (t * 1.2 + j / 3) % 1;
+              light(0, 9 + f * 10, 32 - f * 34, 6 + 22 * f, 3, 5, lemon);
+            }
+            group(0, 50 + 5 * sin(t * 3), -13, 0, 1, () => {
+              ball(0, 0, 0, 64, 59, 12, navy);
+              ball(0, 0, 5, 57, 52, 10, 0x36c8d6);
+              ball(3, 0, 10, 31, 16, 6, snow);
+              for (let k of [-1, 1]) box(-14, 4 * k, 10, 11, 7, 4, snow, 0, 0, -k * 0.5);
+              ball(11, 2, 13, 4, 4, 3, navy);
+            });
+          });
+          return;
+        }
         if (p.recipe) {
           for (let a of [206, 350]) {
             post(a, 239, 83);
@@ -968,6 +1070,24 @@ export function harbor3D(canvas) {
           );
         if (queue > 0)
           person(277 + 148 * (1 - queue), 196, 0.82, 1.6, coats[(p.served + 4) % 5], true, 0);
+        // Tiled counter front, hanging paper lanterns and a brass service bell.
+        box(278, 22, 260, 134, 36, 13, state.ports[id][6]);
+        for (let i = 0; i < 9; i++) {
+          const a = 218 + i * 15;
+          box(a, 22, 268, 13, 28, 3, i % 2 ? state.ports[id][6] : state.ports[id][5]);
+          cyl(a, 31, 270, 3, 2, 3, lemon, PI / 2);
+        }
+        for (const a of [211, 345]) {
+          const sway = sin(t * 2 + a) * 3;
+          cyl(a, 95, 232, 2, 28, 2, wood);
+          ball(a + sway, 79, 232, 18, 24, 18, red);
+          light(a + sway, 79, 233, 19, 15, 19, 0xffab43);
+          for (const j of [-1, 1]) cyl(a + sway, 79 + j * 11, 232, 12, 4, 12, navy);
+          cyl(a + sway, 61, 232, 3, 12, 3, lemon);
+        }
+        cyl(332, 49, 254, 22, 4, 22, navy);
+        ball(332, 52, 254, 17, 14, 17, lemon);
+        cyl(332, 60, 254, 6, 5, 6, wood);
         for (let a of [227, 329]) for (let z of [233, 265]) box(a, 18, z, 9, 36, 9, wood);
 
         box(278, 41, 249, 152, 11, 52, 0xf6a744);
@@ -981,21 +1101,53 @@ export function harbor3D(canvas) {
             if (p.raw)
               ball(100 + n * 25 + sin(t * 3) * 6, 80 + ((t * 34 + n * 21) % 46), 466, 13, 13, 13, snow);
           }
-        for (let j = 0; j < p.lv[0]; j++) {
-          let wave = sin(t * 1.7 + j * 2);
-          group(0, -25, 0, 0, 1, () =>
-            person(
-              -189 + wave * 45,
-              442 - j * 58,
-              0.83,
-              wave > 0 ? 1.7 : -1.6,
-              coats[j],
-              true,
-              j,
-              false,
-              wave > 0 ? 2 : 0,
-            ),
-          );
+        // Stagger the casts so the reel-in lands exactly on a crew production tick.
+        const crew = p.lv[0];
+        for (let j = 0; j < crew; j++) {
+          const z = [452, 404, 315][j],
+            busy = p.supply < 30;
+          const phase = busy ? (((p.casts || 0) + p.fish + crew - 1 - j) % crew) / crew : 0.45;
+          const cast = min(1, phase / 0.24),
+            lift = max(0, min(1, (phase - 0.69) / 0.17));
+          const toss = max(0, (phase - 0.86) / 0.14);
+          const angle = 0.29 + 0.89 * (1 - cast) + lift * 0.9 + 0.035 * sin(t * 4 + j);
+          const tipX = -118 - 51 * cos(angle),
+            tipY = 31 + 51 * sin(angle);
+          const bx = tipX - 22 * cast,
+            by = -16 + 2 * sin(t * 4 + j) + (1 - cast) * 46 + lift * 62;
+          for (let n = 0; n < 4; n++) box(-118 + n * 9, 0, z, 8.7, 5, 39, n % 2 ? 0xc77742 : 0xe49954);
+          box(-122, 3, z, 4, 4, 39, wood);
+          person(-104, z, 0.82, -PI / 2, coats[j], false, j, false, 0, 0, angle);
+          // Jointed rod, brass reel, line and red-tipped float.
+          const segment = (x0, y0, x1, y1, w, col) =>
+            box(
+              (x0 + x1) / 2,
+              (y0 + y1) / 2,
+              z,
+              Math.hypot(x1 - x0, y1 - y0),
+              w,
+              w,
+              col,
+              0,
+              0,
+              Math.atan2(y1 - y0, x1 - x0),
+            );
+          segment(-108, 26, -118, 31, 5, wood);
+          segment(-118, 31, tipX, tipY, 2.7, navy);
+          segment(tipX + 8 * cos(angle), tipY - 8 * sin(angle), tipX, tipY, 3, lemon);
+          cyl(-118, 30, z + 2, 9, 5, 9, lemon, PI / 2);
+          segment(tipX, tipY, bx, by, 1.1, snow);
+          ball(bx, by, z, 7, 9, 7, red);
+          ball(bx, by + 2, z, 7.5, 4, 7.5, snow);
+          if (cast === 1 && lift < 0.2) {
+            const r = 15 + 7 * sin(t * 5 + j);
+            ring(bx, -19, z, r, r, 3, 0xa7f9ff, -PI / 2);
+          }
+          if (phase > 0.69) {
+            const u = bx + (-55 - bx) * toss,
+              v = z + (472 - z) * toss;
+            dish(u, by + (12 - by) * toss + sin(PI * toss) * 42, v, false, 1.08);
+          }
         }
         function stock(u, v, count, hot) {
           box(u, 1, v, 77, 2, 77, 0x814729);
@@ -1027,10 +1179,20 @@ export function harbor3D(canvas) {
               1.2,
             );
         }
-        stock(-55, 472, p.supply || 0, false);
-        stock(150, 576, p.raw, false);
-        stock(150, 413, p.done, true);
-        if (state.crane) {
+        if (p.lv[0]) stock(-55, 472, p.supply || 0, false);
+        stock(
+          150,
+          576,
+          max(0, p.raw - state.flights.filter((f) => main && abs(f.Y - 576) === 16).length),
+          false,
+        );
+        stock(
+          150,
+          413,
+          max(0, p.done - state.flights.filter((f) => main && abs(f.Y - 413) === 16).length),
+          true,
+        );
+        if (state.crane && p.lv[0]) {
           const yaw = -0.8 + sin(t * 1.6) * 0.52;
           group(-80, 0, 365, yaw, 1, () => {
             cyl(0, 7, 0, 45, 14, 45, navy);
@@ -1043,37 +1205,73 @@ export function harbor3D(canvas) {
           });
         }
         if (p.lv[2]) {
+          const tick = p.beltTime || 0;
+          // Two distinct paths share their timing with inventory and customer arrivals.
           box(227, 6, 412, 105, 12, 34, navy);
           box(277, 6, 350, 34, 12, 158, navy);
-          for (let j = 0; j < 24; j++) {
-            let n = (j * 10 + t * 52) % 240;
-            if (n < 100) box(177 + n, 13, 412, 8, 2, 31, 0x43526a);
-            else box(277, 13, 512 - n, 31, 2, 8, 0x43526a);
-          }
-          if (p.done || p.raw || heat > 0)
-            for (let j = 0; j < 3; j++) {
-              let n = (j * 80 + t * 83) % 240;
-              dish(min(277, 177 + n), 18, min(412, 512 - n), true);
-            }
           box(45, 5, 573, 150, 10, 31, navy);
           box(-29, 5, 532, 31, 10, 111, navy);
           for (let j = 0; j < 24; j++) {
-            let n = (j * 10 + t * 61) % 240;
+            const n = (j * 10 + tick * 240) % 240;
+            if (n < 100) box(177 + n, 13, 412, 8, 2, 31, 0x43526a);
+            else box(277, 13, 512 - n, 31, 2, 8, 0x43526a);
             if (n < 93) box(-29, 11, 480 + n, 29, 2, 8, 0x536279);
             else box(n - 122, 11, 573, 8, 2, 29, 0x536279);
-            if (j % 8 === 0 && p.lv[0]) dish(max(-29, n - 122), 16, min(573, 480 + n), false);
+          }
+          for (const k of [-1, 1]) {
+            box(221, 14, 412 + 16 * k, 84, 3, 2, lemon);
+
+            box(277 + 16 * k, 14, 342, 2, 3, 136, lemon);
+            box(-29 + 15 * k, 12, 524, 2, 3, 80, 0x5fe8f4);
+            box(48, 12, 573 + 15 * k, 137, 3, 2, 0x5fe8f4);
+          }
+          for (const q of p.inbound || []) {
+            const n = min(1, q) * 240;
+            dish(max(-29, n - 122), 15, min(573, 480 + n), false, 0.98);
+          }
+          for (const q of p.outbound || []) {
+            const n = min(q, 1) * 240,
+              ramp = max(0, (n - 204) / 36);
+            dish(min(277, 177 + n), 17 + 34 * ramp, min(412, 512 - n) - 18 * ramp, true, 0.97);
           }
         }
-        group(0, 0, 74, 0, 1, () => {
+        const open = main ? state.opening : 0,
+          scale = 1 - open + 0.33 * sin(PI * open);
+        group(150 * (1 - scale), 0, 496 - 422 * scale, 0, scale, () => {
+          const enamel = state.ports[id][6];
+          shadow(150, 1, 422, 132, 1, 97, navy);
+          for (const j of [-1, 1]) {
+            box(150 + j * 50, 32, 422, 13, 5, 64, wood);
+            for (let k = -1; k <= 1; k++) box(150 + j * 50, 35, 422 + k * 19, 13, 2, 17, 0xf6b461);
+            cyl(150 + j * 50, 41, 407, 10, 12, 10, j === 1 ? red : lemon);
+            cyl(150 + j * 50, 49, 407, 6, 6, 6, snow);
+            for (const k of [-1, 1]) {
+              cyl(150 + j * 36, 8, 422 + k * 22, 15, 8, 15, navy, PI / 2);
+              cyl(150 + j * 36, 8, 422 + k * 25, 8, 9, 8, lemon, PI / 2);
+            }
+          }
+          box(150, 24, 455, 87, 24, 5, enamel);
+          box(150, 39, 455, 88, 4, 6, lemon);
+          for (let j = -1; j <= 1; j++) {
+            cyl(150 + j * 21, 28, 458, 13, 6, 13, navy, PI / 2);
+            box(150 + j * 21, 18, 458, 15, 2, 2, snow);
+          }
+          // Hinged enamel lid, brass rim and handle.
+          box(150, 57, 389, 93, 35, 7, enamel, -0.22);
+          box(150, 74, 385, 95, 4, 10, lemon);
+          box(150, 57, 393, 78, 23, 3, navy, -0.22);
+          for (let j = -3; j <= 3; j++) box(150 + j * 10, 58, 396, 4, 15, 2, 0x678098, -0.22);
+          box(150, 83, 386, 45, 5, 6, wood);
+          for (const j of [-1, 1]) cyl(150 + j * 20, 78, 386, 4, 10, 4, lemon);
           // Firebox, coals, moving flames and smoke
           for (let j of [-1, 1])
             for (let i of [-1, 1]) box(150 + 36 * i, 14, 422 + 21 * j, 9, 28, 9, navy);
           box(150, 28, 422, 92, 28, 65, navy);
-          box(150, 33, 422, 96, 12, 68, 0x67778c);
+          box(150, 33, 422, 96, 12, 68, enamel);
           box(150, 40, 422, 87, 6, 56, p.raw || heat > 0 ? red : 0x502035);
           for (let j = 0; j < 10; j++) box(110 + j * 9, 45, 422, 4, 4, 62, navy);
           for (let j = 0; j < 3; j++)
-            ball(128 + j * 21, 28, 457, 10, 10, 7, j < p.lv[1] ? lemon : 0xbdc9dc);
+            ball(128 + j * 21, 28, 462, 10, 10, 7, j < p.lv[1] ? lemon : 0xbdc9dc);
           if (p.raw || heat > 0) {
             for (let j = 0; j < 8; j++) {
               let a = t * 10 + j * 4;
@@ -1105,15 +1303,22 @@ export function harbor3D(canvas) {
     id = p.id;
     color = port[5];
     group(base, 0, baseZ, 0, 1, () => {
+      // Transfers share the identical instanced model, material and camera with the stacks.
+      for (const f of state.flights) {
+        if (f.a === 0 && f.fromPlayer) {
+          f.x = x + 24 * sin(facing);
+          f.y = y + 24 * cos(facing);
+        }
+        const q = min(1, f.a / f.life),
+          u = f.x + ((f.hand ? x + 24 * sin(facing) : f.X) - f.x) * q,
+          z = f.y + ((f.hand ? y + 24 * cos(facing) : f.Y) - f.y) * q;
+        dish(u, f.from + (f.to - f.from) * q + sin(PI * q) * 72, z, f.kind === 'hot', 1.23 - 0.03 * q);
+      }
       state.tiles.forEach((pad, i) => tile(i, pad, i === state.standing, state.progress));
       if (goal) ring(goal[0], 2, goal[1], 23, 23, 23, snow, -PI / 2);
-      if (x < -109 && y <= 520) facing = state.net.dir;
+      if (walk && x < -109 && y <= 520) facing = state.net.dir;
       else if (walk)
         facing += Math.atan2(sin(heading - facing), cos(heading - facing)) * min(1, dt * 17);
-      else {
-        let a = cast > 0 ? 3.15 : p.bag + p.plates ? 1.72 : 0.45;
-        facing += Math.atan2(sin(a - facing), cos(a - facing)) * min(1, dt * 10);
-      }
       let wading = x < -110 && y < 525;
       if (wading) {
         ring(x, -20, y, 51 + sin(t * 9) * 7, 51 + sin(t * 9) * 7, 51, 0xc8f7ff, -PI / 2);
@@ -1131,6 +1336,44 @@ export function harbor3D(canvas) {
     actors.forEach((b) => b.end());
     renderer.render(scene, camera);
   }
+  // Photograph the actual outfit meshes once for the wardrobe cards.
+  function wardrobe(skins) {
+    const cam = new T.OrthographicCamera(-4.5, 4.5, 4.5, -4.5, 0.1, 80);
+    cam.position.z = 12;
+    cam.layers.set(1);
+    const old = scene.background;
+    scene.background = new T.Color(0x356696);
+    heroes.forEach((hero, i) => {
+      hero.m.layers.enable(1);
+      hero.o.layers.enable(1);
+      hero.begin();
+      hero.add(
+        ((i % 3) - 1) * 3,
+        3 - Math.floor(i / 3) * 3 - 1.1,
+        0,
+        0.24,
+        1.08,
+        skins[i][1],
+        0.4,
+        0.15,
+        0.13,
+      );
+      hero.end();
+    });
+    const fill = new T.HemisphereLight(0xfffaff, 0xb8ceff, 2.1);
+    const key = new T.DirectionalLight(0xfff2d8, 2.25);
+    key.position.set(-4, 7, 6);
+    key.layers.set(1);
+    fill.layers.set(1);
+    scene.add(fill, key);
+    renderer.render(scene, cam);
+    scene.remove(fill, key);
+    const sheet = document.createElement('canvas');
+    sheet.width = sheet.height = 720;
+    sheet.getContext('2d').drawImage(canvas, 0, 0, 720, 720);
+    scene.background = old;
+    return sheet;
+  }
   function dispose() {
     for (let m of batches) {
       m.geometry.dispose();
@@ -1142,5 +1385,5 @@ export function harbor3D(canvas) {
     sea.dispose();
     renderer.dispose();
   }
-  return { resize, draw, project, unproject, dispose };
+  return { resize, draw, project, unproject, dispose, wardrobe };
 }

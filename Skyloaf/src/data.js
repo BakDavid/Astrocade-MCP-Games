@@ -22,68 +22,48 @@ export const BAYS = [
 export const FISH = {}; BAYS.forEach((b, i) => b.fish.forEach(f => { f.bay = i; FISH[f.id] = f; }));
 BAYS.forEach(b => { b.dish.push('honey', 'hamper'); b.price.push(Math.round(b.price[1] * 1.6), Math.round(b.price[1] * 2.3)); });
 
-// Layout, in units on one grid. Fields are z < 0. side = where the travellers queue. 0 is the home bakery, 1 the patisserie to the
-// south, 2 the honey house to the east with its own field, 3 the airship dock to the south-west, which loads hampers in bulk.
-export const KITCHENS = [
-  { pit: [4.5, 4.5], tray: [0, 7], counter: [-8.3, 7], cash: [-5.5, 10.7], side: -1 },
-  { pit: [-4.5, 19.3], tray: [0, 23], counter: [8.3, 23], cash: [5.5, 26.7], side: 1 },
-  { pit: [16.5, 4.5], tray: [20.5, 7], counter: [28.3, 7], cash: [25.5, 10.7], side: 1 },
-  { pit: [-16.5, 19.3], tray: [-20.5, 23], counter: [-28.3, 23], cash: [-25.5, 26.7], side: -1 },
-];
-// Islands: rects are [x0, x1, z0, z1] of solid ground. s = the zone that opens it (0 home, 4 the sunflower terrace).
-export const ISLANDS = [
-  { s: 0, rects: [[-9, 9, -1, 13], [-14.4, 14.4, -20.4, .4]] }, { s: 1, rects: [[-9, 9, 16, 29]] }, { s: 2, rects: [[12, 29, 0, 13], [16.6, 30.4, -20.4, .8]] },
-  { s: 3, rects: [[-29, -12, 16, 29]] }, { s: 4, rects: [[-31.4, -16.6, -20.4, .4]] },
-];
-// Bridges join islands a and b. p and q are where you step on and off.
-export const BRIDGES = [
-  { s: 1, a: 0, b: 1, p: [0, 11.6], q: [0, 17.4] }, { s: 2, a: 0, b: 2, p: [7.6, 10], q: [13.4, 10] }, { s: 3, a: 1, b: 3, p: [-7.6, 23], q: [-13.4, 23] },
-  { s: 4, a: 0, b: 4, p: [-13, -9], q: [-18, -9] }, { s: 2, a: 0, b: 2, p: [13, -9], q: [18, -9] },
-];
-// Fields: [x0, x1, z0, z1], in the order home, honey house, terrace
-export const FIELDS = [{ s: 0, k: 0, r: [-13.4, 13.4, -19.4, -1.8] }, { s: 2, k: 2, r: [17.6, 29.4, -19.4, -1.8] }, { s: 4, k: 0, r: [-30.4, -17.6, -19.4, -1.2] }];
-
+// What can be built, on every world. Where each pad stands is in layout.js.
 // Costs are for the first island. Saves store pads by index, so new ones go at the end; ORDER says when each appears.
 export const PADS = [
-  { k: 'net', name: 'Bigger scythe', at: [-4.4, 3], cost: 20 },
-  { k: 'fisher', s: 0, name: 'Farmhand', at: [7.6, 3], cost: 70 },
-  { k: 'belt', s: 0, name: 'Belt', at: [-4, 7], cost: 130 },
-  { k: 'cook', s: 0, name: 'Hotter oven', at: [4.5, 8.6], cost: 220 },
-  { k: 'gate', s: 1, name: 'Patisserie', at: [0, 10.6], cost: 380 },
-  { k: 'net', name: 'Bigger scythe', at: [-4.4, 3], cost: 480 },
-  { k: 'belt', s: 1, name: 'Belt', at: [4, 23], cost: 600 },
-  { k: 'fisher', s: 1, name: 'Farmhand', at: [-7, 26.8], cost: 760 },
-  { k: 'price', s: 0, name: 'Better recipe', at: [-1.5, 3], cost: 950 },
-  { k: 'cashier', name: 'Cashier', at: [-2.7, 10.6], cost: 1150 },
-  { k: 'cook', s: 1, name: 'Hotter oven', at: [-4.5, 23.4], cost: 1600 },
-  { k: 'fisher', s: 0, name: 'Farmhand', at: [7.6, 3], cost: 3000 },
-  { k: 'price', s: 1, name: 'Better recipe', at: [4.5, 18.6], cost: 4500 },
-  { k: 'net', name: 'Bigger scythe', at: [-4.4, 3], cost: 5100 },
-  { k: 'cook', s: 0, name: 'Hotter oven', at: [4.5, 8.6], cost: 9700 },
-  { k: 'fisher', s: 1, name: 'Farmhand', at: [-7, 26.8], cost: 10900 },
-  { k: 'cook', s: 1, name: 'Hotter oven', at: [-4.5, 23.4], cost: 13300 },
-  { k: 'tower', name: 'Great windmill', at: [0, 26.8], cost: 21000 },
-  { k: 'ship', name: 'Fly onward', at: [2.7, 10.6], cost: 24000 },
-  { k: 'gate', s: 2, name: 'Honey house', at: [6.4, 10.6], cost: 2600 },
-  { k: 'belt', s: 2, name: 'Belt', at: [24.4, 7], cost: 3600 },
-  { k: 'fisher', s: 2, name: 'Farmhand', at: [13.8, 7], cost: 4000 },
-  { k: 'cook', s: 2, name: 'Hotter oven', at: [16.5, 8.6], cost: 5800 },
-  { k: 'price', s: 2, name: 'Better recipe', at: [22, 3], cost: 10300 },
-  { k: 'reef', name: 'Sun Terrace', at: [-7.3, 3], cost: 1300 },
-  { k: 'gate', s: 3, name: 'Airship dock', at: [-7, 20.2], cost: 6900 },
-  { k: 'belt', s: 3, name: 'Belt', at: [-24.4, 23], cost: 7800 },
-  { k: 'fisher', s: 3, name: 'Farmhand', at: [-13.8, 26.8], cost: 8700 },
-  { k: 'cook', s: 3, name: 'Faster packing', at: [-16.5, 23.4], cost: 11900 },
-  { k: 'fisher', s: 2, name: 'Farmhand', at: [13.8, 7], cost: 14700 },
-  { k: 'cook', s: 2, name: 'Hotter oven', at: [16.5, 8.6], cost: 15900 },
-  { k: 'price', s: 3, name: 'Better hampers', at: [-24.5, 18.6], cost: 17100 },
-  { k: 'fisher', s: 3, name: 'Farmhand', at: [-13.8, 26.8], cost: 18600 },
-  { k: 'cook', s: 3, name: 'Faster packing', at: [-16.5, 23.4], cost: 19800 },
-  { k: 'nets', name: 'Wind nets', at: [1.4, 3], cost: 430 },
-  { k: 'sock', name: 'Windsock', at: [1.4, 3], cost: 4800 },
+  { k: 'net', name: 'Bigger scythe', cost: 20 },
+  { k: 'fisher', s: 0, name: 'Farmhand', cost: 70 },
+  { k: 'belt', s: 0, name: 'Belt', cost: 130 },
+  { k: 'cook', s: 0, name: 'Hotter oven', cost: 220 },
+  { k: 'gate', s: 1, name: 'Patisserie', cost: 380 },
+  { k: 'net', name: 'Bigger scythe', cost: 480 },
+  { k: 'belt', s: 1, name: 'Belt', cost: 600 },
+  { k: 'fisher', s: 1, name: 'Farmhand', cost: 760 },
+  { k: 'price', s: 0, name: 'Better recipe', cost: 950 },
+  { k: 'cashier', name: 'Cashier', cost: 1150 },
+  { k: 'cook', s: 1, name: 'Hotter oven', cost: 1600 },
+  { k: 'fisher', s: 0, name: 'Farmhand', cost: 3000 },
+  { k: 'price', s: 1, name: 'Better recipe', cost: 4500 },
+  { k: 'net', name: 'Bigger scythe', cost: 5100 },
+  { k: 'cook', s: 0, name: 'Hotter oven', cost: 9700 },
+  { k: 'fisher', s: 1, name: 'Farmhand', cost: 10900 },
+  { k: 'cook', s: 1, name: 'Hotter oven', cost: 13300 },
+  { k: 'tower', name: 'Great windmill', cost: 21000 },
+  { k: 'ship', name: 'Fly onward', cost: 24000 },
+  { k: 'gate', s: 2, name: 'Honey house', cost: 2600 },
+  { k: 'belt', s: 2, name: 'Belt', cost: 3600 },
+  { k: 'fisher', s: 2, name: 'Farmhand', cost: 4000 },
+  { k: 'cook', s: 2, name: 'Hotter oven', cost: 5800 },
+  { k: 'price', s: 2, name: 'Better recipe', cost: 10300 },
+  { k: 'reef', name: 'Sun Terrace', cost: 1300 },
+  { k: 'gate', s: 3, name: 'Airship dock', cost: 6900 },
+  { k: 'belt', s: 3, name: 'Belt', cost: 7800 },
+  { k: 'fisher', s: 3, name: 'Farmhand', cost: 8700 },
+  { k: 'cook', s: 3, name: 'Faster packing', cost: 11900 },
+  { k: 'fisher', s: 2, name: 'Farmhand', cost: 14700 },
+  { k: 'cook', s: 2, name: 'Hotter oven', cost: 15900 },
+  { k: 'price', s: 3, name: 'Better hampers', cost: 17100 },
+  { k: 'fisher', s: 3, name: 'Farmhand', cost: 18600 },
+  { k: 'cook', s: 3, name: 'Faster packing', cost: 19800 },
+  { k: 'nets', name: 'Wind nets', cost: 430 },
+  { k: 'sock', name: 'Windsock', cost: 4800 },
 ];
 export const ORDER = [0, 1, 2, 3, 4, 34, 5, 6, 7, 8, 9, 24, 10, 19, 20, 11, 21, 12, 35, 13, 22, 25, 26, 27, 14, 23, 15, 28, 16, 29, 30, 31, 32, 33, 17, 18];
-export const RENOWN = { k: 'renown', name: 'Renown', at: [0, 10.6], cost: 20000 };
+export const RENOWN = { k: 'renown', name: 'Renown', cost: 20000 };
 
 // Permanent upgrades bought with sugar stars.
 export const GEAR = [

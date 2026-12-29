@@ -53,20 +53,20 @@ export function prep(p) {
   p.supply ??= 0;
 }
 export function quota(p) {
-  return [6, 12, 16, 24, 32][p.id];
+  return [6, 12, 16, 24, 32][p.id] + (p.region || 0) * 2;
 }
 export function targets(p) {
   return [
     p.legacyBeacon
       ? ['Lit', 1, 1]
       : [
-          ['Catch', p.tally, 10],
+          ['Catch', p.tally, 10 + (p.region || 0) * 6],
           ['Full nets', p.hauls, 4],
           ['Flare tuna', p.rare, 4],
           ['Rush sales', p.rushMeals, 16],
           ['Rare deliveries', p.rareHaul, 6],
         ][p.id],
-    ['Serve by hand', p.hand || 0, [10, 18, 20, 32, 36][p.id]],
+    ['Serve by hand', p.hand || 0, [10, 18, 20, 32, 36][p.id] + (p.region || 0) * 4],
     ['Ship meals', p.shipped, quota(p) * [1, 2, 3, 3, 4][p.id]],
   ];
 }
@@ -85,20 +85,23 @@ export function addXp(s, n) {
 export function crewPay(s) {
   const elapsed = Math.min(4 * 3600, Math.max(0, (Date.now() - s.lastVisit) / 1000));
   if (!s.lastVisit || elapsed < 120) return 0;
-  return s.docks.reduce(
-    (v, p) =>
-      v +
-      floor(Math.min(180 + 60 * p.id, elapsed * 0.045 * Math.min(p.lv[0], p.lv[2])) * ports[p.id][3]),
-    0,
-  );
+  return [s, ...Object.values(s.atlas || {})]
+    .flatMap((r) => r.docks)
+    .filter((d) => !d.locked && d.kitchen)
+    .reduce(
+      (v, p) =>
+        v +
+        floor(Math.min(180 + 60 * p.id, elapsed * 0.045 * Math.min(p.lv[0], p.lv[2])) * ports[p.id][3]),
+      0,
+    );
 }
-export const netRadius = (s) => 54 + s.pack * 6 + min(12, s.rank - 1);
+export const netRadius = (s) => 54 + (s.gear?.[3] || 0) * 6 + s.pack * 6 + min(12, s.rank - 1);
 export function makeSchool(id) {
   // Groups travel in different directions. Fish remain in the water after leaving the camera frustum.
-  return Array.from({ length: 104 }, (_, i) => ({
+  return Array.from({ length: 54 }, (_, i) => ({
     id,
     i,
-    kind: i % 16 === 15 ? 2 : i % 8 >= 6 ? 1 : 0,
+    kind: i % 6 === 2 || (i % 18 >= 12 && i % 3 === 2) ? 2 : i % 3 === 1 ? 1 : 0,
     rest: 0,
     hold: 0,
     phase: i * 2.399,
@@ -111,18 +114,17 @@ export function swim(list, t, dt, fever) {
   for (const f of list) {
     f.rest = max(0, f.rest - dt);
     f.growth = f.rest ? 0 : min(1, (f.growth ?? 1) + dt * 3.4);
-    const school = floor(f.i / 8),
-      speed = 0.48 + 0.055 * (school % 4) + 0.04 * f.id;
-    const a = t * speed + school * 2.4 + f.id * 0.47,
-      k = f.i % 8;
-    const u = school % 3,
-      r = 28 + k * 1.6;
-    const X = (school < 8 ? -192 - 80 * u : -483 - (school % 2) * 118) + sin(a) * 39 + cos(f.phase) * r;
-    const Z = 175 + (school % 4) * 87 + cos(a * 1.3) * 48 + sin(f.phase) * 32;
-    f.dir = Math.atan2(cos(a) * 39, -sin(a * 1.3) * 62);
-    f.x = X;
-    f.z = Z;
-    f.gold = fever && k % 3 === 0;
+    // Each trio follows its own current with a clear lane between schools.
+    const school = floor(f.i / 3),
+      k = f.i % 3,
+      col = school % 6,
+      row = floor(school / 6);
+    const a = t * (0.51 + 0.035 * row + 0.018 * f.id) + school * 1.93;
+    const theta = k * 2.094 + sin(a * 0.73) * 0.44 + school * 0.9;
+    f.x = -212 - 159 * col + sin(a) * 24 + cos(theta) * 32;
+    f.z = 193 + 122 * row + cos(a) * 22 + sin(theta) * 30;
+    f.dir = Math.atan2(cos(a) * 24, -sin(a) * 22);
+    f.gold = fever && k === 0;
   }
 }
 export function net(s, p, school, x, z, dir, dt, hit) {

@@ -1,0 +1,5 @@
+<body style="margin:0;background:#bfe08a"><script src="/__three.js"></script><script type="module">
+import {BAYS,OUTFITS} from '/src/data.js';import {cropShot,dishShot,fitShot,portrait} from '/src/view.js';import {wildGeo} from '/src/veg.js';import {mouse} from '/src/models.js';
+const q=location.hash;const add=(c,n)=>{const d=document.createElement('div');d.style.cssText='display:inline-block;font:14px sans-serif;text-align:center';c.style.cssText='display:block;width:140px;height:140px';d.append(c,n);document.body.append(d)};
+if(q==='#o')OUTFITS.forEach(o=>add(fitShot(o),o.id));else if(q==='#d')BAYS.forEach(b=>{b.dish.forEach((k,i)=>add(dishShot(k,b.fish[Math.min(i,2)]),k))});else if(q==='#w'){BAYS.forEach(b=>add(portrait('w'+b.fish[3].id,()=>wildGeo(b.fish[3])),b.fish[3].id));for(const h of['chef','cap','bow'])add(portrait('m'+h,()=>mouse({hat:h}),160,.2),h)}else BAYS.forEach(b=>b.fish.forEach(f=>add(cropShot(f),f.id)));
+</script></body>

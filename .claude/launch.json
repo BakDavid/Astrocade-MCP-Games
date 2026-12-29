@@ -1,1 +1,5 @@
-{ "version": "0.0.1", "configurations": [ { "name": "skyloaf", "runtimeExecutable": "node", "runtimeArgs": [".claude/skills/idle-arcade-game/scripts/serve.mjs", "Skyloaf"], "port": 8123 } ] }
+{ "version": "0.0.1", "configurations": [
+  {"name": "skyloaf", "runtimeExecutable": "node", "runtimeArgs": [".claude/skills/idle-arcade-game/scripts/serve.mjs", "Skyloaf"], "port": 8123},
+  {"name": "crownstead", "runtimeExecutable": "node", "runtimeArgs": [".claude/skills/idle-arcade-game/scripts/serve.mjs", "Crownstead", "8124"], "port": 8124},
+  {"name": "big-chop", "runtimeExecutable": "node", "runtimeArgs": [".claude/skills/idle-arcade-game/scripts/serve.mjs", "Big Chop", "8127"], "port": 8127}
+] }

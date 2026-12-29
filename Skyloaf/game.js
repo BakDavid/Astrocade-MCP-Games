@@ -1,6 +1,7 @@
 // Skyloaf: mow wheat on floating islands, catch what the wind carries off, bake it, feed the sky travellers and fly on to new islands.
 // This file is the boot, input, main loop and event wiring. Rules are in src/sim.js, drawing in src/view.js.
-import { BAYS, KITCHENS, fmt } from './src/data.js';
+import { BAYS, fmt } from './src/data.js';
+import { KITCHENS, BOUNDS } from './src/layout.js';
 import * as P from './src/save.js';
 import { Sim } from './src/sim.js';
 import { View, toGround, cropShot } from './src/view.js';
@@ -56,7 +57,7 @@ async function run(mode) {
   function tick(dt) {
     let kx = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0), ky = (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0); const km = Math.hypot(kx, ky); if (km) { kx /= km; ky /= km; } else if (joy) { kx = joy.dx; ky = joy.dy; }
     const [mx, mz] = toGround(kx, ky);
-    if (edit) { sim.t += dt; sim.p.x = Math.max(-26, Math.min(26, sim.p.x + mx * dt * 9)); sim.p.z = Math.max(-16, Math.min(24, sim.p.z + mz * dt * 9)); sim.p.dir = .5; sim.growCrops(dt); view.draw(dt, null, true); return; }
+    if (edit) { sim.t += dt; sim.p.x = Math.max(BOUNDS[0] + 6, Math.min(BOUNDS[1] - 6, sim.p.x + mx * dt * 9)); sim.p.z = Math.max(BOUNDS[2] + 6, Math.min(BOUNDS[3] - 6, sim.p.z + mz * dt * 9)); sim.p.dir = .5; sim.growCrops(dt); view.draw(dt, null, true); return; }
     const pause = UI.paused() || busy; if (!pause) { sim.step(dt, mx, mz); if (sim.p.moving) { moved += dt; tipT = 0; } else tipT += dt; }
     // The guide stays on through the first purchases, then only helps when the player stands idle
     const st = sim.st.b, learn = S.bays.length === 1 && !(st[0] && st[1] && st[2]); guideOn = learn || tipT > 6 ? 1 : 0; UI.hint(moved < .6 && S.fish === 0 && !pause);

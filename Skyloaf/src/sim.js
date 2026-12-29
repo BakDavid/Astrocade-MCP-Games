@@ -1,32 +1,39 @@
 // Rules of one island chain. No DOM or rendering, so it can be played headlessly by the bot that checks pacing.
-import { BAYS, KITCHENS, BRIDGES, FIELDS, PADS, ORDER, RENOWN, STARS, STAR_PEARLS, needXp } from './data.js';
+import { BAYS, PADS, ORDER, RENOWN, STARS, STAR_PEARLS, needXp } from './data.js';
+import { use, KITCHENS, ISLANDS, BRIDGES, FIELDS, PLAN, AT, PARENT } from './layout.js';
 import * as P from './save.js';
-const { sin, cos, min, max, hypot, abs, PI, floor } = Math, rnd = (a = 1, b = 0) => b + Math.random() * (a - b);
+const { sin, cos, min, max, hypot, abs, PI, floor, ceil } = Math, rnd = (a = 1, b = 0) => b + Math.random() * (a - b);
 const turn = (from, to, k) => from + Math.atan2(sin(to - from), cos(to - from)) * min(1, k), clamp = (v, a, b) => max(a, min(b, v));
 export const BELT = 1.35, SWING = .36, GUST = 5.5;
 export const near = (a, b, r) => hypot(a.x - b[0], a.z - b[1]) < r;
 
 export class Sim {
   constructor(bay, emit) {
-    this.bay = bay; this.emit = emit || (() => {}); this.B = BAYS[bay]; this.st = P.S.bays[bay]; this.t = 0;
-    this.p = { x: 0, z: 2.6, dir: PI, moving: false, swim: false, net: [], units: 0, carry: 0, kind: 0, stun: 0, still: 0, swing: 0, cut: true };
+    use(bay); this.bay = bay; this.emit = emit || (() => {}); this.B = BAYS[bay]; this.st = P.S.bays[bay]; this.t = 0;
+    const S0 = KITCHENS[0]; this.p = { x: S0.tray[0], z: S0.tray[1] + 2.2, dir: PI, moving: false, swim: false, net: [], units: 0, carry: 0, kind: 0, stun: 0, still: 0, swing: 0, cut: true };
     this.k = [0, 1, 2, 3].map(s => ({ s, raw: 0, cook: 0, out: 0, stock: 0, pile: 0, serve: 0, belt: 0, line: [], ride: 0, want: this.want(s), vip: false, n: 0 }));
     this.crew = []; this.fish = []; this.loose = []; this.tide = 0; this.nextTide = rnd(110, 80); this.legend = null; this.legendT = 14; this.payT = 0; this.bg = 0;
     // The wind: a = heading, v = strength 0 to 1, left = time the gust still blows, next = time until the next one
     this.wind = { a: rnd(6.3), v: 0, left: 0, next: 20, len: GUST, turned: true, rip: 0, wait: 20 };
-    this.sheep = Array.from({ length: this.B.feat.sheep || 0 }, (_, i) => ({ x: -8 + i * 5 + rnd(1.5), z: -6 - (i % 2) * 7, dir: rnd(6), tx: 0, tz: -9, wait: rnd(4), r: .85 }));
-    this.whirls = Array.from({ length: this.B.feat.whirl || 0 }, (_, i) => ({ x: i ? 9 : -9, z: -14, tx: 0, tz: -9, n: 0, on: 0, cd: 12 + i * 9 }));
+    this.sheep = Array.from({ length: this.B.feat.sheep || 0 }, (_, i) => { const F = this.home()[i % this.home().length], q = this.spot(F, 2); return { F, x: q[0], z: q[1], dir: rnd(6), tx: q[0], tz: q[1], wait: rnd(4), r: .85 }; });
+    this.whirls = Array.from({ length: this.B.feat.whirl || 0 }, (_, i) => ({ F: FIELDS[0], x: 0, z: 0, tx: 0, tz: 0, n: 0, on: 0, cd: 12 + i * 9 }));
     this.bolt = null; this.boltT = 14; this.zones(); this.spawn(); this.hire(true);
   }
   open(s) { return s === 0 || (s === 4 ? P.built(this.bay, 'reef') > 0 : P.built(this.bay, 'gate', s) > 0); }
   want(s) { return s === 3 ? 36 + 6 * this.bay : 1 + floor(rnd(3 + this.bay)); }
   // Walkable ground as overlapping rectangles [x0, x1, z0, z1]
   zones() {
-    this.area = [[-7.9, 7.9, -1, 11.9], [-13.4, 13.4, -19.4, .1]];
-    if (this.open(1)) this.area.push([-7.9, 7.9, 17.1, 27.9]); if (this.open(2)) this.area.push([13.1, 27.9, .4, 11.9], [17.6, 29.4, -19.4, 1]);
-    if (this.open(3)) this.area.push([-27.9, -13.1, 17.1, 27.9]); if (this.open(4)) this.area.push([-30.4, -17.6, -19.4, -.6]);
+    this.area = ISLANDS.filter(o => this.open(o.s)).flatMap(o => o.walk);
     for (const b of BRIDGES) if (this.open(b.s)) { const z = b.p[0] === b.q[0]; this.area.push([min(b.p[0], b.q[0]) - (z ? 1.3 : 1), max(b.p[0], b.q[0]) + (z ? 1.3 : 1), min(b.p[1], b.q[1]) - (z ? 1 : 1.3), max(b.p[1], b.q[1]) + (z ? 1 : 1.3)]); }
+    this.trunks = PLAN.trees.filter(q => this.inside(q[1], q[2]));
+    // Doorways: where two pieces of ground overlap. Routes run from doorway to doorway.
+    const A = this.area; this.doors = A.map((a, i) => A.map((c, j) => ({ j, r: [max(a[0], c[0]), min(a[1], c[1]), max(a[2], c[2]), min(a[3], c[3])] })).filter(d => d.j !== i && d.r[1] - d.r[0] > .15 && d.r[3] - d.r[2] > .15).map(d => { const r = d.r, u = min(.35, (r[1] - r[0]) / 3), v = min(.35, (r[3] - r[2]) / 3); return { j: d.j, r: [r[0] + u, r[1] - u, r[2] + v, r[3] - v] }; }));
   }
+  home() { return FIELDS.filter(f => f.s === 0); }
+  spot(F, m = 1.5) { const r = F.r; return [rnd(r[1] - m, r[0] + m), rnd(r[3] - m, r[2] + m)]; }
+  inField(x, z, m = 1.2) { return FIELDS.some(F => this.open(F.s) && x > F.r[0] - m && x < F.r[1] + m && z > F.r[2] - m && z < F.r[3] + m); }
+  // The open field a point is in, or else the nearest one
+  fieldAt(x, z) { let b = 0, bd = 1e9; FIELDS.forEach((F, i) => { if (!this.open(F.s)) return; const d = hypot(x - clamp(x, F.r[0], F.r[1]), z - clamp(z, F.r[2], F.r[3])); if (d < bd) { bd = d; b = i; } }); return b; }
   inside(x, z) { return this.area.some(a => x >= a[0] && x <= a[1] && z >= a[2] && z <= a[3]); }
   // ---- crops: a jittered grid of clumps in every open field
   spawn() {
@@ -41,8 +48,8 @@ export class Sim {
   }
   count() { for (const c of this.cells) c.n = 0; for (const f of this.fish) if (f.dead <= 0 && f.grow > .7) for (const c of this.cells) if (abs(c.x - f.x) < 1.7 && abs(c.z - f.z) < 1.7) { c.n += f.sp === 3 ? 12 : f.sp === 2 ? 6 : f.gold ? 3 : 1; break; } }
   roll(f) {
-    const r = Math.random(), rich = f.w === 2, rare = (rich ? .008 : .0022) * (1 + .2 * P.gear('lure')), many = (sp, n) => this.fish.reduce((q, o) => q + (o !== f && o.sp === sp && o.w === f.w ? 1 : 0), 0) >= n;
-    f.sp = f.band; if (r < rare) { if (!many(3, 2)) f.sp = 3; } else if (r < rare + (rich ? .05 : .014) && !many(2, rich ? 9 : f.w ? 3 : 6)) f.sp = 2; f.gold = this.tide > 0 && f.sp < 2 && Math.random() < .6; f.hold = 0;
+    const r = Math.random(), rich = !!FIELDS[f.w].rich, rare = (rich ? .008 : .0022) * (1 + .2 * P.gear('lure')), many = (sp, n) => this.fish.reduce((q, o) => q + (o !== f && o.sp === sp && o.w === f.w ? 1 : 0), 0) >= n;
+    f.sp = f.band; if (r < rare) { if (!many(3, 2)) f.sp = 3; } else if (r < rare + (rich ? .05 : .014) && !many(2, rich ? 9 : FIELDS[f.w].s ? 3 : ceil(6 / this.home().length))) f.sp = 2; f.gold = this.tide > 0 && f.sp < 2 && Math.random() < .6; f.hold = 0;
   }
   netR() { return (1.5 + .06 * P.netLevel()) * (1 + .07 * P.gear('hoop')); }
   growCrops(dt) {
@@ -75,7 +82,7 @@ export class Sim {
       } else if (!o.down) { o.vy -= 13 * dt; }
       o.x += o.vx * dt; o.z += o.vz * dt; o.y += o.vy * dt; if (o.y <= .1 && !o.down && o.vy < 0) { o.y = .1; o.down = true; o.air = false; o.vx = o.vz = o.vy = 0; }
       // At the edge of the field it is caught by the wind nets, or gathers in a drift against the hedge
-      const r = FIELDS[o.w].r, x0 = r[0] - .3, x1 = r[1] + .3, z0 = r[2] - .3, z1 = r[3] + 1; if (o.x < x0 || o.x > x1 || o.z < z0 || o.z > z1) { if (nets && o.air) { const k = this.k[FIELDS[o.w].k]; if (k.raw < this.rawCap(k.s) + 40) k.raw += o.u; this.emit('netted', o); return false; } o.x = clamp(o.x, x0, x1); o.z = clamp(o.z, z0, z1); o.vx *= .2; o.vz *= .2; }
+      const r = FIELDS[o.w].r, x0 = r[0] - .3, x1 = r[1] + .3, z0 = r[2] - .3, z1 = r[3] + .3; if (o.x < x0 || o.x > x1 || o.z < z0 || o.z > z1) { if (nets && o.air) { const k = this.k[FIELDS[o.w].k]; if (k.raw < this.rawCap(k.s) + 40) k.raw += o.u; this.emit('netted', o); return false; } o.x = clamp(o.x, x0, x1); o.z = clamp(o.z, z0, z1); o.vx *= .2; o.vz *= .2; }
       const d = hypot(o.x - p.x, o.z - p.z); if (o.t > .24 && p.net.length < cap && p.stun <= 0 && d < reach + (o.air ? .45 : 0)) { this.take(o); return false; } return true;
     });
   }
@@ -91,41 +98,41 @@ export class Sim {
     if (W.left > 0) {
       W.left -= dt; W.v = min(1, W.v + dt * 1.8); if (!W.turned && W.left < W.len * .5) { W.turned = true; W.a += 2.1; this.emit('turn', W); } if (W.left <= 0) { W.wait = W.next = rnd(19, 13) * (P.built(this.bay, 'sock') ? .65 : 1); }
       // It tears ripe ears loose near the player, so there is always something in the air to chase
-      W.rip += dt * (this.tide > 0 ? 9 : 7) * (p.swim ? 1 : .35); while (W.rip > 1) { W.rip--; const a = rnd(6.3), r = rnd(9, 1.5), x = p.x + sin(a) * r - sin(W.a) * 3, z = min(-2, p.z) + cos(a) * r - cos(W.a) * 3; const f = this.fish.find(q => q.dead <= 0 && q.grow > .7 && q.sp < 2 && abs(q.x - x) < .8 && abs(q.z - z) < .8); if (f) this.fell(f, sin(W.a) * 3, cos(W.a) * 3, true); }
+      W.rip += dt * (this.tide > 0 ? 9 : 7) * (p.swim ? 1 : .35); while (W.rip > 1) { W.rip--; const a = rnd(6.3), r = rnd(9, 1.5), R = FIELDS[this.fieldAt(p.x, p.z)].r, x = clamp(p.x, R[0], R[1]) + sin(a) * r - sin(W.a) * 3, z = clamp(p.z, R[2], R[3]) + cos(a) * r - cos(W.a) * 3; const f = this.fish.find(q => q.dead <= 0 && q.grow > .7 && q.sp < 2 && abs(q.x - x) < .8 && abs(q.z - z) < .8); if (f) this.fell(f, sin(W.a) * 3, cos(W.a) * 3, true); }
     } else { W.v = max(0, W.v - dt * 1.4); W.next -= dt * (P.S.fish < 20 ? .5 : 1); if (W.next <= 0) this.gust(); }
     // Twisters hoard loose wheat. Run through one and it all bursts out around you, still flying.
     for (const w of this.whirls) {
-      if (!w.on) { w.cd -= dt; if (w.cd <= 0) { w.on = .01; w.n = 6; w.x = rnd(11, -11); w.z = rnd(-6, -17); w.tx = rnd(11, -11); w.tz = rnd(-4, -17); } continue; }
-      w.on = min(1, w.on + dt); const dx = w.tx - w.x, dz = w.tz - w.z, d = hypot(dx, dz); if (d < .8) { w.tx = rnd(11, -11); w.tz = rnd(-4, -17); } else { w.x += dx / d * 2 * dt; w.z += dz / d * 2 * dt; }
+      if (!w.on) { w.cd -= dt; if (w.cd <= 0) { w.on = .01; w.n = 6; const H = this.home(); w.F = H[floor(rnd(H.length))]; [w.x, w.z] = this.spot(w.F, 2); [w.tx, w.tz] = this.spot(w.F, 2); } continue; }
+      w.on = min(1, w.on + dt); const dx = w.tx - w.x, dz = w.tz - w.z, d = hypot(dx, dz); if (d < .8) [w.tx, w.tz] = this.spot(w.F, 2); else { w.x += dx / d * 2 * dt; w.z += dz / d * 2 * dt; }
       if (w.n < 34) { this.loose = this.loose.filter(o => { if (o.sp > 1 || o.gold || o.t < .8 || hypot(o.x - w.x, o.z - w.z) > 2.2) return true; w.n++; return false; }); w.rip = (w.rip || 0) + dt * 3; if (w.rip > 1) { w.rip = 0; const f = this.fish.find(q => q.dead <= 0 && q.grow > .7 && q.sp < 2 && !q.gold && hypot(q.x - w.x, q.z - w.z) < 1.6); if (f) { f.dead = rnd(17, 11); w.n++; } } }
-      if (p.swim && hypot(p.x - w.x, p.z - w.z) < 1.5 && p.net.length < P.netCap()) { for (let i = 0; i < w.n; i++) { const a = i * 2.4; this.drop({ x: w.x + sin(a) * .5, z: w.z + cos(a) * .5, sp: i % 3 ? 0 : 1, gold: false, u: .5, w: 0 }, sin(a) * rnd(5, 2), cos(a) * rnd(5, 2), true); } this.emit('whirl', { x: w.x, z: w.z, n: w.n }); w.on = 0; w.cd = rnd(20, 13); }
+      if (p.swim && hypot(p.x - w.x, p.z - w.z) < 1.5 && p.net.length < P.netCap()) { for (let i = 0; i < w.n; i++) { const a = i * 2.4; this.drop({ x: w.x + sin(a) * .5, z: w.z + cos(a) * .5, sp: i % 3 ? 0 : 1, gold: false, u: .5, w: FIELDS.indexOf(w.F) }, sin(a) * rnd(5, 2), cos(a) * rnd(5, 2), true); } this.emit('whirl', { x: w.x, z: w.z, n: w.n }); w.on = 0; w.cd = rnd(20, 13); }
     }
     // Lightning gives a warning ring, then pops the crop golden. Standing in it only spills some wheat.
     if (this.B.feat.storm) {
-      if (this.bolt) { const b = this.bolt; b.t -= dt; if (b.t <= 0) { this.bolt = null; this.boltT = rnd(13, 8); for (const f of this.fish) if (f.sp < 2 && f.dead <= 0 && hypot(f.x - b.x, f.z - b.z) < b.r) { f.gold = true; f.hit = 1; } const hurt = p.swim && hypot(p.x - b.x, p.z - b.z) < 1.5; if (hurt) { p.stun = .8; const n = Math.ceil(p.net.length * .25); for (const q of p.net.splice(0, n)) { const a = rnd(6.3); this.drop({ x: p.x, z: p.z, sp: q.sp, gold: q.gold, u: q.u, w: this.region(p.x, p.z) === 2 ? 1 : this.region(p.x, p.z) === 4 ? 2 : 0 }, sin(a) * 4, cos(a) * 4, false); } p.units = p.net.reduce((s, q) => s + q.u, 0); } this.emit('bolt', { ...b, hurt }); } }
-      else if (p.swim) { this.boltT -= dt; if (this.boltT <= 0) { const a = rnd(6.3), r = rnd(7, 3); this.bolt = { x: clamp(p.x + sin(a) * r, p.x < -15 ? -29 : p.x > 15 ? 19 : -12, p.x < -15 ? -19 : p.x > 15 ? 28 : 12), z: clamp(p.z + cos(a) * r, -18, -3), t: 1.5, r: 2.5 }; this.emit('mark', this.bolt); } }
+      if (this.bolt) { const b = this.bolt; b.t -= dt; if (b.t <= 0) { this.bolt = null; this.boltT = rnd(13, 8); for (const f of this.fish) if (f.sp < 2 && f.dead <= 0 && hypot(f.x - b.x, f.z - b.z) < b.r) { f.gold = true; f.hit = 1; } const hurt = p.swim && hypot(p.x - b.x, p.z - b.z) < 1.5; if (hurt) { p.stun = .8; const n = Math.ceil(p.net.length * .25); for (const q of p.net.splice(0, n)) { const a = rnd(6.3); this.drop({ x: p.x, z: p.z, sp: q.sp, gold: q.gold, u: q.u, w: this.fieldAt(p.x, p.z) }, sin(a) * 4, cos(a) * 4, false); } p.units = p.net.reduce((s, q) => s + q.u, 0); } this.emit('bolt', { ...b, hurt }); } }
+      else if (p.swim) { this.boltT -= dt; if (this.boltT <= 0) { const a = rnd(6.3), r = rnd(7, 3), R = FIELDS[this.fieldAt(p.x, p.z)].r; this.bolt = { x: clamp(p.x + sin(a) * r, R[0] + 1.5, R[1] - 1.5), z: clamp(p.z + cos(a) * r, R[2] + 1.5, R[3] - 1.5), t: 1.5, r: 2.5 }; this.emit('mark', this.bolt); } }
     }
-    for (const s of this.sheep) { s.wait -= dt; const dx = s.tx - s.x, dz = s.tz - s.z, d = hypot(dx, dz); s.go = s.wait <= 0 && d > .4; if (s.wait > 0) continue; if (d < .4) { s.wait = rnd(6, 2); s.tx = clamp(s.x + rnd(6, -6), -12, 12); s.tz = clamp(s.z + rnd(5, -5), -17, -4); continue; } s.dir = turn(s.dir, Math.atan2(dx, dz), dt * 4); s.x += dx / d * dt * 1.1; s.z += dz / d * dt * 1.1; }
+    for (const s of this.sheep) { s.wait -= dt; const dx = s.tx - s.x, dz = s.tz - s.z, d = hypot(dx, dz); s.go = s.wait <= 0 && d > .4; if (s.wait > 0) continue; if (d < .4) { s.wait = rnd(6, 2); const R = s.F.r; s.tx = clamp(s.x + rnd(6, -6), R[0] + 1.5, R[1] - 1.5); s.tz = clamp(s.z + rnd(5, -5), R[2] + 2, R[3] - 2); continue; } s.dir = turn(s.dir, Math.atan2(dx, dz), dt * 4); s.x += dx / d * dt * 1.1; s.z += dz / d * dt * 1.1; }
   }
   // ---- today's sky beast: stay close while it bounds about and it becomes a friend
   doLegend(dt) {
     const p = this.p;
-    if (!this.legend) { if (!P.legendHere(this.bay) || (this.bay === 0 && !this.st.b[1])) return; this.legendT -= dt; if (this.legendT > 0) return; this.legend = { x: -12, z: -11, dir: PI / 2, tx: 0, tz: -9, hp: 1, dash: 0, r: 2.6, hop: 0 }; this.emit('legend', this.B.fish[4]); return; }
+    if (!this.legend) { if (!P.legendHere(this.bay) || (this.bay === 0 && !this.st.b[1])) return; this.legendT -= dt; if (this.legendT > 0) return; const F = this.home().reduce((a, f) => (f.r[1] - f.r[0]) * (f.r[3] - f.r[2]) > (a.r[1] - a.r[0]) * (a.r[3] - a.r[2]) ? f : a), q = this.spot(F, 2); this.legend = { F, x: F.r[0] + 1.4, z: q[1], dir: PI / 2, tx: q[0], tz: q[1], hp: 1, dash: 0, r: 2.6, hop: 0 }; this.emit('legend', this.B.fish[4]); return; }
     const l = this.legend; l.dash -= dt; const dx = l.tx - l.x, dz = l.tz - l.z, d = hypot(dx, dz), close = p.swim && hypot(p.x - l.x, p.z - l.z) < this.netR() + l.r;
-    if (d < 1 || l.dash <= 0) { l.dash = close ? rnd(1.7, 1.1) : rnd(4, 2.5); l.tx = rnd(12, -12); l.tz = rnd(-4, -16); }
-    const v = close ? 3.9 : 2; l.dir = turn(l.dir, Math.atan2(dx, dz), dt * 3.4); l.x = clamp(l.x + sin(l.dir) * v * dt, -12.6, 12.6); l.z = clamp(l.z + cos(l.dir) * v * dt, -18, -2.4); l.hop += dt * v * 1.6; l.hp = min(1, l.hp + (close ? -.12 : .025) * dt); l.close = close;
+    if (d < 1 || l.dash <= 0) { l.dash = close ? rnd(1.7, 1.1) : rnd(4, 2.5); [l.tx, l.tz] = this.spot(l.F, 1.5); }
+    const v = close ? 3.9 : 2; l.dir = turn(l.dir, Math.atan2(dx, dz), dt * 3.4); l.x = clamp(l.x + sin(l.dir) * v * dt, l.F.r[0] + .8, l.F.r[1] - .8); l.z = clamp(l.z + cos(l.dir) * v * dt, l.F.r[2] + 1.2, l.F.r[3] - .8); l.hop += dt * v * 1.6; l.hp = min(1, l.hp + (close ? -.12 : .025) * dt); l.close = close;
     if (l.hp <= 0) { const sp = this.B.fish[4], first = !P.S.album[sp.id]; P.S.album[sp.id] = (P.S.album[sp.id] || 0) + 1; P.S.leg = P.today(); const pearls = first ? 20 : 12; P.S.pearls += pearls; this.legend = null; P.touch(); this.emit('legendCaught', { sp, first, pearls, x: l.x, z: l.z }); }
   }
   // ---- the baker
   move(dt, mx, mz) {
-    const p = this.p, m = hypot(mx, mz); p.stun -= dt; p.moving = m > .08 && p.stun <= 0; const was = p.swim; p.swim = p.z < -.35;
+    const p = this.p, m = hypot(mx, mz); p.stun -= dt; p.moving = m > .08 && p.stun <= 0; const was = p.swim; p.swim = this.inField(p.x, p.z);
     if (p.moving) {
       const W = this.wind, a = Math.atan2(mx, mz), v = (p.swim ? p.swing > 0 ? 4.7 : 5.4 : 6) * (1 + .06 * P.gear('fins')) * (p.swim ? 1 + .16 * W.v * cos(a - W.a) : 1) * (window.gameConfig && window.gameConfig.walkSpeed || 1) * min(1, m), nx = p.x + mx / m * v * dt, nz = p.z + mz / m * v * dt;
       if (this.inside(nx, nz)) { p.x = nx; p.z = nz; } else if (this.inside(nx, p.z)) p.x = nx; else if (this.inside(p.x, nz)) p.z = nz; p.dir = turn(p.dir, a, dt * 12); p.still = 0;
     } else p.still += dt;
     if (was !== p.swim) this.emit(p.swim ? 'field' : 'land', p);
     const push = (x, z, r) => { const dx = p.x - x, dz = p.z - z, d = hypot(dx, dz) || .01; if (d < r) { p.x = x + dx / d * r; p.z = z + dz / d * r; } };
-    for (const f of this.sheep) push(f.x, f.z, f.r + .4); for (let s = 0; s < 4; s++) if (this.open(s)) push(...KITCHENS[s].pit, 1.15);
+    for (const f of this.sheep) push(f.x, f.z, f.r + .4); for (const q of this.trunks) push(q[1], q[2], .75); for (let s = 0; s < 4; s++) if (this.open(s)) push(...KITCHENS[s].pit, 1.15);
     if (!this.inside(p.x, p.z)) { let bd = 1e9, bx = 0, bz = 0; for (const a of this.area) { const x = clamp(p.x, a[0], a[1]), z = clamp(p.z, a[2], a[3]), d = hypot(x - p.x, z - p.z); if (d < bd) { bd = d; bx = x; bz = z; } } p.x = bx; p.z = bz; }
   }
   act(dt) {
@@ -149,8 +156,8 @@ export class Sim {
   scale() { return this.B.price[0] / 2 * this.B.grow; }
   pads() {
     const out = [], b = this.st.b, most = b[4] ? 3 : 2;
-    for (const i of ORDER) { const q = PADS[i]; if (out.length >= most || (!b[4] && i > 4)) break; if (b[i] || (q.k === 'ship' && this.bay === BAYS.length - 1) || (q.s && q.k !== 'gate' && !this.open(q.s)) || (q.s === 3 && !this.open(1)) || out.some(o => o.at[0] === q.at[0] && o.at[1] === q.at[1])) continue; out.push({ ...q, i, cost: Math.round(q.cost * this.scale()), paid: this.st.paid[i] || 0 }); }
-    if (!out.length || (b[17] && out.length < most)) out.push({ ...RENOWN, i: 99, cost: Math.round(RENOWN.cost * this.scale() * Math.pow(1.32, this.st.ren)), paid: this.st.paid[99] || 0 });
+    for (const i of ORDER) { const q = PADS[i]; if (out.length >= most || (!b[4] && i > 4)) break; if (b[i] || (q.k === 'ship' && this.bay === BAYS.length - 1) || (q.s && q.k !== 'gate' && !this.open(q.s)) || (q.k === 'gate' && !this.open(PARENT[q.s])) || (q.k === 'reef' && !this.open(PARENT[4])) || out.some(o => o.at === AT[i])) continue; out.push({ ...q, i, at: AT[i], cost: Math.round(q.cost * this.scale()), paid: this.st.paid[i] || 0 }); }
+    if (!out.length || (b[17] && out.length < most && !out.some(o => o.at === AT[99]))) out.push({ ...RENOWN, i: 99, at: AT[99], cost: Math.round(RENOWN.cost * this.scale() * Math.pow(1.32, this.st.ren)), paid: this.st.paid[99] || 0 });
     return out;
   }
   build(pad) {
@@ -158,17 +165,17 @@ export class Sim {
     if (pad.k === 'tower') P.S.pearls += 10; if (pad.k === 'ship' && P.S.bays.length === this.bay + 1) P.S.bays.push(P.newBay()); if (pad.k === 'gate' || pad.k === 'reef') { this.zones(); this.spawn(); } this.hire(); P.touch(); this.emit('build', pad);
   }
   // ---- farmhands: walk to the field, mow a patch, carry it to their own oven
-  hire() { for (let s = 0; s < 4; s++) { const have = this.crew.filter(c => c.s === s).length, L = KITCHENS[s]; for (let i = have; i < P.built(this.bay, 'fisher', s); i++) this.crew.push({ s, x: L.pit[0] + 2 * L.side * (i ? -1 : 1), z: L.pit[1] + 2, dir: PI, load: 0, mode: 0, to: null, wait: 0, i: this.crew.length, sp: 0, swing: 0 }); } }
+  hire() { for (let s = 0; s < 4; s++) { const have = this.crew.filter(c => c.s === s).length, L = KITCHENS[s]; for (let i = have; i < P.built(this.bay, 'fisher', s); i++) this.crew.push({ s, x: L.pit[0] + 2 * L.side * (i ? -1 : 1), z: L.pit[1] - 2 * L.near, dir: PI, load: 0, mode: 0, to: null, wait: 0, i: this.crew.length, sp: 0, swing: 0 }); } }
   doCrew(dt) {
     const v = P.crewSpeed() * dt;
     for (const c of this.crew) {
-      const cap = P.crewLoad(this.bay, c.s), L = KITCHENS[c.s], field = FIELDS[c.s === 2 ? 1 : 0].r;
+      const cap = P.crewLoad(this.bay, c.s), L = KITCHENS[c.s];
       if (c.wait > 0) {
         c.wait -= dt; if (c.mode === 1) { c.load = min(cap, c.load + dt * cap / 1.6); c.dir += dt * 1.6; c.swing = (c.swing + dt / SWING) % 1; for (const f of this.fish) if (f.dead <= 0 && f.sp < 2 && abs(f.x - c.x) < 1.6 && hypot(f.x - c.x, f.z - c.z) < 1.6 && Math.random() < dt * 4) { f.dead = rnd(15, 9); c.sp = f.sp; this.emit('chaff', f); } }
         if (c.mode === 0 && c.load > 0) { const k = this.k[c.s], n = min(c.load, dt * cap / .5); if (k.raw < this.rawCap(c.s) + 40) { c.load = max(0, c.load - n); k.raw += n; if (Math.random() < dt * 14) this.emit('drop', { s: c.s, f: { sp: c.sp }, x: c.x, z: c.z }); } }
         if (c.wait > 0) continue; if (c.mode === 0) c.load = 0; c.to = null; c.swing = 0;
       }
-      if (!c.to) { if (c.mode === 0) { c.mode = 1; let b = null, bd = 1e9; for (let i = 0; i < 6; i++) { const x = rnd(field[1] - 1.5, field[0] + 1.5), z = rnd(-3.2, -9.5), n = -this.fish.reduce((q, f) => q + (f.dead <= 0 && abs(f.x - x) < 1.6 && abs(f.z - z) < 1.6 ? 1 : 0), 0) + hypot(x - L.pit[0], z) * .3; if (n < bd) { bd = n; b = [x, z]; } } c.to = b; } else { c.mode = 0; c.to = [L.pit[0] + (c.i % 2 ? .7 : -.7), L.pit[1] - 1.8]; } }
+      if (!c.to) { if (c.mode === 0) { c.mode = 1; let b = null, bd = 1e9; for (let i = 0; i < 9; i++) { const list = PLAN.farm[c.s], [x, z] = this.spot(FIELDS[list[floor(rnd(list.length))]]), n = -this.fish.reduce((q, f) => q + (f.dead <= 0 && abs(f.x - x) < 1.6 && abs(f.z - z) < 1.6 ? 1 : 0), 0) + hypot(x - L.pit[0], z - L.pit[1]) * .6; if (n < bd) { bd = n; b = [x, z]; } } c.to = b; } else { c.mode = 0; c.to = [L.pit[0] + (c.i % 2 ? .7 : -.7), L.pit[1] + 1.8 * L.near]; } }
       const q = this.route(c.to, c), dx = q[0] - c.x, dz = q[1] - c.z, d = hypot(dx, dz); if (d < v + .05) { c.x = q[0]; c.z = q[1]; if (q === c.to) c.wait = c.mode === 1 ? 1.6 : .55; } else {
         c.x += dx / d * v; c.z += dz / d * v; const a = Math.atan2(dx, dz); c.dir = turn(c.dir, a, dt * 9);
         for (const f of [...this.sheep, ...KITCHENS.map(o => ({ x: o.pit[0], z: o.pit[1], r: .95 }))]) { const ex = c.x - f.x, ez = c.z - f.z, e = hypot(ex, ez) || .01, m = f.r + .45; if (e < m) { c.x = f.x + ex / e * m - ez / e * v * .7; c.z = f.z + ez / e * m + ex / e * v * .7; if (hypot(q[0] - f.x, q[1] - f.z) < m + .3 && q === c.to) c.to = [c.x, c.z]; } }
@@ -203,32 +210,37 @@ export class Sim {
     else if (this.st.b[1]) { this.nextTide -= dt; if (this.nextTide <= 0) { this.tide = 22; for (const f of this.fish) if (f.sp < 2 && Math.random() < .6) f.gold = true; this.gust(true); this.emit('tide'); } }
     this.bg += dt; if (this.bg > 1) { let r = 0; P.S.bays.forEach((_, i) => { if (i !== this.bay) r += P.autoRate(i); }); P.S.cash += r * .35 * this.bg; this.bg = 0; }
   }
-  // Which island a point is on, by index in ISLANDS
-  region(x, z) { return z > 14.5 ? (x < -10.5 ? 3 : 1) : (z < .3 ? x > 15.5 : x > 10.5) ? 2 : x < -15.5 ? 4 : 0; }
-  // Straight line, or the next bridge on the shortest way there. Bridges form a small graph, so a breadth-first search is enough.
+  clear(x0, z0, x1, z1) { const n = ceil(hypot(x1 - x0, z1 - z0) / .45); for (let i = 1; i < n; i++) if (!this.inside(x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n)) return false; return true; }
+  // The next point to walk to: straight there if the ground allows, else the first doorway on the shortest way
   route(at, who = this.p) {
-    const from = this.region(who.x, who.z), to = this.region(at[0], at[1]);
-    // Half way over a bridge the island is already reached on paper, but the way down is still at its end
-    const on = BRIDGES.find(b => this.open(b.s) && (b.p[0] === b.q[0] ? abs(who.x - b.p[0]) < 1.6 && who.z > min(b.p[1], b.q[1]) + .3 && who.z < max(b.p[1], b.q[1]) - .3 : abs(who.z - b.p[1]) < 1.6 && who.x > min(b.p[0], b.q[0]) + .3 && who.x < max(b.p[0], b.q[0]) - .3)), exit = on && (on.b === from ? on.q : on.p);
-    if (from === to) return exit || at; const seen = { [from]: 1 }, open = [[from, null]];
+    const x = who.x, z = who.z, A = this.area; if (this.clear(x, z, at[0], at[1])) return at;
+    const gap = (r, a, b) => hypot(a - clamp(a, r[0], r[1]), b - clamp(b, r[2], r[3])), near = (a, b) => { const l = A.map((r, i) => i).filter(i => gap(A[i], a, b) < .02); if (l.length) return l; let m = 0; A.forEach((r, i) => { if (gap(r, a, b) < gap(A[m], a, b)) m = i; }); return [m]; };
+    const goal = near(at[0], at[1]), open = near(x, z).map(i => ({ i, x, z, d: 0, first: null })), best = {}; let end = null;
     while (open.length) {
-      const [n, first] = open.shift(); const list = BRIDGES.filter(b => this.open(b.s) && (b.a === n || b.b === n)).map(b => ({ b, d: hypot(b.p[0] - who.x, b.p[1] - who.z) })).sort((a, b) => a.d - b.d);
-      for (const { b } of list) { const m = b.a === n ? b.b : b.a; if (seen[m]) continue; const go = first || { b, back: b.b === n }; if (m === to) { if (on && go.b !== on) return exit; const A = go.back ? go.b.q : go.b.p, Z = go.back ? go.b.p : go.b.q, along = A[0] === Z[0], off = along ? abs(who.x - A[0]) : abs(who.z - A[1]), s = along ? (who.z - A[1]) * Math.sign(Z[1] - A[1]) : (who.x - A[0]) * Math.sign(Z[0] - A[0]); return s > -.4 && off < 1.25 ? Z : A; } seen[m] = 1; open.push([m, go]); }
+      let m = 0; for (let i = 1; i < open.length; i++) if (open[i].d < open[m].d) m = i; const n = open.splice(m, 1)[0]; if (end && n.d >= end.d) break; if (best[n.i] !== undefined && best[n.i] <= n.d) continue; best[n.i] = n.d;
+      if (goal.includes(n.i)) { const d = n.d + hypot(at[0] - n.x, at[1] - n.z); if (!end || d < end.d) end = { d, first: n.first }; continue; }
+      for (const o of this.doors[n.i]) {
+        let bx = 0, bz = 0, bd = 1e9; for (const u of [0, .25, .5, .75, 1]) { const qx = clamp(n.x + (at[0] - n.x) * u, o.r[0], o.r[1]), qz = clamp(n.z + (at[1] - n.z) * u, o.r[2], o.r[3]), d = hypot(qx - n.x, qz - n.z) + hypot(qx - at[0], qz - at[1]); if (d < bd - .001) { bd = d; bx = qx; bz = qz; } }
+        const s = hypot(bx - n.x, bz - n.z); open.push({ i: o.j, x: bx, z: bz, d: n.d + s, first: n.first || (s > .3 ? [bx, bz] : null) });
+      }
     }
-    return at;
+    return end && end.first || at;
   }
   // Where a sensible baker would go next. Drives the guide arrow, and the bot that checks pacing.
   guide() {
     const p = this.p, S = P.S, cap = P.netCap(), pads = this.pads(), can = pads.find(q => q.cost - q.paid <= S.cash), L = KITCHENS;
     if (p.carry) return { at: [L[p.kind].counter[0] - L[p.kind].side * 1.3, L[p.kind].counter[1]], k: 'counter' };
-    const full = p.net.length >= cap * .97; if (p.net.length && (full || !p.swim)) { let s = 0, best = 1e9; for (const k of this.k) { if (!this.open(k.s)) continue; const v = (k.raw + k.out * .5) / P.cookRate(this.bay, k.s) / (1 + k.s * .6) + hypot(L[k.s].pit[0] - p.x, L[k.s].pit[1] - p.z) * .25; if (v < best) { best = v; s = k.s; } } const at = L[s].pit; return { at: [at[0], at[1] - 1.7], k: 'pit' }; }
+    // An errand across a field is finished first, whatever gets mown on the way
+    const E = this.errand; if (E) { const pad = E.k === 'pad' && pads.find(q => q.i === E.i && q.cost - q.paid <= S.cash); if (pad) return { at: pad.at, k: 'pad' }; if (E.k === 'cash' && this.k[E.s].pile > this.B.price[0] && !P.built(this.bay, 'cashier')) return { at: L[E.s].cash, k: 'cash' }; this.errand = null; }
+    // Head home when the basket is full, when something can be built, or when the field has been mown thin
+    const N = p.net.length, thin = () => { const h = FIELDS[this.fieldAt(p.x, p.z)].s, l = this.cells.filter(c => FIELDS[c.w].s === h); return l.reduce((s, c) => s + min(9, c.n), 0) < l.length * 2.5; }, full = N >= cap * .97 || (can && N > cap * .35) || (N > cap * .5 && thin()); if (p.net.length && (full || !p.swim)) { let s = 0, best = 1e9; for (const k of this.k) { if (!this.open(k.s)) continue; const v = (k.raw + k.out * .5) / P.cookRate(this.bay, k.s) / (1 + k.s * .6) + hypot(L[k.s].pit[0] - p.x, L[k.s].pit[1] - p.z) * .25; if (v < best) { best = v; s = k.s; } } const at = L[s].pit; return { at: [at[0], at[1] + 1.7 * L[s].near], k: 'pit' }; }
     if (!p.swim || !p.net.length) {
-      if (can) return { at: can.at, k: 'pad' };
-      for (const k of this.k) if (this.open(k.s) && k.pile > 0 && !P.built(this.bay, 'cashier') && (k.pile + S.cash >= min(...pads.map(q => q.cost - q.paid)) || k.pile > S.cash * .5 + 8)) return { at: L[k.s].cash, k: 'cash' };
-      for (const k of [...this.k].reverse()) if (this.open(k.s) && !P.built(this.bay, 'belt', k.s)) { if (k.out >= min(10, this.carryCap()) || (k.out >= 1 && k.raw < 1)) return { at: L[k.s].tray, k: 'tray' }; if (k.raw >= 1 && k.out + k.raw >= 8 && p.z > 1) return { at: L[k.s].tray, k: 'tray', wait: true }; }
+      if (can) { this.errand = { k: 'pad', i: can.i }; return { at: can.at, k: 'pad' }; }
+      for (const k of this.k) if (this.open(k.s) && k.pile > 0 && !P.built(this.bay, 'cashier') && (k.pile + S.cash >= min(...pads.map(q => q.cost - q.paid)) || k.pile > S.cash * .5 + 8)) { this.errand = { k: 'cash', s: k.s }; return { at: L[k.s].cash, k: 'cash' }; }
+      for (const k of [...this.k].reverse()) if (this.open(k.s) && !P.built(this.bay, 'belt', k.s)) { if (k.out >= min(10, this.carryCap()) || (k.out >= 1 && k.raw < 1)) return { at: L[k.s].tray, k: 'tray' }; if (k.raw >= 1 && k.out + k.raw >= 8 && !p.swim) return { at: L[k.s].tray, k: 'tray', wait: true }; }
     }
     // Flying wheat first, then the ripest patch nearby
-    if (p.swim && this.wind.v > .4) { let b = null, bd = 6; for (const o of this.loose) if (o.air) { const d = hypot(o.x - p.x, o.z - p.z); if (d < bd) { bd = d; b = o; } } if (b) return { at: [clamp(b.x, p.x < -15.5 ? -30 : p.x > 15.5 ? 18 : -13, p.x < -15.5 ? -18 : p.x > 15.5 ? 29 : 13), clamp(b.z, -19, -1)], k: 'fish' }; }
-    let best = null, bv = -1e9; for (const c of this.cells) { const v = min(9, c.n) * 1.5 - hypot(c.x - p.x, c.z - p.z) * 1.1 - (c.w !== [0, 0, 1, 0, 2][this.region(p.x, p.z)] ? 14 : 0) + (c === this.aim ? 2 : 0); if (v > bv) { bv = v; best = c; } } this.aim = best; return { at: [best.x, best.z], k: 'fish' };
+    if (p.swim && this.wind.v > .4) { let b = null, bd = 6; for (const o of this.loose) if (o.air) { const d = hypot(o.x - p.x, o.z - p.z); if (d < bd) { bd = d; b = o; } } const R = FIELDS[this.fieldAt(p.x, p.z)].r; if (b) return { at: [clamp(b.x, R[0] + .4, R[1] - .4), clamp(b.z, R[2] + .4, R[3] - .4)], k: 'fish' }; }
+    const here = this.fieldAt(p.x, p.z); let best = null, bv = -1e9; for (const c of this.cells) { const v = min(9, c.n) * 1.5 - hypot(c.x - p.x, c.z - p.z) * 1.1 - (c.w === here ? 0 : FIELDS[c.w].s === FIELDS[here].s ? 4 : 14) + (c === this.aim ? 2 : 0); if (v > bv) { bv = v; best = c; } } this.aim = best; return { at: [best.x, best.z], k: 'fish' };
   }
 }

@@ -1,0 +1,202 @@
+{
+  "icons": {
+    "type": "image",
+    "subtype": "ui",
+    "aspect_ratio": [
+      1206,
+      1187
+    ],
+    "description": "3x3 icon sheet: coins, ruby, map, monster book, gift, bow and shield, orders, trophy, goblin skull",
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_113285622117126701486/1798568407013_01MB1GFVZ5EHT99ZKNTM808DQY.webp"
+  },
+  "gear_icons": {
+    "type": "image",
+    "subtype": "ui",
+    "aspect_ratio": [
+      1205,
+      1170
+    ],
+    "description": "3x3 icon sheet: bow, boots, magnet, armor, tower, purse, horn, night chest, padlock",
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_113285622117126701486/1798568405844_01MB1GFTTM9247TQBP4D50ZBZ8.webp"
+  },
+  "decree_icons": {
+    "type": "image",
+    "subtype": "ui",
+    "aspect_ratio": [
+      1186,
+      1194
+    ],
+    "description": "3x3 icon sheet: slam, frost, meteor, bolts, barricade, hourglass, arrowhead, bow, critical",
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_113285622117126701486/1798568404862_01MB1GFSVZCF4DMXH0Z05NQ26X.webp"
+  },
+  "splash": {
+    "type": "image",
+    "subtype": "background",
+    "aspect_ratio": [
+      768,
+      1376
+    ],
+    "description": "Loading screen key art with logo",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/direct_asset_generation_01MB1GDK3TRY7HRPH5YJR1SB4J_7959ad9d-c258-432e-affa-fa13ec7aaf9f_630b92d8-2b83-41e9-85c9-d5f10a1ddecd.webp"
+  },
+  "music_day": {
+    "type": "audio",
+    "subtype": "music",
+    "loop": true,
+    "duration_secs": 58.909,
+    "description": "Cheerful storybook castle loop",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/music/direct_asset_generation_01MB1E5017JQM4PTB1TE28521E_6b7e5a60-1f94-4f76-8e87-1c4aede9368a_a616b8eb-558c-4d31-8405-8650181c94b1.mp3"
+  },
+  "music_dusk": {
+    "type": "audio",
+    "subtype": "music",
+    "loop": true,
+    "duration_secs": 74.397,
+    "description": "Mysterious twilight loop",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/music/direct_asset_generation_01MB1E51CRGPR1V05D9B23YBVG_cdf32e62-f5b6-45ea-82b3-166bef7519b6_58bdf430-8096-4077-aa34-e893676a21f4.mp3"
+  },
+  "music_boss": {
+    "type": "audio",
+    "subtype": "music",
+    "loop": true,
+    "duration_secs": 26.68,
+    "description": "Boss battle loop",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/music/direct_asset_generation_01MB1E52MQ8T8NPYB59FBD8Y3J_f0d8902b-4799-474f-ac05-12cc9413a075_8b92eac7-8e38-4ca7-8b37-e3c72cfe9b03.mp3"
+  },
+  "s_pop": {
+    "type": "audio",
+    "subtype": "effect",
+    "loop": false,
+    "duration_secs": 0.21,
+    "description": "Bubble pop with soft punch impact, instant attack, one hit, dry, juicy",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7W5BVT1DBG2E2P2TC3R7V_f86d9376-3f95-4ead-b75f-d19e51f9e0bb_7917c26b-bd1e-44bd-973d-d97300c56250.mp3"
+  },
+  "s_coin": {
+    "type": "audio",
+    "subtype": "effect",
+    "loop": false,
+    "duration_secs": 0.55,
+    "description": "One single gold coin pickup, real metallic coin clink with warm sparkle, very short, premium casual mobile game sound, only one then silence",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CKP7M3F53END5H7Q9JRA_441fa212-caf9-40f4-b1f8-5f53a28f3b5d_ea4c41e2-5e76-478a-97c1-b20aa55fbfad.mp3"
+  },
+  "s_click": {
+    "type": "audio",
+    "subtype": "effect",
+    "loop": false,
+    "duration_secs": 0.28,
+    "description": "One single soft tactile wooden UI button tap, rounded and warm, extremely short, premium casual mobile game interface sound, only one tap then silence",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CNKZZ9BTK8AGRNBYGKT5_c8c26245-d4fc-4afb-abe8-7eee60a25843_bd855ddd-9478-4991-8ca7-3c2bf75b0213.mp3"
+  },
+  "s_level": {
+    "type": "audio",
+    "subtype": "effect",
+    "loop": false,
+    "duration_secs": 1.6,
+    "description": "Triumphant level-up sound, quick rising harp and bells into a bright brass and choir-like shimmer hit, exciting reward, premium mobile game sound",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CQ8MCEAWGKHDRK7ZQBQQ_fe709aa2-bf0e-4e62-80d5-6bed189f6bea_97930867-6213-45d6-ab08-53376a5c1130.mp3"
+  },
+  "s_win": {
+    "type": "audio",
+    "subtype": "effect",
+    "loop": false,
+    "duration_secs": 2.54,
+    "description": "Short glorious orchestral victory fanfare with brass, snare roll, cymbal and a small cheering squad of soldiers, joyful, premium mobile game sound",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CT9E6HSJ1NB6W7HXBJ7R_14315e4c-431d-49ab-8728-3d5eff239e99_0c666b05-eafa-45c6-89cb-ec0ac5c52770.mp3"
+  },
+  "s_horn": {
+    "type": "audio",
+    "subtype": "effect",
+    "loop": false,
+    "duration_secs": 1.76,
+    "description": "Deep viking war horn blast announcing an enemy wave, one single menacing note with a drum hit, premium mobile game sound",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CS0E29B63ECWDW0RBJXN_df9aa592-357b-4452-94d1-6e8c1f26e560_55748d8a-6aae-459c-b438-028339bc3fb0.mp3"
+  },
+  "s_power": {
+    "type": "audio",
+    "subtype": "effect",
+    "loop": false,
+    "duration_secs": 1.5,
+    "description": "Hero ultimate ability activation, fast magical energy surge building into a powerful bass impact with sparkle, premium mobile game sound",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CWTWDYJ2H3T12WW8NMVH_b9f39638-85d0-40d0-8797-9bbfc0fb671f_7ada8b6d-765e-4103-9fde-6acf27e398f7.mp3"
+  },
+  "s_boom": {
+    "type": "audio",
+    "subtype": "effect",
+    "loop": false,
+    "duration_secs": 1.75,
+    "description": "One big juicy stylized explosion with deep sub bass punch, crunchy debris and short tail, premium mobile action game sound",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7A4RDPRJ0VS314WKE9341_05c7073d-1675-43fc-934d-d5847567f517_f9c1ccc2-5466-4265-b508-4b589406ea5a.mp3"
+  },
+  "s_ice": {
+    "type": "audio",
+    "subtype": "effect",
+    "loop": false,
+    "duration_secs": 1.36,
+    "description": "One single magical ice cannon shot, crisp frosty crack with crystalline sparkle and soft low thump, short, premium mobile game sound, only one shot then silence",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CHB636MV065H7F1WE67P_f3488148-d1dc-4a6c-8701-d64e02ed82a0_b4cb0d92-cdd7-45e5-be7b-18ab748365be.mp3"
+  },
+  "s_flame": {
+    "type": "audio",
+    "subtype": "effect",
+    "loop": false,
+    "duration_secs": 1.85,
+    "description": "One short burst of a flamethrower, warm rushing fire whoosh with crackle, premium mobile game sound, dry, single burst then silence",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CGE67KAMM9Y1A7P3VDG5_d97b37bf-0505-4753-83e3-50b39efe072c_44902dc0-2659-4704-8535-f6fd0fc1293a.mp3"
+  },
+  "s_zap": {
+    "type": "audio",
+    "subtype": "effect",
+    "loop": false,
+    "duration_secs": 1.35,
+    "description": "One single electric lightning strike zap, thick crackling arc with bass punch, short and satisfying, premium mobile game sound, only one zap then silence",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CJ9Q2NCEY0AT4YYWQ72Q_4ad6bcb6-490f-43cd-8082-0066060b8688_a1cd534f-00c7-438c-bd95-444e6bad574d.mp3"
+  },
+  "s_roar": {
+    "type": "audio",
+    "subtype": "effect",
+    "loop": false,
+    "duration_secs": 1.65,
+    "description": "Huge cartoon giant brute roar, deep, powerful, chesty and characterful, slightly funny, close and dry, premium mobile game creature voice",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7A5K6J92NSGZ0D1HPTQQG_8b9a22ef-b5f4-4581-be2f-7300e25a2c10_1e481d4e-b7a5-46e2-b60b-3e011407361b.mp3"
+  },
+  "s_hurt": {
+    "type": "audio",
+    "subtype": "effect",
+    "loop": false,
+    "duration_secs": 1.82,
+    "description": "Short cartoon male \"oof\" grunt, one voice, instant start, dry, funny",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7W7AXMMG1R3KDSM9V575E_b72c6db1-9250-4de1-8796-06bccc6f96e8_1fff335b-03e2-47ff-ab77-981197f79f39.mp3"
+  },
+  "s_break": {
+    "type": "audio",
+    "subtype": "effect",
+    "loop": false,
+    "duration_secs": 3,
+    "description": "Giant bronze statue shatters open with a deep satisfying crunch and falling rocks, immediately followed by a glorious golden power-up shimmer and heroic brass hit, premium mobile game reward sound",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7A3Y27JZKM30DBG2367DD_8602a280-5f24-4051-9d54-edf144089a87_5a6f06ef-9aeb-4fee-b8af-4a6520bcc8fe.mp3"
+  },
+  "s_smack": {
+    "type": "audio",
+    "subtype": "effect",
+    "loop": false,
+    "duration_secs": 1.04,
+    "description": "Cartoon punch smack hit, instant attack, meaty and short, one hit, dry",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7W6HEF3W7T0RPS749EB98_b0a9b336-d435-47e6-ba95-e446348aa68c_177f2c0a-949e-4911-9883-acd696e0233c.mp3"
+  },
+  "s_fail": {
+    "type": "audio",
+    "subtype": "effect",
+    "loop": false,
+    "duration_secs": 2.22,
+    "description": "Short defeat sting, low brass and timpani falling away, disappointed but encouraging and slightly playful, orchestral, premium mobile game sound",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CV9D53ZXGB76HW7NACH0_dfbdf2c4-2a54-4976-ac17-4e566e49f507_fe805690-1f5e-48cf-be85-5284961ae2cb.mp3"
+  },
+  "s_stone": {
+    "type": "audio",
+    "subtype": "effect",
+    "loop": false,
+    "duration_secs": 1.96,
+    "description": "One single bullet chipping a bronze statue, short metallic stone clink with tiny crumbling debris, dry, premium mobile game sound, only one hit then silence",
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7A35P9N2BQJRCQ1QC2B10_30bda4f8-99c3-4c79-8faa-79a6f44e44f1_f64c2737-01d4-40ec-afd0-179f49e35154.mp3"
+  }
+}

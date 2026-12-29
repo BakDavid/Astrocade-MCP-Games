@@ -1,5 +1,6 @@
 // Progress: one compact object saved through lib. If loading fails, that session never overwrites stored progress.
 import { BAYS, PADS, GEAR, OUTFITS, GIFTS, ORDERS, ALBUM, ALBUM_PEARLS, FISH, STARS, needXp } from './data.js';
+import { trip } from './layout.js';
 export let S;
 let canSave = false, busy = false, again = false, dirty = false, timer = 0;
 export const newBay = () => ({ b: PADS.map(() => 0), paid: {}, ren: 0, served: 0, star: 0 });
@@ -43,7 +44,7 @@ export const cookRate = (bay, s) => [1.6, 4, 9][built(bay, 'cook', s)] * (1 + .3
 export const crewSpeed = () => 4.2 * (1 + .08 * gear('crew'));
 // Earnings per second of a kitchen that runs itself (needs a farmhand and a belt).
 export function autoRate(bay) {
-  let r = 0; for (let s = 0; s < 4; s++) if (built(bay, 'belt', s)) r += Math.min(built(bay, 'fisher', s) * crewLoad(bay, s) / [8, 17, 8, 24][s] * crewSpeed() / 4.2, cookRate(bay, s)) * price(bay, s);
+  let r = 0; for (let s = 0; s < 4; s++) if (built(bay, 'belt', s)) r += Math.min(built(bay, 'fisher', s) * crewLoad(bay, s) / trip(bay, s) * crewSpeed() / 4.2, cookRate(bay, s)) * price(bay, s);
   return r;
 }
 export const awayHours = () => 2 + gear('night');

@@ -13,13 +13,13 @@ export function surfaces(scene) {
   vec2 g=vec2(float(i),float(j));vec2 d=g+.5+.35*sin(clock*.5+6.283*hash(p+g))-f;
   float r=dot(d,d);b=min(b,max(a,r));a=min(a,r);
  }
- float x=mod(world.x+800.,1400.)-800.;
+ float x=mod(world.x+1200.,1800.)-1200.;
  float z=mod(world.y+440.,1880.)-440.;float dist=max(-112.-x,246.-z)+4.*sin(world.y*.06+clock)+2.*cos(world.y*.16-clock);
  vec3 c=tint*(.64+.48*smoothstep(-.4,.8,cos(uv.x*.62+uv.y*.43)));
  c+=vec3(.09,.23,.26)*pow(1.-smoothstep(0.,87.,abs(dist)),2.);
  c+=vec3(.055,.105,.15)*(1.-smoothstep(0.,.04,b-a));
  c=mix(c,vec3(.79,.94,1.),1.-smoothstep(1.,3.,abs(dist-12.)));
- float bank=min(abs(x+715.),abs(z-64.));
+ float bank=min(abs(x+1115.),abs(z-64.));
  c+=vec3(.02,.26,.23)*(1.-smoothstep(0.,108.,bank));
  float eddy=length((vec2(x,z)-vec2(-282.,66.))*vec2(.65,1.));
  c+=vec3(.26,.32,.27)*(1.-smoothstep(0.,150.,eddy))*(.5+.5*cos(.22*eddy-clock*4.+sin(uv.x*13.)));
@@ -79,7 +79,7 @@ export function surfaces(scene) {
     tex.colorSpace = T.SRGBColorSpace;
     const d = new T.Mesh(plane, new T.MeshLambertMaterial({ map: tex, color: 0xeee7ee }));
     d.rotation.x = -Math.PI / 2;
-    d.position.set(186 + [0, 1400, -1400, 0, 0][id], 0.1, 685 + [0, 0, 0, 1880, -1880][id]);
+    d.position.set(186 + [0, 1800, -1800, 0, 0][id], 0.1, 685 + [0, 0, 0, 1880, -1880][id]);
     d.receiveShadow = true;
     scene.add(d);
     deck.push(d);
@@ -88,7 +88,11 @@ export function surfaces(scene) {
     update(time, n, color) {
       mat.uniforms.clock.value = time;
       mat.uniforms.tint.value.lerp(new T.Color(color), 0.035);
-      deck.forEach((m, i) => (m.visible = !n[i].locked));
+      const wood = [0xeee7ee, 0xffdb94, 0xacc2ff][n[0].region || 0];
+      deck.forEach((m, i) => {
+        m.visible = !n[i].locked;
+        m.material.color.setHex(wood);
+      });
     },
     dispose() {
       for (const d of deck) {

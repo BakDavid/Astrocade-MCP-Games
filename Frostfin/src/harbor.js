@@ -13,10 +13,22 @@ export const costs = [
   [16, 45, 95],
 ];
 export const price = (p, i) => costs[i][p.lv[i]] * ports[p.id][3];
-export const capacity = (s) => 10 + 4 * s.pack;
+export const capacity = (s) => 10 + 4 * s.pack + 2 * (s.gear?.[1] || 0);
 export const day = () => Math.floor(Date.now() / 86400000);
 export function pier(id) {
-  return { id, lv: [0, 0, 0], raw: 0, done: 0, fish: 0, cook: 0, sell: 0, served: 0, bag: 0, plates: 0 };
+  return {
+    id,
+    kitchen: id === 0,
+    lv: [0, 0, 0],
+    raw: 0,
+    done: 0,
+    fish: 0,
+    cook: 0,
+    sell: 0,
+    served: 0,
+    bag: 0,
+    plates: 0,
+  };
 }
 export function fresh() {
   return {
@@ -47,8 +59,8 @@ export function record(s, k, n = 1) {
   }
   if (daily(s)[0] === k) s.count += n;
 }
-export function sale(s, p, manual) {
-  let value = ports[p.id][3] * (manual ? 2 : 1) * (s.boost > 0 ? 2 : 1);
+export function sale(s, p, manual, region = s) {
+  let value = ports[p.id][3] * (manual ? 2 : 1) * (region.boost > 0 ? 2 : 1);
   value = Math.round(
     value * (p.recipe ? 1.5 : 1) * (manual ? 1 + Math.min(0.5, (s.rank - 1) * 0.025) : 1),
   );
@@ -57,31 +69,57 @@ export function sale(s, p, manual) {
   p.served++;
   record(s, 1);
   if (manual) p.hand = (p.hand || 0) + 1;
-  if (manual && ++s.chain >= 18) {
+  if (manual && ++s.chain >= (s.region === 1 ? 12 : 18)) {
     s.chain = 0;
-    s.boost = 15;
+    s.boost = s.region === 1 ? 20 : 15;
   }
   return value;
 }
-export function step(s, p, dt, hot, fx) {
+export function step(s, p, dt, hot, fx, region = s, pickup = hot) {
+  if (!p.kitchen) return;
   let [crew, fire, belt] = p.lv;
   p.supply ??= 0;
   p.feed ??= 0;
+  p.casts ??= 0;
   if (crew && p.supply < 30 && (p.fish += dt * crew * 0.57) >= 1) {
     p.fish--;
     p.supply++;
+    p.casts++;
     fx('fish');
   }
-  if (belt && p.supply && p.raw < 48 && (p.feed += dt * (0.5 + belt * 0.6)) >= 1) {
-    p.feed--;
-    p.supply--;
-    p.raw++;
-    fx('feed');
+  // Track actual items on both lanes, including half-finished trips in saved games.
+  if (belt) {
+    p.inbound ??= [];
+    p.outbound ??= [];
+    const travel = dt * (0.68 + 0.21 * belt);
+    p.beltTime = (p.beltTime || 0) + travel;
+    for (let i = 0; i < p.inbound.length; i++) p.inbound[i] += travel;
+    if (p.inbound[0] >= 1 && p.raw < 48) {
+      p.inbound.shift();
+      p.raw++;
+      fx('feed');
+    }
+    p.feed = Math.max(0, p.feed - dt);
+    if (p.supply && p.raw + p.inbound.length < 48 && !p.feed) {
+      p.supply--;
+      p.inbound.push(0);
+      p.feed = 1 / (0.64 * belt + 0.44);
+      fx('load');
+    }
+    for (let i = 0; i < p.outbound.length; i++) p.outbound[i] += travel;
+    if (p.outbound[0] >= 1) {
+      p.outbound.shift();
+      fx('sell', sale(s, p, false, region));
+    }
   }
   if (
     p.raw &&
     p.done < 48 &&
-    (p.cook += dt * (1.65 + 1.05 * fire) * (hot ? 2 : 1) * (s.docks[3]?.lights === 3 ? 1.5 : 1)) >= 1
+    (p.cook +=
+      dt *
+      (1.65 + 0.35 * (s.gear?.[2] || 0) + 1.05 * fire) *
+      (hot ? 2 : 1) *
+      (region.docks[3]?.lights === 3 ? 1.5 : 1)) >= 1
   ) {
     p.cook--;
     p.raw--;
@@ -89,23 +127,25 @@ export function step(s, p, dt, hot, fx) {
     record(s, 2);
     fx('cook');
   }
-  if (
-    belt &&
-    (!hot || p.plates + p.bag >= capacity(s)) &&
-    p.done > (p.freight && !p.shipped && p === s.docks[s.current] ? 4 : 0) &&
-    (p.sell += dt * belt * 0.54) >= 1
-  ) {
-    p.sell--;
-    p.done--;
-    fx('sell', sale(s, p, false));
+  if (belt) {
+    // Leave a small pickup stack while local orders need hand service.
+    const local = p === s.docks[s.current];
+    const reserve = local && p.lights < 3 ? 2 : 0;
+    p.sell = Math.max(0, p.sell - dt);
+    if (!p.sell && p.done > reserve && (!pickup || p.plates + p.bag >= capacity(s))) {
+      p.done--;
+      p.outbound.push(0);
+      p.sell = 1 / (0.84 * belt + 0.36);
+      fx('dispatch');
+    }
   }
 }
 
 // World coordinates for the home pier and the four spokes.
 export const islands = [
   [0, 0],
-  [1400, 0],
-  [-1400, 0],
+  [1800, 0],
+  [-1800, 0],
   [0, 1880],
   [0, -1880],
 ];
@@ -113,8 +153,8 @@ export const gates = [-1, 4, 7, 8, 9];
 export const opposite = [0, 2, 1, 4, 3];
 export const landing = [
   [0, 0],
-  [1340, 592],
-  [-990, 592],
+  [1740, 592],
+  [-1390, 592],
   [75, 2210],
   [75, -885],
 ];

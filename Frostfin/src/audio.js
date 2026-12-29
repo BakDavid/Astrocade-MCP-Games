@@ -7,16 +7,76 @@ export function harborAudio() {
     buffers = {},
     loops = {},
     last = {};
+  // Only compress peaks when several game actions overlap.
+  bus.threshold.value = -6;
+  bus.knee.value = 5;
+  bus.ratio.value = 6;
   bus.connect(ac.destination);
-  function source(key, volume, rate = 1, loop = false) {
-    if (!buffers[key]) return;
+  // Short, fixed sounds fit between consecutive pickups and fast hand sales.
+  function makeEffect(seconds, sample) {
+    const buffer = ac.createBuffer(1, Math.ceil(seconds * ac.sampleRate), ac.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) {
+      const t = i / ac.sampleRate;
+      data[i] = sample(t) * Math.min(1, t / 0.0015, (seconds - t) / 0.009);
+    }
+    return buffer;
+  }
+  const tau = 2 * Math.PI;
+  const pop = makeEffect(0.073, (t) => {
+    const phase = tau * (290 * t + 3.8 * (1 - Math.exp(-t / 0.009)));
+    return 0.32 * Math.exp(-t / 0.018) * (Math.sin(phase) + 0.14 * Math.sin(2 * phase));
+  });
+  const coin = makeEffect(0.088, (t) => {
+    const strike = (Math.random() - 0.5) * Math.exp(-t / 0.005);
+    const ring =
+      0.68 * Math.sin(tau * 1180 * t) +
+      0.54 * Math.sin(tau * 1873 * t) +
+      0.36 * Math.sin(tau * 3070 * t) +
+      0.22 * Math.sin(tau * 4117 * t);
+    return 0.24 * (1.45 * strike + ring * Math.exp(-t / 0.015));
+  });
+  function playEffect(id, buffer) {
+    const t = ac.currentTime;
+    const gap = t - (last[id] ?? -2);
+    if (gap < buffer.duration - 0.006) return;
+    last[id] = t;
+    const node = ac.createBufferSource();
+    const gain = ac.createGain();
+    node.buffer = buffer;
+    gain.gain.value = gap < 0.26 ? 0.72 : 1;
+    node.connect(gain);
+    gain.connect(bus);
+    node.start(t);
+  }
+  function startLoop(key) {
     const node = ac.createBufferSource(),
       gain = ac.createGain();
     node.buffer = buffers[key];
-    node.playbackRate.value = rate;
-    node.loop = loop;
-    gain.gain.value = volume;
-    node.connect(gain);
+    node.loop = true;
+    gain.gain.value = 0;
+    function band(type, hz, stages, volume) {
+      let head = node;
+      for (let i = 0; i < stages; i++) {
+        const filter = ac.createBiquadFilter();
+        filter.type = type;
+        filter.frequency.value = hz;
+        filter.Q.value = -3; // Web Audio low/high-pass resonance is in dB.
+        head.connect(filter);
+        head = filter;
+      }
+      const level = ac.createGain();
+      level.gain.value = volume;
+      head.connect(level);
+      level.connect(gain);
+    }
+    if (key === 'drift') {
+      // Keep bass and soft percussion on separate paths around the whistled lead.
+      band('lowpass', 760, 4, 1);
+      band('highpass', 3600, 3, 0.78);
+    } else {
+      band('lowpass', key === 'rapids' ? 2800 : 4600, 1, 1);
+    }
     gain.connect(bus);
     node.start();
     return gain.gain;
@@ -28,33 +88,33 @@ export function harborAudio() {
       .then((buf) => {
         if (ac.state === 'closed') return;
         buffers[key] = buf;
-        if (['drift', 'rapids', 'pan'].includes(key)) loops[key] = source(key, 0, 1, true);
+        if (['drift', 'rapids', 'pan'].includes(key)) loops[key] = startLoop(key);
       })
       .catch(() => console.warn('Missing audio', key));
   }
-  function play(key, volume, delay) {
+  // Keep each effect's cooldown independent.
+  function clip(id, key, start, length, volume, rate, cutoff, cooldown) {
     const t = ac.currentTime;
-    if (t - (last[key] ?? -2) < delay || !buffers[key]) return;
-    last[key] = t;
-    source(key, volume, 0.94 + Math.random() * 0.15);
+    if (!buffers[key] || t - (last[id] ?? -2) < cooldown) return;
+    last[id] = t;
+    const node = ac.createBufferSource(),
+      tone = ac.createBiquadFilter(),
+      env = ac.createGain();
+    node.buffer = buffers[key];
+    node.playbackRate.value = rate * (0.96 + Math.random() * 0.08);
+    tone.type = 'lowpass';
+    tone.frequency.value = cutoff;
+    tone.Q.value = -3;
+    env.gain.setValueAtTime(0, t);
+    env.gain.linearRampToValueAtTime(volume, t + 0.005);
+    env.gain.setValueAtTime(volume, t + length * 0.45);
+    env.gain.linearRampToValueAtTime(0, t + length);
+    node.connect(tone);
+    tone.connect(env);
+    env.connect(bus);
+    node.start(t, start);
+    node.stop(t + length);
   }
-  function note(hz, vol, duration, delay = 0, bend = 1) {
-    const t = ac.currentTime + delay;
-    for (let k of [1, 2.01, 3.98]) {
-      const o = ac.createOscillator(),
-        v = ac.createGain();
-      o.frequency.setValueAtTime(hz * k, t);
-      o.frequency.exponentialRampToValueAtTime(hz * k * bend, t + duration * 0.6);
-      v.gain.setValueAtTime(0.0001, t);
-      v.gain.exponentialRampToValueAtTime(vol / (k * k), t + 0.008);
-      v.gain.exponentialRampToValueAtTime(0.0001, t + duration / k + 0.01);
-      o.connect(v);
-      v.connect(bus);
-      o.start(t);
-      o.stop(t + duration + 0.02);
-    }
-  }
-  let count = 0;
   return {
     resume() {
       if (ac.state === 'suspended') ac.resume();
@@ -67,50 +127,34 @@ export function harborAudio() {
     },
     mix(x, y, hot, boost) {
       const t = ac.currentTime;
-      loops.drift?.setTargetAtTime(boost ? 0.38 : 0.3, t, 0.25);
+      loops.drift?.setTargetAtTime(boost ? 0.73 : 0.65, t, 0.25);
       loops.rapids?.setTargetAtTime(
-        0.045 + 0.34 * Math.max(0, 1 - Math.hypot(x + 260, y - 95) / 560),
+        0.18 + 1.04 * Math.max(0, 1 - Math.hypot(x + 260, y - 95) / 560),
         t,
         0.18,
       );
       loops.pan?.setTargetAtTime(
-        hot ? 0.38 * Math.max(0, 1 - Math.hypot(x - 150, y - 495) / 290) : 0,
+        hot ? 0.59 * Math.max(0, 1 - Math.hypot(x - 150, y - 495) / 290) : 0,
         t,
         0.14,
       );
     },
     throwCash(q) {
-      note(280 + q * 390, 0.038, 0.105, 0, 1.26);
-      note(860 + q * 400, 0.032, 0.17, 0.29, 0.86);
-      if (q > 0.99) play('till', 0.17, 0.55);
+      clip('paper', 'till', 0.02, 0.105, 1.22, 0.51 + 0.17 * q, 2400, 0.17);
     },
-    cue(hz) {
-      if (hz === 740) {
-        play('till', 0.24, 0.92);
-        note([587, 740, 880, 1175][count++ % 4], 0.045, 0.26);
-        return;
+    cue(id) {
+      switch (id) {
+        case 'collect':
+          return playEffect(id, pop);
+        case 'sale':
+          return playEffect(id, coin);
+        case 'stack':
+          return clip(id, 'scoop', 0.25, 0.13, 0.29, 0.72, 1550, 0.2);
+        case 'tap':
+          return clip(id, 'till', 0.043, 0.1, 0.98, 0.59, 2200, 0.08);
+        case 'reward':
+          return clip(id, 'till', 0.145, 0.63, 0.74, 0.82, 3800, 0.45);
       }
-      if (hz === 190) {
-        play('pan', 0.016, 6);
-        return;
-      }
-      if (hz === 345 || hz === 340) {
-        note(420, 0.055, 0.16, 0, 0.49);
-        note(670, 0.04, 0.12, 0.045, 0.58);
-        return;
-      }
-      if (hz === 162) {
-        note(185, 0.05, 0.22, 0, 0.72);
-        return;
-      }
-      if ([390, 520, 540, 510, 400].includes(hz)) {
-        (hz === 390 ? [440, 554, 740] : [587, 740, 880, 1175, 1480]).forEach((v, i) =>
-          note(v, 0.064, 0.56, i * 0.082),
-        );
-        return;
-      }
-      play('scoop', 0.14, 0.49);
-      note(360 + hz * 0.53, 0.055, 0.22, 0, 1.52);
     },
   };
 }

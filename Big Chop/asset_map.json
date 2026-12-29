@@ -1,0 +1,157 @@
+{
+ "s_pop": {
+  "animation": null,
+  "aspect_ratio": null,
+  "compression_suggestion": "original",
+  "description": "Bubble pop with soft punch impact, instant attack, one hit, dry, juicy",
+  "duration_secs": 0.21,
+  "loop": false,
+  "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7W5BVT1DBG2E2P2TC3R7V_f86d9376-3f95-4ead-b75f-d19e51f9e0bb_7917c26b-bd1e-44bd-973d-d97300c56250.ogg",
+  "prompt": "Bubble pop with soft punch impact, instant attack, one hit, dry, juicy",
+  "subtype": "effect",
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7W5BVT1DBG2E2P2TC3R7V_f86d9376-3f95-4ead-b75f-d19e51f9e0bb_7917c26b-bd1e-44bd-973d-d97300c56250.mp3"
+ },
+ "s_coin": {
+  "animation": null,
+  "aspect_ratio": null,
+  "compression_suggestion": "original",
+  "description": "One single gold coin pickup, real metallic coin clink with warm sparkle, very short, premium casual mobile game sound, only one then silence",
+  "duration_secs": 0.55,
+  "loop": false,
+  "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CKP7M3F53END5H7Q9JRA_441fa212-caf9-40f4-b1f8-5f53a28f3b5d_ea4c41e2-5e76-478a-97c1-b20aa55fbfad.ogg",
+  "prompt": "One single gold coin pickup, real metallic coin clink with warm sparkle, very short, premium casual mobile game sound, only one then silence",
+  "subtype": "effect",
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CKP7M3F53END5H7Q9JRA_441fa212-caf9-40f4-b1f8-5f53a28f3b5d_ea4c41e2-5e76-478a-97c1-b20aa55fbfad.mp3"
+ },
+ "s_click": {
+  "animation": null,
+  "aspect_ratio": null,
+  "compression_suggestion": "original",
+  "description": "One single soft tactile wooden UI button tap, rounded and warm, extremely short, premium casual mobile game interface sound, only one tap then silence",
+  "duration_secs": 0.28,
+  "loop": false,
+  "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CNKZZ9BTK8AGRNBYGKT5_c8c26245-d4fc-4afb-abe8-7eee60a25843_bd855ddd-9478-4991-8ca7-3c2bf75b0213.ogg",
+  "prompt": "One single soft tactile wooden UI button tap, rounded and warm, extremely short, premium casual mobile game interface sound, only one tap then silence",
+  "subtype": "effect",
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CNKZZ9BTK8AGRNBYGKT5_c8c26245-d4fc-4afb-abe8-7eee60a25843_bd855ddd-9478-4991-8ca7-3c2bf75b0213.mp3"
+ },
+ "s_level": {
+  "animation": null,
+  "aspect_ratio": null,
+  "compression_suggestion": "original",
+  "description": "Triumphant level-up sound, quick rising harp and bells into a bright brass and choir-like shimmer hit, exciting reward, premium mobile game sound",
+  "duration_secs": 1.6,
+  "loop": false,
+  "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CQ8MCEAWGKHDRK7ZQBQQ_fe709aa2-bf0e-4e62-80d5-6bed189f6bea_97930867-6213-45d6-ab08-53376a5c1130.ogg",
+  "prompt": "Triumphant level-up sound, quick rising harp and bells into a bright brass and choir-like shimmer hit, exciting reward, premium mobile game sound",
+  "subtype": "effect",
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CQ8MCEAWGKHDRK7ZQBQQ_fe709aa2-bf0e-4e62-80d5-6bed189f6bea_97930867-6213-45d6-ab08-53376a5c1130.mp3"
+ },
+ "s_win": {
+  "animation": null,
+  "aspect_ratio": null,
+  "compression_suggestion": "original",
+  "description": "Short glorious orchestral victory fanfare with brass, snare roll, cymbal and a small cheering squad of soldiers, joyful, premium mobile game sound",
+  "duration_secs": 2.54,
+  "loop": false,
+  "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CT9E6HSJ1NB6W7HXBJ7R_14315e4c-431d-49ab-8728-3d5eff239e99_0c666b05-eafa-45c6-89cb-ec0ac5c52770.ogg",
+  "prompt": "Short glorious orchestral victory fanfare with brass, snare roll, cymbal and a small cheering squad of soldiers, joyful, premium mobile game sound",
+  "subtype": "effect",
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CT9E6HSJ1NB6W7HXBJ7R_14315e4c-431d-49ab-8728-3d5eff239e99_0c666b05-eafa-45c6-89cb-ec0ac5c52770.mp3"
+ },
+ "s_horn": {
+  "animation": null,
+  "aspect_ratio": null,
+  "compression_suggestion": "original",
+  "description": "Deep viking war horn blast announcing an enemy wave, one single menacing note with a drum hit, premium mobile game sound",
+  "duration_secs": 1.76,
+  "loop": false,
+  "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CS0E29B63ECWDW0RBJXN_df9aa592-357b-4452-94d1-6e8c1f26e560_55748d8a-6aae-459c-b438-028339bc3fb0.ogg",
+  "prompt": "Deep viking war horn blast announcing an enemy wave, one single menacing note with a drum hit, premium mobile game sound",
+  "subtype": "effect",
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CS0E29B63ECWDW0RBJXN_df9aa592-357b-4452-94d1-6e8c1f26e560_55748d8a-6aae-459c-b438-028339bc3fb0.mp3"
+ },
+ "s_power": {
+  "animation": null,
+  "aspect_ratio": null,
+  "compression_suggestion": "original",
+  "description": "Hero ultimate ability activation, fast magical energy surge building into a powerful bass impact with sparkle, premium mobile game sound",
+  "duration_secs": 1.5,
+  "loop": false,
+  "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CWTWDYJ2H3T12WW8NMVH_b9f39638-85d0-40d0-8797-9bbfc0fb671f_7ada8b6d-765e-4103-9fde-6acf27e398f7.ogg",
+  "prompt": "Hero ultimate ability activation, fast magical energy surge building into a powerful bass impact with sparkle, premium mobile game sound",
+  "subtype": "effect",
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CWTWDYJ2H3T12WW8NMVH_b9f39638-85d0-40d0-8797-9bbfc0fb671f_7ada8b6d-765e-4103-9fde-6acf27e398f7.mp3"
+ },
+ "icons": {
+  "type": "image",
+  "subtype": "ui",
+  "aspect_ratio": [
+   1165,
+   1142
+  ],
+  "description": "3x3 icon sheet: cash, dewdrop, map, recipe album, gift, tools, orders, trophy, golden slice",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/direct_asset_generation_01MB1FQVD90VZXNT63DYTENW9V_2745a214-cfb3-46dd-b1b4-d5cfac3d8a3f_0dbededc-2c7c-4b69-ba64-13467fd0dc7e.webp"
+ },
+ "gear_icons": {
+  "type": "image",
+  "subtype": "ui",
+  "aspect_ratio": [
+   1144,
+   1175
+  ],
+  "description": "3x3 upgrade icon sheet: spring boots, gloves, slice tower, tip jar, mouse chef, moon lantern, ladybug, jacket, hot knife",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/direct_asset_generation_01MB1FQWCG2DH6C5CSP0Z1EE8G_d68e6da0-40a9-48cf-9169-58c92755467f_161d5f64-2a68-4d7f-8054-6c9dcf6a99dc.webp"
+ },
+ "thumbnail": {
+  "type": "image",
+  "subtype": "other",
+  "aspect_ratio": [
+   1024,
+   1536
+  ],
+  "description": "Big Chop key art",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/direct_asset_generation_01MB1FQX5QBCB6G589M4RZ36PH_c0740c28-0d68-4f54-b97b-27418188f2e0_144f1048-d06e-4e04-89aa-4eda6133d476.webp"
+ },
+ "music_day": {
+  "type": "audio",
+  "subtype": "music",
+  "loop": true,
+  "duration_secs": 53.6,
+  "description": "Bouncy market loop: banjo, clarinet, wooden spoons",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/music/direct_asset_generation_01MB1FQY04PHQEZXAA3R47MD62_8d31db2a-e283-48df-86ce-1e4ccbac9b58_cd4d2dd5-bb6b-4d5e-9f7b-ce610d2116a5.mp3"
+ },
+ "music_night": {
+  "type": "audio",
+  "subtype": "music",
+  "loop": true,
+  "duration_secs": 67.8,
+  "description": "Night garden loop: marimba, music box",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/music/direct_asset_generation_01MB1FQZC0W18RV5415QG3T6QX_fbc7cb99-14ad-49c3-971a-bc6a70b1c210_6b30b1f6-f2b2-4ffe-baf5-b29be9fdf3d8.mp3"
+ },
+ "s_chop": {
+  "type": "audio",
+  "subtype": "effect",
+  "loop": false,
+  "duration_secs": 1.87,
+  "description": "Crunchy chop",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MB1FR08ZA5TGSEWSHRHH7NFM_87c35543-ed1a-4aaf-8d30-f4a1a7678f24_ffe59e3c-cee4-4527-b999-f29d7b5f1486.mp3"
+ },
+ "splash": {
+  "type": "image",
+  "subtype": "background",
+  "aspect_ratio": [
+   768,
+   1376
+  ],
+  "description": "Big Chop loading screen key art",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/direct_asset_generation_01MB1FXS3RQE1Y9S9SKHCHHY64_9daed483-636c-416f-afe9-2baa402b311b_8ea50b8f-ab8b-43ec-8b1f-e81c8dd6ca0a.webp"
+ }
+}
