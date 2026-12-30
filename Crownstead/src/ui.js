@@ -57,12 +57,18 @@ export function hud(sim, view, dt) {
   for (let g = 0; g < 4; g++) { const e = thr[g], n = sim.on ? sim.threat(g) : 0, a = onGate(g, FENCE), [x, y] = view.project(a[0], 1, a[1]), off = x < 30 || x > 690 || y < 210 || y > 1190; if (n > 1 && off) { const dx = x - 360, dy = y - 660, k = Math.min(296 / Math.max(1, Math.abs(dx)), (dy < 0 ? 330 : 420) / Math.max(1, Math.abs(dy))), F = sim.fence[g], bad = F.broken || F.hp < sim.fenceMax(g) * .35; e.style.display = 'block'; const ex = 360 + dx * k, ey = Math.max(660 + dy * k, Math.abs(ex - 360) > 205 ? 440 : 270); e.style.transform = `translate(${ex}px,${ex > 520 ? Math.min(ey, 1000) : ey}px)`; e.firstElementChild.style.transform = `rotate(${Math.atan2(dy, dx)}rad)`; if (e.classList.contains('bad') !== bad) e.classList.toggle('bad', bad); } else e.style.display = 'none'; }
   // Buttons appear one by one as they start to matter
   const d = P.dots(), old = S.realms.length > 1, vis = [old || w > 2, old || S.kills > 90, old || w > 9 || d.map, old || S.rubies >= 4 || Object.keys(S.gear).length > 0], k2 = JSON.stringify([d, vis]); if (k2 !== seen) { seen = k2; ['orders', 'book', 'map', 'gear'].forEach((k, i) => { $('b' + i).style.display = vis[i] ? 'block' : 'none'; $('b' + i).classList.toggle('dot', !!d[k]); }); }
-  for (const f of floats) { if (f.t > 1) continue; f.t += dt * 1.15; if (f.t > 1) { f.e.style.display = 'none'; continue; } const [x, y] = view.project(f.x, f.y, f.z), k = Math.min(1, f.t * 6); f.e.style.transform = `translate(${x}px,${y - f.t * 90}px) translate(-50%,-50%) scale(${(.5 + k * .5) * f.s})`; f.e.style.opacity = f.t > .65 ? (1 - f.t) / .35 : 1; }
-  if (toastT > 0) toastT -= dt; else if (toastQ.length && !paused()) { const t = toastQ.shift(), q = $('toast'); q.innerHTML = t; q.className = 'o'; void q.offsetWidth; q.className = 'o on'; toastT = 1.75; }
+  for (const f of floats) { if (f.t > 1) continue; f.t += dt * 1.15; if (f.t > 1) { f.e.style.display = 'none'; continue; } const [x, y0] = view.project(f.x, f.y, f.z), k = Math.min(1, f.t * 6); if (f.up === null && !settle(f, x, y0)) { f.t = 9; f.e.style.display = 'none'; continue; } const y = y0 - f.up; f.bx = x; f.by = y - f.t * 90;  f.e.style.transform = `translate(${x}px,${y - f.t * 90}px) translate(-50%,-50%) scale(${(.5 + k * .5) * f.s})`; f.e.style.opacity = toastT > 0 && Math.abs(f.by - 450) < 110 ? 0 : f.t > .65 ? (1 - f.t) / .35 : 1; }
+  if (toastT > 0) toastT -= dt; else if (toastQ.length && !paused()) { const [t, pic] = toastQ.shift(), q = $('toast'); q.innerHTML = t; if (pic) { const c = clone(pic); c.className = 'pic'; q.insertBefore(c, q.firstChild); } q.className = 'o'; void q.offsetWidth; q.className = 'o on'; toastT = 1.75; }
+}
+// Numbers that rise from the fight take the first free line above each other, so they never cover one another
+function settle(f, x, y) {
+  f.w = f.e.offsetWidth * f.s / 2 + 5; f.h = f.e.offsetHeight * f.s / 2;
+  for (let up = 0; up < 240; up += 8) if (!floats.some(q => q !== f && q.t <= 1 && q.up !== null && Math.abs(q.bx - x) < q.w + f.w && Math.abs(q.by - (y - up)) < q.h + f.h)) { f.up = up; return true; }
+  return false;
 }
 export const resetHud = () => { seen = wkey = ''; shown = -1; toastQ = []; };
-export function float(x, y, z, t, c = '#ffe27a', s = 1) { const f = floats[fi = (fi + 1) % floats.length]; if (!f) return; Object.assign(f, { x, y, z, t: 0, s }); f.e.textContent = t; f.e.style.color = c; f.e.style.display = 'block'; }
-export const toast = (t, sub) => { if (toastQ.length < 4) toastQ.push(esc(t) + (sub ? `<small>${sub}</small>` : '')); };
+export function float(x, y, z, t, c = '#ffe27a', s = 1) { const f = floats[fi = (fi + 1) % floats.length]; if (!f) return; Object.assign(f, { x, y, z, t: 0, s, up: null }); f.e.textContent = t; f.e.style.color = c; f.e.style.display = 'block'; }
+export const toast = (t, sub, pic) => { if (toastQ.length < 4) toastQ.push([esc(t) + (sub ? `<small>${sub}</small>` : ''), pic]); };
 export function stick(x, y, dx, dy) { const s = $('stick'); if (!s) return; if (x === undefined) { s.style.display = 'none'; return; } s.style.display = 'block'; s.style.left = x + 'px'; s.style.top = y + 'px'; s.firstElementChild.style.transform = `translate(${dx * 62}px,${dy * 62}px)`; }
 export const hint = v => { const h = $('hint'); if (h) h.style.display = v ? 'block' : 'none'; };
 export const nudge = v => { const e = $('skill'); if (e && e.classList.contains('tap') !== v) e.classList.toggle('tap', v); };

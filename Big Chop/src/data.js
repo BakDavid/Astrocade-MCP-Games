@@ -106,7 +106,7 @@ export const GIFTS = [{ p: 3 }, { m: 6 }, { p: 5 }, { m: 10 }, { p: 8 }, { m: 16
 export const ORDERS = [
   { k: 'fish', name: 'Carry slices', n: l => 300 + l * 60 }, { k: 'serve', name: 'Serve mice', n: l => 60 + l * 10 }, { k: 'big', name: 'Finish jumbo veg', n: l => 3 + Math.min(9, l >> 1) },
   { k: 'gold', name: 'Carry golden slices', n: l => 30 + Math.min(120, l * 5) }, { k: 'veg', name: 'Finish vegetables', n: l => 12 + Math.min(30, l) }, { k: 'vip', name: 'Serve VIP guests', n: l => 2 + Math.min(4, l >> 2) }, { k: 'pad', name: 'Build or upgrade', n: () => 2 },
-  { k: 'frenzy', name: 'Start a frenzy', n: l => 3 + Math.min(9, l >> 1) },
+  { k: 'frenzy', name: 'Start a frenzy', n: l => 3 + Math.min(9, l >> 1) }, { k: 'find', name: 'Find lost treasures', n: l => 5 + Math.min(7, l >> 2) },
 ];
 export const ALBUM = [[1, 1000, 8000], [1, 1000, 8000], [1, 1000, 8000], [1, 300, 2500], [1, 3, 7]];
 export const ALBUM_PEARLS = [[1, 3, 8], [1, 3, 8], [2, 5, 10], [4, 8, 15], [10, 15, 30]];

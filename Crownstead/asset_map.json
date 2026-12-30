@@ -33,11 +33,11 @@
     "type": "image",
     "subtype": "background",
     "aspect_ratio": [
-      768,
-      1376
+      720,
+      1280
     ],
-    "description": "Loading screen key art with logo",
-    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/direct_asset_generation_01MB1GDK3TRY7HRPH5YJR1SB4J_7959ad9d-c258-432e-affa-fa13ec7aaf9f_630b92d8-2b83-41e9-85c9-d5f10a1ddecd.webp"
+    "description": "Loading screen key art, same picture as the thumbnail",
+    "url": "https://d16qq0o35va7kz.cloudfront.net/images/Google_113285622117126701486/1798654748409_01MB42TSQSX54MG7H5YT4DR454.webp"
   },
   "music_day": {
     "type": "audio",

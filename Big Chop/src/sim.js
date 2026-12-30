@@ -19,6 +19,7 @@ export class Sim {
     this.l = LINES.map((L, s) => ({ s, veg: null, roll: 0, loose: [], n: 0, h: new Uint16Array(160), cd: 0, knife: 9, lever: 9, full: 0 })); for (const l of this.l) this.next(l);
     this.thieves = Array.from({ length: this.B.feat.thief || 0 }, (_, i) => ({ on: 0, cd: 26 + i * 15, x: 0, z: 0, dir: 0, got: [], n: 0, l: 0, t: 0 }));
     this.flies = Array.from({ length: this.B.feat.fly || 0 }, (_, i) => ({ x: rnd(7, -7), z: rnd(10, -7), tx: 0, tz: 0, off: 4 + i * 3, i }));
+    this.finds = []; this.nextFind = rnd(45, 25); this.hunt = null; this.nextHunt = rnd(170, 130);
     this.wild = []; this.zones(); this.hire();
   }
   open(s) { return s === 0 || (s === 4 ? P.built(this.bay, 'reef') > 0 : P.built(this.bay, 'gate', s) > 0); }
@@ -38,13 +39,14 @@ export class Sim {
   }
   // One stroke of the knife. who: 0 = player, 1 = helper or machine
   chop(l, who) {
-    const v = l.veg; if (!v || l.roll > 0) return false; const cap = P.matCap() * (this.frenzy > 0 && !who ? 1.6 : 1); if (l.n >= cap && !v.champ) { // The champion can always be cut, even onto a full board
-      l.full = 1; if (!who) this.emit('matfull', l); return false; }
+    const v = l.veg; if (!v || l.roll > 0) return false; const cap = P.matCap() * (this.frenzy > 0 && !who ? 1.6 : 1); let tip = 0; if (l.n >= cap && !v.champ) { if (!who && P.built(this.bay, 'auto', l.s)) tip = max(1, P.autoRate(this.bay) * .09 * (this.frenzy > 0 ? 2 : 1)); // With a helper keeping the board full, extra slices fly straight to the crowd for tips
+      // The champion can always be cut, even onto a full board
+      else { l.full = 1; if (!who) this.emit('matfull', l); return false; } }
     l.knife = 0; if (!who) l.lever = 0; const L = LINES[l.s];
     if (v.ice > 0) { v.ice--; const gem = !v.ice && Math.random() < .06; if (gem) P.S.pearls++; this.emit('crack', { l, v, done: !v.ice, gem }); return true; }
-    v.left--; const hot = this.frenzy > 0 && !who, n = round(P.perCut(this.bay, l.s) * (v.jumbo ? 2 : 1) * (hot ? 2 : 1)), room = v.champ ? clamp(round(cap - l.n), 0, n) : n, k = clamp(round(n / max(1, P.perCut(this.bay, l.s) / 6)), 3, 11), at = 1 - (v.left + .5) / v.cuts;
+    v.left--; const hot = this.frenzy > 0 && !who, n = round(P.perCut(this.bay, l.s) * (v.jumbo ? 2 : 1) * (hot ? 2 : 1)), room = tip ? 0 : v.champ ? clamp(round(cap - l.n), 0, n) : n, k = clamp(round(n / max(1, P.perCut(this.bay, l.s) / 6)), 3, 11), at = 1 - (v.left + .5) / v.cuts;
     for (let i = 0; i < k; i++) { const q = floor(room / k) + (i < room % k ? 1 : 0); if (q) this.spill(l, { v: l.s, n: q, u: q * .5 * (v.gold ? 5 : 1), g: v.gold }, L.at[0], 1.6 + rnd(1), L.at[1], .16); }
-    this.emit('chop', { l, v, n: room, hot, who, u: at }); if (this.legend && v.champ) this.legend.hp = v.left / v.cuts;
+    if (tip) P.S.cash += tip; this.emit('chop', { l, v, n: room, tip, hot, who, u: at }); if (this.legend && v.champ) this.legend.hp = v.left / v.cuts;
     if (v.left <= 0) {
       P.S.veg = (P.S.veg || 0) + 1; let done = P.order('veg'); if (v.jumbo && !v.champ) done = P.order('big') || done; if (done) this.emit('order'); this.emit('vegDone', { l, v });
       if (v.champ) { const sp = v.sp, first = !P.S.album[sp.id]; P.S.album[sp.id] = (P.S.album[sp.id] || 0) + 1; P.S.leg = P.today(); const pearls = first ? 20 : 12; P.S.pearls += pearls; this.legend = null; P.touch(); this.emit('legendCaught', { sp, first, pearls, x: L.at[0], z: L.at[1] + 2 }); }
@@ -127,6 +129,34 @@ export class Sim {
       if (this.frenzy <= 0 && this.heat < 1 && hypot(p.x - f.x, p.z - f.z) < 1.2) { this.heat = min(1, this.heat + .34); this.cool = 20; f.off = rnd(16, 9); this.emit('fly', f); }
     }
   }
+  // ---- lost things: a purse or a dewdrop turns up now and then, and every few minutes a magpie drops a handful to hunt for
+  spot(r, gap) {
+    const seg = (x, z, a, b, w) => x > min(a[0], b[0]) - w && x < max(a[0], b[0]) + w && z > min(a[1], b[1]) - w && z < max(a[1], b[1]) + w, by = (x, z, a, d) => hypot(x - a[0], z - a[1]) < d;
+    for (let i = 0; i < 60; i++) {
+      const x = rnd(r[1] - 1.2, r[0] + 1.2), z = rnd(r[3] - 1.2, r[2] + 1.2); if (hypot(x - this.p.x, z - this.p.z) < 3.5 || this.finds.some(f => hypot(f.x - x, f.z - z) < gap) || AT.some(a => by(x, z, a, 1.7)) || GATES.some(g => by(x, z, g.p, 1.8) || by(x, z, g.q, 1.8))) continue;
+      if (KITCHENS.some(k => by(x, z, k.pit, 2.4) || by(x, z, k.cash, 1.5) || seg(x, z, k.tray, k.counter, 1.3)) || LINES.some(l => seg(x, z, [l.mat[0], l.mat[2]], [l.mat[1], l.mat[3]], .8) || seg(x, z, l.feed[0], l.feed[1], 1.2) || by(x, z, l.lever, 1.6) || by(x, z, l.helper, 1.4) || by(x, z, l.arm, 1.2))) continue;
+      return { x, z };
+    }
+    return null;
+  }
+  worth(n) { return ceil(max(P.price(this.bay, 0) * 15, P.autoRate(this.bay) * 6) * n); }
+  doFinds(dt) {
+    if (!this.st.b[1]) return; const p = this.p, open = ROOMS.filter(o => this.open(o.s)), h = this.hunt;
+    if ((this.nextFind -= dt) <= 0) { this.nextFind = rnd(75, 45); const q = this.finds.filter(f => !f.hunt).length < 3 && this.spot(open[floor(rnd(open.length))].r, 3); if (q) this.finds.push({ ...q, k: Math.random() < .3 ? 7 : 6, t: 0, hunt: false }); }
+    if (h) { h.t -= dt; if (h.t <= 0) { this.finds = this.finds.filter(f => !f.hunt); this.hunt = null; this.nextHunt = rnd(320, 240); this.emit('huntEnd', h); } }
+    else if (this.tide <= 0 && !(this.legend && this.legend.close) && (this.nextHunt -= dt) <= 0) {
+      const n = min(6, 3 + open.length), rooms = open.map(o => [Math.random(), o.r]).sort((a, b) => a[0] - b[0]), got = [], kinds = [0, 1, 2, 3, 4, 5].map(k => [Math.random(), k]).sort((a, b) => a[0] - b[0]);
+      for (let i = 0; i < n; i++) { const q = this.spot(rooms[i % rooms.length][1], 4) || this.spot(ROOMS[0].r, 2); if (!q) continue; const f = { ...q, k: kinds[i][1], t: -.7 - i * .3, hunt: true }; this.finds.push(f); got.push(f); }
+      if (got.length < 3) { this.finds = this.finds.filter(f => !f.hunt); this.nextHunt = 30; } else { this.hunt = { t: 75, long: 75, all: got, n: 0 }; this.emit('hunt', this.hunt); }
+    }
+    for (let i = this.finds.length - 1; i >= 0; i--) {
+      const f = this.finds[i]; f.t += dt; if (f.t < .3 || hypot(f.x - p.x, f.z - p.z) > 1.35) continue; this.finds.splice(i, 1); f.got = true;
+      const pearl = f.k === 7 ? 1 : 0, cash = pearl ? 0 : this.worth(1); P.S.pearls += pearl; P.S.cash += cash; if (f.hunt && this.hunt) this.hunt.n++; if (P.order('find')) this.emit('order'); P.touch(); this.emit('find', { f, pearl, cash, n: this.hunt ? this.hunt.n : 0 });
+      if (f.hunt && this.hunt && this.hunt.n >= this.hunt.all.length) { const cash = this.worth(5), pearls = 3; P.S.cash += cash; P.S.pearls += pearls; this.hunt = null; this.nextHunt = rnd(320, 240); this.emit('huntWon', { cash, pearls }); }
+    }
+  }
+  // The closest treasure of the running hunt
+  trail() { let b = null, bd = 1e9; for (const f of this.finds) if (f.hunt && f.t > 0) { const d = hypot(f.x - this.p.x, f.z - this.p.z) + (region(f.x, f.z) === region(this.p.x, this.p.z) ? 0 : 20) - (f === this.near ? 2 : 0); if (d < bd) { bd = d; b = f; } } this.near = b; return b && { at: [b.x, b.z], k: 'find' }; }
   // ---- walking
   move(dt, mx, mz) {
     const p = this.p, m = hypot(mx, mz); p.moving = m > .12;
@@ -208,7 +238,7 @@ export class Sim {
     if (this.st.star < STARS.length && this.st.served >= STARS[this.st.star]) { const pearls = STAR_PEARLS[this.st.star++]; P.S.pearls += pearls; P.touch(); this.emit('star', { n: this.st.star, pearls }); }
   }
   step(dt, mx = 0, mz = 0) {
-    this.t += dt; this.move(dt, mx, mz); this.doLever(dt); this.doLines(dt); this.doPatch(dt); this.act(dt); this.doCrew(dt); this.doKitchens(dt); this.doCritters(dt);
+    this.t += dt; this.move(dt, mx, mz); this.doLever(dt); this.doLines(dt); this.doPatch(dt); this.act(dt); this.doCrew(dt); this.doKitchens(dt); this.doCritters(dt); this.doFinds(dt);
     // Today's champion is announced once the first porter works, then takes the place of the next vegetable at home
     if (!this.legend && !this.legendDue && P.legendHere(this.bay) && (this.bay > 0 || this.st.b[1])) { this.legendT -= dt; if (this.legendT <= 0) this.legendDue = true; } if (this.legend) this.legend.close = near(this.p, LINES[0].lever, 6) || this.p.on === 0;
     // Golden hour: everything on the rails turns gold

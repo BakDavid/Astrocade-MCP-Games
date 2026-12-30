@@ -45,18 +45,39 @@ export const FOES = {
   archer: { hp: .9, v: 2, sp: 2.4, dmg: 1.4, gap: .85, s: 1, far: 5.5 },
   bomber: { hp: 1.3, v: 3, sp: 3.1, dmg: 14, gap: 1, s: 1, bomb: 1 },
   shaman: { hp: 2.4, v: 4, sp: 2, dmg: .7, gap: 1.1, s: 1.1, heal: 1 },
+  rider: { hp: 2.6, v: 3, sp: 5, dmg: 1.8, gap: 1.3, s: 1, lunge: 3 },          // wolf rider: a hard first blow
+  drummer: { hp: 2.4, v: 4, sp: 2.3, dmg: .5, gap: 1.2, s: 1.05, drum: 1, far: 2.5 }, // speeds up everyone near him
+  mole: { hp: 1.6, v: 3, sp: 2.7, dmg: 1.6, gap: 1, s: 1, dig: 1 },                // tunnels under the wall
+  balloon: { hp: 2.2, v: 4, sp: 1.9, dmg: 3, gap: 1.3, s: .95, fly: 1 },           // flies over it and bombs towers
+  catapult: { hp: 10, v: 12, sp: 1.6, dmg: 5, gap: 2.8, s: 1, big: 1, siege: 9 },  // stops far out and stuns towers
+  ram: { hp: 14, v: 12, sp: 1.4, dmg: 13, gap: 3, s: 1, big: 1, guard: 1, ram: 1 }, // breaks barricades, shrugs off bolts
   brute: { hp: 13, v: 9, sp: 1.7, dmg: 5, gap: 1.9, s: 1, big: 1 },
-  captain: { hp: 78, v: 60, sp: 1.8, dmg: 9, gap: 2.6, s: 1, big: 2 },
-  boss: { hp: 360, v: 420, sp: 1.6, dmg: 14, gap: 4, s: 1, big: 3 },
+  captain: { hp: 62, v: 60, sp: 1.8, dmg: 7, gap: 2.6, s: 1, big: 2 },
+  boss: { hp: 190, v: 420, sp: 1.6, dmg: 9, gap: 4, s: 1, big: 3 },
 };
+// ---- every wave is an army of its own. m: who marches and how often, u: engines, w: the wave it first shows in the first realm
+export const BANDS = [
+  { n: 'Goblin horde', m: { grunt: 10, runner: 3 }, w: 1 },
+  { n: 'Fast runners', k: 'runner', m: { runner: 8, grunt: 4 }, w: 2, tip: 'Quick but weak' },
+  { n: 'Goblin archers', k: 'archer', m: { archer: 6, grunt: 6 }, w: 3, tip: 'They shoot from afar' },
+  { n: 'Shield wall', k: 'shield', m: { shield: 6, archer: 3, grunt: 3 }, w: 6, tip: 'Bolts bounce off' },
+  { n: 'Wolf riders', k: 'rider', m: { rider: 6, grunt: 5 }, w: 7, tip: 'Their first hit is hard' },
+  { n: 'Boom squad', k: 'bomber', m: { bomber: 3.5, grunt: 7, runner: 2 }, w: 9, tip: 'Stop them before the wall' },
+  { n: 'Catapults', k: 'catapult', u: 'catapult', m: { grunt: 7, archer: 3, shield: 2 }, w: 11, tip: 'They stun towers. Go get them!' },
+  { n: 'Air raid', k: 'balloon', m: { balloon: 4, grunt: 7 }, w: 13, tip: 'They fly over the walls' },
+  { n: 'Battering rams', k: 'ram', u: 'ram', m: { grunt: 7, shield: 3 }, w: 16, tip: 'They crush barricades' },
+  { n: 'War drums', k: 'drummer', m: { drummer: 1.2, grunt: 8, rider: 2 }, w: 17, tip: 'Drummers speed up the horde' },
+  { n: 'Tunnelers', k: 'mole', m: { mole: 5, grunt: 5, archer: 2 }, w: 19, tip: 'They dig under the walls' },
+  { n: 'Dark rites', k: 'shaman', m: { shaman: 1.3, shield: 4, grunt: 6 }, w: 21, tip: 'Shamans heal the horde' },
+];
 // ---- realms: palette, roads, who debuts and who rules
 export const REALMS = [
-  { name: 'Greenmeadow', cap: 'Redcap', grass: '#35ab76', dark: '#2a9468', road: '#e3c49c', cliff: '#e9c79b', cliff2: '#8d8794', hood: ['#e52a33', '#d61f2b', '#f03a3a'], skin: '#8fce5a', tree: ['#1f6f63', '#27856f'], wood: '#8a5638', kind: 'pine', debut: 'runner', open: [0, 1, 2, 3], boss: { id: 'grub', name: 'Grubtusk', atk: ['leap', 'slam', 'summon'] }, price: 1, tough: 1 },
-  { name: 'Amberwood', cap: 'Thornhood', grass: '#c9a24a', dark: '#b58c3c', road: '#efdcb4', cliff: '#c98f5e', cliff2: '#7d5a52', hood: ['#7a3fc4', '#6a33b0', '#8b4fd6'], skin: '#e0b05a', tree: ['#e0662f', '#f09a34'], wood: '#75492f', kind: 'round', debut: 'shield', open: [1, 3, 0, 2], boss: { id: 'briar', name: 'Old Briarback', atk: ['charge', 'slam', 'barrage'] }, price: 5.5, tough: 1.22 },
-  { name: 'Frostfell', cap: 'Frosthood', grass: '#e2eefb', dark: '#c8dcf3', road: '#b9a99c', cliff: '#a9c4e6', cliff2: '#6d86b4', hood: ['#d9343f', '#c22a3a', '#ea4650'], skin: '#7fc4d8', tree: ['#2f7a86', '#3b929a'], wood: '#6d5146', kind: 'snowpine', debut: 'archer', open: [2, 0, 3, 1], snow: 1, boss: { id: 'maw', name: 'Frostmaw', atk: ['barrage', 'leap', 'roar'] }, price: 30, tough: 1.48 },
-  { name: 'Sunscar', cap: 'Dunehood', grass: '#ecc57c', dark: '#dfb266', road: '#fbe7bd', cliff: '#e08f55', cliff2: '#a85a3e', hood: ['#1f8f9c', '#187a88', '#2ba3ae'], skin: '#d98a4e', tree: ['#4c9a4a', '#5fb056'], wood: '#a56c3f', kind: 'cactus', debut: 'bomber', open: [3, 2, 1, 0], boss: { id: 'sting', name: 'Queen Sandsting', atk: ['charge', 'barrage', 'summon'] }, price: 165, tough: 1.8 },
-  { name: 'Gloomfen', cap: 'Bogcap', grass: '#3d7a72', dark: '#33685f', road: '#8f8a78', cliff: '#4e6a78', cliff2: '#33475c', hood: ['#e0459a', '#c93589', '#ee5cab'], skin: '#a6d86a', tree: ['#2c5a6a', '#38707c'], wood: '#5f4a4a', kind: 'willow', debut: 'shaman', open: [0, 2, 1, 3], night: 1, boss: { id: 'bog', name: 'The Bogmother', atk: ['leap', 'summon', 'barrage'] }, price: 900, tough: 2.15 },
-  { name: 'Emberreach', cap: 'Cinderhood', grass: '#6a4a52', dark: '#5a3d47', road: '#c79a7a', cliff: '#5b3b46', cliff2: '#38242f', hood: ['#ff7a1a', '#f0660c', '#ff8f33'], skin: '#8d6fb0', tree: ['#3b2a35', '#4a3440'], wood: '#54363a', kind: 'dead', debut: 'brute', open: [1, 2, 3, 0], ember: 1, night: 1, boss: { id: 'wyrm', name: 'Cinderwyrm', atk: ['barrage', 'charge', 'roar', 'leap'] }, price: 5000, tough: 2.55 },
+  { name: 'Greenmeadow', cap: 'Redcap', grass: '#35ab76', dark: '#2a9468', road: '#e3c49c', cliff: '#e9c79b', cliff2: '#8d8794', hood: ['#e52a33', '#d61f2b', '#f03a3a'], skin: '#8fce5a', tree: ['#1f6f63', '#27856f'], wood: '#8a5638', kind: 'pine', debut: 'runner', open: [0, 1, 2, 3], boss: { id: 'grub', name: 'Grubtusk', atk: ['leap', 'slam', 'summon'] }, price: 1, dear: 1, tough: 1 },
+  { name: 'Amberwood', cap: 'Thornhood', grass: '#c9a24a', dark: '#b58c3c', road: '#efdcb4', cliff: '#c98f5e', cliff2: '#7d5a52', hood: ['#7a3fc4', '#6a33b0', '#8b4fd6'], skin: '#e0b05a', tree: ['#e0662f', '#f09a34'], wood: '#75492f', kind: 'round', debut: 'shield', open: [1, 3, 0, 2], boss: { id: 'briar', name: 'Old Briarback', atk: ['charge', 'slam', 'barrage'] }, price: 30, dear: 1.1, tough: 1.22 },
+  { name: 'Frostfell', cap: 'Frosthood', grass: '#e2eefb', dark: '#c8dcf3', road: '#b9a99c', cliff: '#a9c4e6', cliff2: '#6d86b4', hood: ['#d9343f', '#c22a3a', '#ea4650'], skin: '#7fc4d8', tree: ['#2f7a86', '#3b929a'], wood: '#6d5146', kind: 'snowpine', debut: 'archer', open: [2, 0, 3, 1], snow: 1, boss: { id: 'maw', name: 'Frostmaw', atk: ['barrage', 'leap', 'roar'] }, price: 900, dear: 1.2, tough: 1.48 },
+  { name: 'Sunscar', cap: 'Dunehood', grass: '#ecc57c', dark: '#dfb266', road: '#fbe7bd', cliff: '#e08f55', cliff2: '#a85a3e', hood: ['#1f8f9c', '#187a88', '#2ba3ae'], skin: '#d98a4e', tree: ['#4c9a4a', '#5fb056'], wood: '#a56c3f', kind: 'cactus', debut: 'bomber', open: [3, 2, 1, 0], boss: { id: 'sting', name: 'Queen Sandsting', atk: ['charge', 'barrage', 'summon'] }, price: 27000, dear: 1.3, tough: 1.8 },
+  { name: 'Gloomfen', cap: 'Bogcap', grass: '#3d7a72', dark: '#33685f', road: '#8f8a78', cliff: '#4e6a78', cliff2: '#33475c', hood: ['#e0459a', '#c93589', '#ee5cab'], skin: '#a6d86a', tree: ['#2c5a6a', '#38707c'], wood: '#5f4a4a', kind: 'willow', debut: 'shaman', open: [0, 2, 1, 3], night: 1, boss: { id: 'bog', name: 'The Bogmother', atk: ['leap', 'summon', 'barrage'] }, price: 8e5, dear: 1.4, tough: 2.15 },
+  { name: 'Emberreach', cap: 'Cinderhood', grass: '#6a4a52', dark: '#5a3d47', road: '#c79a7a', cliff: '#5b3b46', cliff2: '#38242f', hood: ['#ff7a1a', '#f0660c', '#ff8f33'], skin: '#8d6fb0', tree: ['#3b2a35', '#4a3440'], wood: '#54363a', kind: 'dead', debut: 'brute', open: [1, 2, 3, 0], ember: 1, night: 1, boss: { id: 'wyrm', name: 'Cinderwyrm', atk: ['barrage', 'charge', 'roar', 'leap'] }, price: 2.4e7, dear: 1.5, tough: 2.55 },
 ];
 export const ROADWAVE = [1, 3, 7, 12], WAVES = 30, STARS = [10, 20, 30];
 export const bossWave = w => w % 5 ? '' : w % 30 === 0 || (w > 30 && w % 10 === 0) ? 'boss' : 'captain';
@@ -100,8 +121,8 @@ export const ORDERS = [
 ];
 // ---- monster book: kills needed for each of three stars, and the rubies they pay
 export const BOOK = [
-  ...REALMS.map((r, i) => ({ id: 'g' + i, name: r.cap, k: 'grunt', r: i, t: 0 })), { id: 'runner', name: 'Imp Runner', k: 'runner', r: 0, t: 0 }, { id: 'shield', name: 'Shieldling', k: 'shield', r: 1, t: 0 }, { id: 'archer', name: 'Slinger', k: 'archer', r: 2, t: 0 }, { id: 'bomber', name: 'Boomer', k: 'bomber', r: 3, t: 0 }, { id: 'shaman', name: 'Shaman', k: 'shaman', r: 4, t: 0 },
-  { id: 'brute', name: 'Shield Brute', k: 'brute', r: 0, t: 1 }, { id: 'captain', name: 'Captain', k: 'captain', r: 0, t: 2 }, ...REALMS.map((r, i) => ({ id: 'b' + i, name: r.boss.name, k: 'boss', r: i, t: 3 })),
+  ...REALMS.map((r, i) => ({ id: 'g' + i, name: r.cap, k: 'grunt', r: i, t: 0 })), { id: 'runner', name: 'Imp Runner', k: 'runner', r: 0, t: 0 }, { id: 'shield', name: 'Shieldling', k: 'shield', r: 0, t: 0 }, { id: 'archer', name: 'Archer', k: 'archer', r: 0, t: 0 }, { id: 'bomber', name: 'Boomer', k: 'bomber', r: 0, t: 0 }, { id: 'shaman', name: 'Shaman', k: 'shaman', r: 0, t: 0 }, { id: 'rider', name: 'Wolf Rider', k: 'rider', r: 0, t: 0 }, { id: 'balloon', name: 'Balloonist', k: 'balloon', r: 0, t: 0 }, { id: 'drummer', name: 'Drummer', k: 'drummer', r: 0, t: 0 }, { id: 'mole', name: 'Tunneler', k: 'mole', r: 0, t: 0 },
+  { id: 'brute', name: 'Shield Brute', k: 'brute', r: 0, t: 1 }, { id: 'catapult', name: 'Catapult', k: 'catapult', r: 0, t: 1 }, { id: 'ram', name: 'Battering Ram', k: 'ram', r: 0, t: 1 }, { id: 'captain', name: 'Captain', k: 'captain', r: 0, t: 2 }, ...REALMS.map((r, i) => ({ id: 'b' + i, name: r.boss.name, k: 'boss', r: i, t: 3 })),
 ];
 export const NEED = [[100, 800, 5000], [10, 80, 500], [2, 12, 50], [1, 3, 10]], BOOKPAY = [[1, 3, 6], [1, 3, 6], [2, 4, 8], [5, 8, 15]];
 export const needXp = l => Math.round(40 * Math.pow(l, 1.5) + 40 * l);

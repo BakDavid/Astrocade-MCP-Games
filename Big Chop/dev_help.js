@@ -1,5 +1,0 @@
-window.go=(x,z,s=1.5)=>{const p=__pc.sim.p;p.x=x;p.z=z;__pc.view.snap=true;for(let t=0;t<s;t+=.04)__pc.tick(.04)};window.taps=(n,f=6)=>{for(let i=0;i<n;i++){__pc.sim.tap();for(let j=0;j<f;j++)__pc.tick(1/30)}};window.info=()=>{const i=__pc.view.r.info.render;return [i.calls,i.triangles]};
-window.world=(i,frac=1)=>{const S=__pc.P.S;while(S.bays.length<=i)S.bays.push(JSON.parse(JSON.stringify(__pc.P.newBay?__pc.P.newBay():S.bays[0])));__pc.enter(i);const st=__pc.sim.st;for(let j=0;j<st.b.length;j++)st.b[j]=j<st.b.length*frac?1:0;__pc.enter(i);document.getElementById('fade').className='off'};
-window.load_help=1;
-// Bird's eye view of a whole garden
-window.bird=(d=105,cx,cz)=>{const v=__pc.view,B=[-v.gx,-v.gx+v.gw,-v.gz,-v.gz+v.gh],x=cx===undefined?(B[0]+B[1])/2:cx,z=cz===undefined?(B[2]+B[3])/2:cz,s=v.sees;v.sees=()=>true;v.tall=0;const D=v.draw;v.cam.far=400;v.cam.updateProjectionMatrix();const L=v.cam.lookAt.bind(v.cam);v.cam.lookAt=()=>{v.cam.position.set(x-d*.18,d*.8,z+d*.55);L(x,0,z);v.sun.target.position.set(x,0,z);};v.draw(.02,null,true);delete v.cam.lookAt;v.sees=s;document.getElementById('hud')&&0};

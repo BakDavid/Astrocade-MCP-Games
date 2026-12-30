@@ -1,7 +1,7 @@
 // HUD, menus and pop-ups (DOM over the 3D canvas).
 import { BAYS, FISH, GEAR, OUTFITS, GIFTS, ORDERS, ALBUM, ALBUM_PEARLS, STARS, needXp, fmt } from './data.js';
 import * as P from './save.js';
-import { cropShot, fitShot, liveFit } from './view.js';
+import { cropShot, fitShot, liveFit, treasureShot } from './view.js';
 import { fx, sync } from './audio.js';
 const $ = id => document.getElementById(id), IC = { cash: 0, pearl: 1, map: 2, album: 3, gift: 4, gear: 5, orders: 6, trophy: 7, gold: 8 };
 export const ic = k => `<span class="ic" style="background-image:url('${(lib.getAsset('icons') || {}).url || ''}');background-position:${IC[k] % 3 * 50}% ${(IC[k] / 3 | 0) * 50}%"></span>`;
@@ -14,7 +14,7 @@ export function mount(actions, edit) {
   <div id="cash" class="pill">${ic('cash')}<span></span></div><div id="pearl" class="pill">${ic('pearl')}<span></span></div>
   <button id="set" class="rb" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="#17352f" stroke-width="3" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6" fill="#5fb8ff"/><circle cx="8" cy="17" r="2.6" fill="#ff9a4d"/></svg></button>
   <button id="b0" class="rb" aria-label="Daily">${ic('gift')}</button><button id="b1" class="rb" aria-label="Album">${ic('album')}</button><button id="b2" class="rb" aria-label="Map">${ic('map')}</button><button id="b3" class="rb" aria-label="Upgrades">${ic('gear')}</button>
-  ${'<div class="hp"><i><u></u></i></div>'.repeat(6)}<div id="heat">${gic('kite')}<div class="bar"><i></i></div><b class="o">TAP!</b></div><div id="event"><span class="o"></span>${ic('gold')}<div class="bar"><i></i></div></div><div id="load" class="o"><em></em><i><u></u></i></div><div id="stick"><i></i></div>
+  ${'<div class="hp"><i><u></u></i></div>'.repeat(6)}<div id="heat">${gic('kite')}<div class="bar"><i></i></div><b class="o">TAP!</b></div><div id="event"><span class="o"></span>${ic('gold')}<div class="bar"><i></i></div></div><div id="hunt"><span></span><i><u></u></i></div><div id="load" class="o"><em></em><i><u></u></i></div><div id="stick"><i></i></div>
   <div id="hint"><svg viewBox="0 0 24 28"><path d="M8 27c-3-4-6-7-6-10 0-2 2-2 4 1V4c0-3 4-3 4 0v8c1-2 4-1 4 1 1-2 4-1 4 1 1-1 4-1 4 2v5c0 3-2 6-3 6z" fill="#fff" stroke="#17352f" stroke-width="1.8" stroke-linejoin="round"/></svg></div><div id="card"></div><div id="toast" class="o"></div>` + '<div class="float o"></div>'.repeat(18);
   hps = [...h.querySelectorAll('.hp')].map(e => ({ e, f: null })); floats = [...h.querySelectorAll('.float')].map(e => ({ e, t: 9 })); if (edit) return;
   const b = (id, f) => { $(id).onclick = () => { fx.click(); f(); }; }; b('b0', daily); b('b1', () => album()); b('b2', map); b('b3', () => shop(0)); b('set', settings); $('shade').onclick = e => { if (e.target.id === 'shade') close(); }; $('shade').style.display = 'none'; dragScroll($('shade'));
@@ -54,11 +54,14 @@ export function hud(sim, view, dt) {
   // Knife heat: fills with fast tapping, then burns down during a frenzy
   { const h = $('heat'), at = p.at >= 0 || sim.frenzy > 0 || sim.heat >= 1, v = at ? 'block' : 'none'; if (h.style.display !== v) h.style.display = v; if (at) { h.querySelector('i').style.width = Math.min(1, sim.heat) * 100 + '%'; const c = sim.frenzy > 0 ? 'hot' : sim.heat >= 1 ? 'hot' : taps < 14 && !p.moving && !(p.at >= 0 && sim.l[p.at].full) ? 'ask' : ''; if (h.className !== c) h.className = c; } }
   const e = $('event'), lg = sim.legend && sim.legend.close ? sim.legend : null; if (sim.tide > 0 || lg) { e.style.display = 'block'; const bar = e.querySelector('i'), T = lg && (lg.close || !(sim.tide > 0)) ? sim.B.fish[4].name : 'Golden hour'; bar.style.width = (lg && (lg.close || !(sim.tide > 0)) ? lg.hp : sim.tide / 22) * 100 + '%'; if (e.firstElementChild.textContent !== T) e.firstElementChild.textContent = T; } else e.style.display = 'none';
+  // Treasure hunt: a slot per lost thing, colored in when found, and the time left
+  const hu = sim.hunt, H = $('hunt'), hv = hu ? 'block' : 'none'; if (H.style.display !== hv) H.style.display = hv;
+  if (hu) { if (H.hu !== hu) { H.hu = hu; H.firstElementChild.innerHTML = ''; hu.all.forEach(f => H.firstElementChild.appendChild(clone(treasureShot(f.k)))); } hu.all.forEach((f, i) => { const c = H.firstElementChild.children[i]; if (f.got && !c.className) c.className = 'got'; }); H.lastElementChild.firstElementChild.style.width = hu.t / hu.long * 100 + '%'; const c = (e.style.display === 'block' ? 'low ' : '') + (hu.t < 15 ? 'late' : ''); if (H.className !== c) H.className = c; }
   // Buttons appear one by one as they start to matter
   const d = P.dots(), b = sim.st.b, vis = [S.bays.length > 1 || b[1], S.fish > 40, S.bays.length > 1 || b[4], S.pearls >= 4 || Object.keys(S.gear).length], key = JSON.stringify([d, vis]); if (key !== seen) { seen = key; ['orders', 'album', 'map', 'gear'].forEach((k, i) => { $('b' + i).style.display = vis[i] ? 'block' : 'none'; $('b' + i).classList.toggle('dot', !!d[k]); }); }
   for (const f of floats) { if (f.t > 1) continue; f.t += dt * 1.15; if (f.t > 1) { f.e.style.display = 'none'; continue; } const [x, y] = view.project(f.x, f.y, f.z), k = Math.min(1, f.t * 6); f.e.style.transform = `translate(${x}px,${y - f.t * 90}px) translate(-50%,-50%) scale(${.5 + k * .5 * f.s})`; f.e.style.opacity = f.t > .65 ? (1 - f.t) / .35 : 1; }
   if (toastT > 0) toastT -= dt; else if (toastQ.length) { const t = toastQ.shift(), q = $('toast'); q.innerHTML = t; q.className = 'o'; void q.offsetWidth; q.className = 'o on'; toastT = 1.9; }
-  if (cardT > 0) { cardT -= dt; if (cardT <= .4) $('card').className = ''; } else if (cardQ.length) { const f = cardQ.shift(), q = $('card'); q.innerHTML = `<b>${f.tier === 4 ? 'Champion sliced!' : 'New veg!'}</b><span>${f.name}</span>`; q.appendChild(clone(cropShot(f))); q.className = 'on'; cardT = 2.6; }
+  if (cardT > 0) { cardT -= dt; if (cardT <= .4) $('card').className = ''; } else if (cardQ.length) { const f = cardQ.shift(), q = $('card'); q.innerHTML = `<b>${f.tier === 4 ? 'Champion sliced!' : 'New veg!'}</b><span${f.name.length > 12 ? ' style="font-size:27px;top:62px"' : ''}>${f.name}</span>`; q.appendChild(clone(cropShot(f))); q.className = 'on'; cardT = 2.6; }
 }
 // Bars over wild vegetables that take several hits: they drain with every hit and refill if left alone.
 // Each one keeps its own bar, so bars never swap places.

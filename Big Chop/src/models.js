@@ -64,6 +64,20 @@ export function knife() {
 export function lever() { return new Kit().cyl('#5a6a76', 0, .55, 0, .07, 1.1).ball('#ff4d4d', 0, 1.18, 0, .21, .21, .21, { hi: 1 }).ball('#ffb0a8', -.06, 1.25, .12, .06, .05, .05); }
 export function paddle(a, b) { const k = new Kit(); k.cyl('#5a6a76', 0, 0, 0, .1, 2.3, { rz: PI / 2 }); for (let i = 0; i < 6; i++) { const u = i / 6 * TAU; k.box(i % 2 ? a : b, 0, cos(u) * .52, sin(u) * .52, 1.7, .62, .07, { rx: u }); } return k.geo(); }
 export function firefly() { return new Kit(2).ball('#fff27a', 0, 0, -.14, .15, .14, .19).ball('#3a3a4a', 0, .02, .1, .09, .09, .12).ball('#ffffff', .14, .13, .02, .16, .02, .08, { rz: .5 }).ball('#ffffff', -.14, .13, .02, .16, .02, .08, { rz: -.5 }).geo(); }
+// Lost things to find: button, thimble, key, ring, marble, star, then the everyday coin purse and dewdrop
+export function treasure(i) {
+  const k = new Kit(), S = '#c3d0e0', H = '#eef4ff';
+  if (i === 0) { k.cyl('#ff5f6e', 0, 0, 0, .5, .16, { rx: PI / 2 }).ring('#ffa0a8', 0, 0, .06, .42, .08); for (const [x, y] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) k.cyl(ink, x * .13, y * .13, .08, .065, .04, { rx: PI / 2 }); }
+  else if (i === 1) { k.cyl(S, 0, -.1, 0, .38, .62).ball(S, 0, .2, 0, .38, .26, .38, { hi: 1 }).ring(gold, 0, -.38, 0, .4, .08, { rx: PI / 2 }).ring(H, 0, -.02, 0, .37, .045, { rx: PI / 2 }).ring(H, 0, .18, 0, .36, .045, { rx: PI / 2 }); }
+  else if (i === 2) k.ring(gold, 0, .32, 0, .24, .085).cyl(gold, 0, -.2, 0, .075, .72).box(gold, .15, -.48, 0, .26, .12, .12).box(gold, .12, -.28, 0, .2, .11, .12).ball('#ff5f8a', 0, .32, 0, .12, .12, .07);
+  else if (i === 3) k.ring(gold, 0, -.1, 0, .34, .085).ball('#8a5cf0', 0, .36, 0, .22, .17, .2).ball('#d8c4ff', -.06, .43, .1, .08, .05, .06);
+  else if (i === 4) k.ball('#45b8f0', 0, 0, 0, .45, .45, .45, { hi: 1 }).ring('#ffffff', 0, 0, 0, .43, .06, { rx: .9, ry: .4 }).ring('#ff8a3a', 0, 0, 0, .43, .05, { rx: -.5, ry: 1.2 }).ball('#ffffff', -.16, .22, .32, .1, .08, .06);
+  else if (i === 5) { for (let j = 0; j < 5; j++) { const a = j / 5 * TAU; k.cone('#ffcb26', sin(a) * .3, cos(a) * .3, 0, .22, .44, { rz: -a, r2: .13 }); } k.ball('#ffe27a', 0, 0, 0, .27, .27, .17); }
+  else if (i === 6) k.ball('#c9764a', 0, -.1, 0, .46, .4, .36, { hi: 1 }).cyl('#8a4a2c', 0, .26, 0, .2, .1).cone('#d98a5a', 0, .4, 0, .27, .26, { rx: PI }).ball(gold, 0, -.08, .34, .16, .16, .06).ball('#fff3b0', -.04, -.03, .39, .05, .06, .02);
+  else k.ball('#4fc4ff', 0, -.12, 0, .38, .38, .38, { hi: 1 }).cone('#4fc4ff', 0, .32, 0, .3, .52).ball('#e6fbff', -.13, 0, .28, .09, .13, .06);
+  return k.geo();
+}
+export function magpie() { return new Kit().ball('#2a3550', 0, 0, 0, .5, .46, .85, { hi: 1 }).ball('#ffffff', 0, -.17, .08, .44, .36, .66, { hi: 1 }).ball('#2a3550', 0, .3, .8, .36, .34, .36, { hi: 1 }).cone('#ffb02e', 0, .24, 1.26, .12, .4, { rx: PI / 2 }).ball('#ffffff', .2, .42, 1.02, .1, .11, .07).ball('#ffffff', -.2, .42, 1.02, .1, .11, .07).ball(ink, .21, .42, 1.08, .05, .06, .04).ball(ink, -.21, .42, 1.08, .05, .06, .04).box('#3a6ac0', 0, .06, -1.3, .34, .08, 1.3).ball('#3a6ac0', .95, .22, -.05, .72, .09, .4, { rz: .3 }).ball('#3a6ac0', -.95, .22, -.05, .72, .09, .4, { rz: -.3 }).ball('#ffffff', 1.4, .37, -.1, .34, .07, .24, { rz: .3 }).ball('#ffffff', -1.4, .37, -.1, .34, .07, .24, { rz: -.3 }).geo(); }
 export function ice(R) { const k = new Kit(); k.box('#ffffff', 0, 0, 0, R * 2.3, R * 2.15, .5); return k.geo(); }
 
 // ---- dishes and cash, stacked by STEP. f = the vegetable that goes in

@@ -28,8 +28,9 @@ export async function save() {
 export function saveTick(dt) { timer += dt; if (timer > 12) { timer = 0; dirty = true; save(); } }
 
 export const gear = k => S.gear[k] || 0;
-// How many pads of a kind are finished: for towers and barricades this is the level of one gate's piece
-export const built = (r, k, g, s) => { const b = S.realms[r].b; let n = 0; for (let i = 0; i < PADS.length; i++) if (b[i]) { const p = PADS[i]; if (p.k === k && (g === undefined || p.g === g) && (s === undefined || p.s === s)) n++; } return n; };
+// How many pads of a kind are finished: for towers and barricades this is the level of one gate's piece.
+// PADS count gates in the order the roads open, which differs per realm, while g is the real gate
+export const built = (r, k, g, s) => { const b = S.realms[r].b; let n = 0; for (let i = 0; i < PADS.length; i++) if (b[i]) { const p = PADS[i]; if (p.k === k && (g === undefined || REALMS[r].open[p.g] === g) && (s === undefined || p.s === s)) n++; } return n; };
 export const stars = () => Object.keys(S.got).reduce((n, k) => n + S.got[k], 0);
 export const coinMult = () => (1 + .06 * gear('purse')) * (1 + .01 * stars()) * (window.gameConfig && window.gameConfig.coinScale || 1);
 // Coins per second a realm keeps earning by itself while the player is elsewhere

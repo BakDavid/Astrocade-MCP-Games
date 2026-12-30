@@ -27,7 +27,7 @@ async function run(mode) {
 
   const emit = (k, d) => {
     view.on(k, d); const p = sim.p;
-    if (k === 'chop') { if (!d.who) { fx.chop(d.hot ? 20 : sim.combo, sim.heat, d.v.jumbo); hap(d.v.jumbo || d.hot ? 'thud' : 'tap'); const L = LINES[d.l.s]; if (d.n) UI.float(L.at[0] + L.d[0] * 2 + Math.random() * 2 - 1, 3.2, L.at[1] + L.d[1] * 2 + Math.random() * 2 - 1, '+' + d.n, d.hot ? '#ffb04a' : d.v.gold ? '#ffe27a' : '#ffffff', d.hot ? 1.25 : .95); } else if (view.sees(...LINES[d.l.s].at)) fx.far(); }
+    if (k === 'chop') { if (!d.who) { fx.chop(d.hot ? 20 : sim.combo, sim.heat, d.v.jumbo); hap(d.v.jumbo || d.hot ? 'thud' : 'tap'); const L = LINES[d.l.s]; if (d.n || d.tip) UI.float(L.at[0] + L.d[0] * 2 + Math.random() * 2 - 1, 3.2, L.at[1] + L.d[1] * 2 + Math.random() * 2 - 1, d.tip ? '+$' + fmt(d.tip) : '+' + d.n, d.tip ? '#a9ff8a' : d.hot ? '#ffb04a' : d.v.gold ? '#ffe27a' : '#ffffff', d.hot ? 1.25 : .95); } else if (view.sees(...LINES[d.l.s].at)) fx.far(); }
     if (k === 'crack') { fx.crack(d.done); if (!d.l) return; if (d.done) hap('thud'); if (d.gem) UI.toast('Dewdrop!', UI.pearls(1)); } if (k === 'vegDone' && view.sees(...LINES[d.l.s].at)) { fx.roll(); if (d.v.jumbo) { fx.vip(); hap('success'); } } if (k === 'frenzy') { fx.frenzy(); hap('success'); UI.toast('Chop frenzy!'); } if (k === 'matfull' && fullT <= 0) { fullT = 3; fx.no(); UI.float(p.x, 2.8, p.z, 'Board full!', '#ff9a8a', 1.4); }
     if (k === 'catch') { fx.fish(p.load / P.netCap()); if (d.first) UI.newCrop(d.sp); if (d.full) { fx.full(); hap('thud'); UI.float(p.x, 3, p.z, 'Max!', '#ffe27a', 1.1); } } if (k === 'whack') { fx.whack(); hap('tap'); } if (k === 'smash') { fx.splat(); UI.float(d.w.x, 1.6, d.w.z, '+' + d.n, d.w.g ? '#ffe27a' : '#ffffff', d.w.big ? 1.3 : .9); }
     if (k === 'thief') { fx.no(); UI.toast('Snail!', 'Bump it for golden slices'); } if (k === 'nibble' && view.sees(d.x, d.z)) fx.bite(); if (k === 'bump') { fx.whirl(); hap('success'); UI.float(d.x, 2.4, d.z, d.n ? '+' + d.n : 'Gotcha!', '#ffe27a', 1.5); } if (k === 'fly') { fx.vip(); hap('tap'); }
@@ -35,6 +35,8 @@ async function run(mode) {
     if (k === 'cash') { const L = KITCHENS[d.s].cash; if (!d.auto) { fx.cash(); hap('tick'); cashSum += d.n; if (S.cash && cashT <= 0) { UI.float(p.x, 2.6, p.z, '+$' + fmt(cashSum)); cashSum = 0; cashT = .3; } } else if (Math.hypot(p.x - L[0], p.z - L[1]) < 9) UI.float(L[0], 1.6, L[1], '+$' + fmt(d.n), '#a9ff8a', .75); }
     if (k === 'pay') fx.pay(d.f); if (k === 'build') { fx.build(); hap('success'); UI.toast(d.name + (d.k === 'renown' ? ' ' + sim.st.ren : ''), d.k === 'tower' ? UI.pearls(10) : ''); P.save(); if (d.k === 'ship') mapSoon = 2; }
     if (k === 'served' && d.vip) { fx.vip(); UI.toast('VIP fed!', UI.pearls(1)); } if (k === 'level') { fx.level(); hap('success'); UI.toast('Level ' + d.lvl, UI.pearls(d.pearls)); P.save(); } if (k === 'star') { fx.win(); UI.toast('★'.repeat(d.n) + ' ' + sim.B.name, UI.pearls(d.pearls)); }
+    if (k === 'find') { fx.find(d.f.hunt ? d.n : 0); hap('success'); UI.float(d.f.x, 2.4, d.f.z, d.pearl ? '+1 dewdrop' : '+$' + fmt(d.cash), d.pearl ? '#9fe8ff' : '#a9ff8a', 1.35); } if (k === 'hunt') { fx.caw(); hap('success'); UI.toast('Treasure hunt!', 'Find what the magpie dropped'); }
+    if (k === 'huntWon') { fx.win(); hap('success'); UI.toast('All found!', UI.ic('cash') + ' +' + fmt(d.cash) + ' ' + UI.pearls(d.pearls)); P.save(); } if (k === 'huntEnd') UI.toast('Hunt over', d.n + ' of ' + d.all.length + ' found');
     if (k === 'order') { fx.level(); UI.toast('Order ready!'); } if (k === 'tide') { fx.tide(); hap('success'); UI.toast('Golden hour!'); } if (k === 'legend') { fx.legend(); hap('warning'); UI.toast(d.name, 'Today’s champion. Chop chop!'); } if (k === 'legendCaught') { fx.win(); hap('success'); P.save(); setTimeout(() => { if (!ac.signal.aborted) UI.legend(d, share); }, 900); }
   };
   let cashSum = 0, cashT = 0, fullT = 0;
@@ -62,7 +64,7 @@ async function run(mode) {
     const pause = UI.paused() || busy; if (!pause) { sim.step(dt, mx, mz); if (sim.p.moving) { moved += dt; tipT = 0; } else tipT += dt; }
     // The guide stays on through the first purchases, then only helps when the player stands idle
     const st = sim.st.b, learn = S.bays.length === 1 && !(st[0] && st[1] && st[2]); guideOn = learn || tipT > 6 ? 1 : 0; UI.hint(moved < .6 && S.fish === 0 && !pause && sim.p.at < 0);
-    view.draw(dt, guideOn && !pause ? sim.guide() : null, false); UI.hud(sim, view, dt); setSizzle(pause ? 0 : view.heat); setGlow(pause ? 0 : sim.frenzy > 0 ? 1 : sim.heat * .4); view.tune(dt); cashT -= dt; fullT -= dt;
+    const lost = sim.hunt && !learn ? sim.trail() : null; view.draw(dt, pause ? null : lost || (guideOn ? sim.guide() : null), false); UI.hud(sim, view, dt); setSizzle(pause ? 0 : view.heat); setGlow(pause ? 0 : sim.frenzy > 0 ? 1 : sim.heat * .4); view.tune(dt); cashT -= dt; fullT -= dt;
     if (mapSoon > 0 && !pause) { mapSoon -= dt; if (mapSoon <= 0) UI.map(); }
     if (!pause) P.saveTick(dt); if ((dayT += dt) > 30) { dayT = 0; if (P.newDay()) UI.toast('New day!'); } if ((rankT += dt) > 150 && S.fish > S.best) { rankT = 0; S.best = S.fish; try { lib.addPlayerScoreToLeaderboard(S.fish).catch(() => {}); } catch (e) { /* no board outside the platform */ } }
   }
