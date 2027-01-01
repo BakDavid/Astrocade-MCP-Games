@@ -1,0 +1,7 @@
+<canvas id=c width=1500 height=1500></canvas><script src="/__three.js"></script><script type=module>
+import {Herd,TIME} from './src/kit.js'; import * as M from './src/models.js'; import {SPECIES,FITS} from './src/data.js';
+const T=THREE,q=new URLSearchParams(location.search),r=new T.WebGLRenderer({canvas:c,antialias:true,preserveDrawingBuffer:true}),s=new T.Scene();s.background=new T.Color('#6f9be0');const l=new T.DirectionalLight('#fff3d6',2.5);l.position.set(-3,6,7);s.add(l,new T.HemisphereLight('#eaf5ff','#a99fb5',1.8));
+const h=new Herd(s,60);h.begin();const w=q.get('w')||'s';let i=0;const n=w=='s'?8:4,sp=w=='s'?3.2:4.2;const put=(k,f,fin=0,yaw=.35)=>{const m=h.mesh(k,f);h.add(m,(i%n-(n-1)/2)*sp,-(Math.floor(i/n))*3.1,0,1,yaw,0,0,fin);i++};
+if(w=='s')SPECIES.forEach((_,j)=>put('s'+j,()=>M.slime(j)));
+else{if(w=='f')for(let z=0;z<16;z++)put('f'+z,()=>M.foe(z));else for(const y of[.35,2.9])FITS.forEach((f,j)=>{put('h'+j,()=>M.hero(f.id),0,y)})}
+h.end();window.tris=[...h.map].map(([k,m])=>k+':'+m.geometry.index.count/3).join(' ');const cam=new T.PerspectiveCamera(20,1,.1,200),cy=w=='s'?-8.5:-8;cam.position.set(0,cy+14,76);cam.lookAt(0,cy,0);if(w!='s'){cam.position.set(0,cy+12,64);cam.lookAt(0,cy,0)}TIME.value=1.3;r.render(s,cam);window.ok=1</script>

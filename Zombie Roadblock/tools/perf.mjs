@@ -1,0 +1,13 @@
+// node tools/perf.mjs <quality|-> <cpu slowdown> <level> [seconds of battle to skip]   loading, frame and memory cost on a simulated slow device
+import { open } from './cdp.mjs';
+const [q, cpu = 6, L = 65, skip = 40] = process.argv.slice(2), p = await open('about:blank'.slice(0, 0) + 'Play.html' + (q !== '-' ? '#q' + q : ''), 720, 1280, 115);
+await p.send('Emulation.setCPUThrottlingRate', { rate: +cpu }); await p.send('Page.reload'); const a = Date.now(); await p.sleep(300);
+await p.until('!!(window.__game&&document.getElementById("go")&&!document.getElementById("go").hidden)', 600); const ready = Date.now() - a;
+await p.ev(`document.getElementById('go').click();Object.assign(__game.S,{level:${L},coins:1e5,stars:'3'.repeat(${Math.max(0, L - 1)}),seen:{mv:1,sk:1}});__game.sim||__game.api.home()`); await p.sleep(7000);
+const out = await p.ev(`(async()=>{const G=__game,v=G.view,o={};document.getElementById('load').hidden=true;const info=v.r.info;v.r.info.autoReset=false;const gl=v.r.getContext(),px=new Uint8Array(4);o.step=v.step;o.bench=v.benchMs&&+v.benchMs.toFixed(0);
+o.left=v.todo.length;const R=v.render.bind(v),fr=(s,m)=>{info.reset();const a=performance.now();R(1/30,s,m);const b=performance.now();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);return[b-a,performance.now()-b]};
+v.render=()=>{};let t=performance.now();G.api.start(${L});o.startMs=Math.round(performance.now()-t);const s=G.sim;t=performance.now();fr(s);o.firstFrame=Math.round(performance.now()-t);s.ranks=99;s.sq.weapon=5;
+for(let i=0;i<${skip}*30&&s.state==='play';i++){s.sq.n=Math.max(s.sq.n,110);s.sq.tx=Math.sin(i*.02)*3;if(s.fx.freeze>0)s.fx.freeze=0;s.step(1/30);s.events=[]}
+const st=[],js=[],gp=[];let calls=0,tri=0;for(let i=0;i<70;i++){s.sq.n=Math.max(s.sq.n,110);let a=performance.now();s.step(1/30);st.push(performance.now()-a);const e=s.events;s.events=[];a=performance.now();for(const x of e)v.handle(x,s);const h=performance.now()-a;const f=fr(s);js.push(f[0]+h);gp.push(f[1]);calls=Math.max(calls,info.render.calls);tri=Math.max(tri,info.render.triangles)}
+const S=l=>{l=l.slice(8).sort((a,b)=>a-b);return l[l.length>>1].toFixed(1)+' / '+l[Math.floor(l.length*.95)].toFixed(1)};o.foes=s.enemies.length;o.sim=S(st);o.draw=S(js);o.gpu=S(gp);o.calls=calls;o.tri=tri;o.geo=info.memory.geometries;o.tex=info.memory.textures;o.buf=[v.r.domElement.width,v.r.domElement.height].join('x');o.heap=performance.memory?Math.round(performance.memory.usedJSHeapSize/1e6):0;return JSON.stringify(o)})()`);
+console.log('q' + q, 'cpu x' + cpu, 'L' + L, 'ready ms', ready, out, [...new Set(p.errors)].map(e => e.slice(0, 200)).filter(e => !e.startsWith('Scripts')).join('\n')); await p.close(); process.exit(0);

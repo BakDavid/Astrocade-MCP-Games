@@ -1,5 +1,8 @@
 { "version": "0.0.1", "configurations": [
   {"name": "skyloaf", "runtimeExecutable": "node", "runtimeArgs": [".claude/skills/idle-arcade-game/scripts/serve.mjs", "Skyloaf"], "port": 8123},
   {"name": "crownstead", "runtimeExecutable": "node", "runtimeArgs": [".claude/skills/idle-arcade-game/scripts/serve.mjs", "Crownstead", "8124"], "port": 8124},
-  {"name": "big-chop", "runtimeExecutable": "node", "runtimeArgs": [".claude/skills/idle-arcade-game/scripts/serve.mjs", "Big Chop", "8127"], "port": 8127}
+  {"name": "big-chop", "runtimeExecutable": "node", "runtimeArgs": [".claude/skills/idle-arcade-game/scripts/serve.mjs", "Big Chop", "8127"], "port": 8127},
+  {"name": "snipe", "runtimeExecutable": "node", "runtimeArgs": [".claude/skills/idle-arcade-game/scripts/serve.mjs", "Snipe and Hatch", "8131"], "port": 8131},
+  {"name": "slime", "runtimeExecutable": "node", "runtimeArgs": [".claude/skills/idle-arcade-game/scripts/serve.mjs", "Lucky Slime RNG", "8139"], "port": 8139},
+  {"name": "reef-rumble", "runtimeExecutable": "node", "runtimeArgs": [".claude/skills/idle-arcade-game/scripts/serve.mjs", "Reef Rumble", "8135"], "port": 8135}
 ] }

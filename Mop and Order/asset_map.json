@@ -1,0 +1,189 @@
+{
+ "icons": {
+  "type": "image",
+  "aspect_ratio": [
+   1208,
+   1180
+  ],
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/direct_asset_generation_01MB7BMDSHY24ZPZNZK1E9CWWP_f9d2a931-9561-464b-bfde-23f13c27e12b_f958ff07-ba1a-4a54-b124-e30ca3e65851.webp"
+ },
+ "icons2": {
+  "type": "image",
+  "aspect_ratio": [
+   1199,
+   1183
+  ],
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/direct_asset_generation_01MB7BMEN0PXPZ0RK2R0VW8S0Q_f7467303-9166-460c-948f-f61d10fa24fb_884eb746-8350-4a7d-b4dc-9c28b923ca26.webp"
+ },
+ "splash": {
+  "type": "image",
+  "aspect_ratio": [
+   940,
+   1672
+  ],
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/direct_asset_generation_01MB7BWDG1SCVNHH6RVTW9KRMV_56fb336b-012c-485b-be71-1eafe785e5b8_36d4af52-bb98-4245-b472-54c42a5d457e.webp"
+ },
+ "music_job": {
+  "type": "audio",
+  "loop": true,
+  "duration_secs": 57.86,
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/music/direct_asset_generation_01MB7BMGBBVT8TP5BTE55PNMQ3_8d9bd29c-9be3-45a5-9f62-ab09f44c67de_e07d9eff-2b06-4455-8857-d4675dd89c20.mp3",
+  "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/music/direct_asset_generation_01MB7BMGBBVT8TP5BTE55PNMQ3_8d9bd29c-9be3-45a5-9f62-ab09f44c67de_e07d9eff-2b06-4455-8857-d4675dd89c20.ogg"
+ },
+ "music_hq": {
+  "type": "audio",
+  "loop": true,
+  "duration_secs": 38.38,
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/music/direct_asset_generation_01MB7BMH5GHQWS5J4A44YWACM0_67926b5a-7c0c-4184-a753-515775ac6f03_ca2c8c42-b498-4069-92c4-4451f60aa44d.mp3",
+  "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/music/direct_asset_generation_01MB7BMH5GHQWS5J4A44YWACM0_67926b5a-7c0c-4184-a753-515775ac6f03_ca2c8c42-b498-4069-92c4-4451f60aa44d.ogg"
+ },
+ "s_mop": {
+  "type": "audio",
+  "loop": true,
+  "duration_secs": 2.25,
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MB7BMT6T4BXW49SS7TWYHMWV_5ebf6e49-4973-433b-b4bf-2c8515fe4bfb_61247f4f-0217-499c-98eb-05ddfe0a971c.mp3",
+  "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MB7BMT6T4BXW49SS7TWYHMWV_5ebf6e49-4973-433b-b4bf-2c8515fe4bfb_61247f4f-0217-499c-98eb-05ddfe0a971c.ogg"
+ },
+ "s_dump": {
+  "type": "audio",
+  "loop": false,
+  "duration_secs": 1.68,
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MB7BMVB5GJNFE222F71NX76Z_29dd1aee-e697-41f8-a5ce-ed6893e7538b_32d5a3b4-c131-4956-ba6a-9d9d0b7ae783.mp3",
+  "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MB7BMVB5GJNFE222F71NX76Z_29dd1aee-e697-41f8-a5ce-ed6893e7538b_32d5a3b4-c131-4956-ba6a-9d9d0b7ae783.ogg"
+ },
+ "s_raccoon": {
+  "type": "audio",
+  "loop": false,
+  "duration_secs": 1.91,
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MB7BMW4Q60MSR44SXD1JW0MV_8361f5f9-f6ee-4e03-bdd6-a55d5603a135_3b90397c-fa5e-4431-b8db-258c1f1d5a51.mp3",
+  "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MB7BMW4Q60MSR44SXD1JW0MV_8361f5f9-f6ee-4e03-bdd6-a55d5603a135_3b90397c-fa5e-4431-b8db-258c1f1d5a51.ogg"
+ },
+ "s_ghost": {
+  "type": "audio",
+  "loop": false,
+  "duration_secs": 1.86,
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MB7BMXE47TW7A6551GYA7T6F_f29adc70-3891-4fb8-81ab-ad5b25520947_2768e390-7fca-48d7-b24f-cd7664a19877.mp3",
+  "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MB7BMXE47TW7A6551GYA7T6F_f29adc70-3891-4fb8-81ab-ad5b25520947_2768e390-7fca-48d7-b24f-cd7664a19877.ogg"
+ },
+ "s_squish": {
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MB78B4CWZH9SET6CWXDZ8702_017e9313-ece2-411a-8f3a-ae74bcab27b1_a405723a-f29a-43a8-8ed1-3ed67798da8c.mp3"
+ },
+ "s_riser": {
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MB78B54EY7TN9CCTC1B5MEC6_2e1f7cdd-a25c-480c-bdb4-d5fd65d1d08e_a21befd3-c420-4123-a9bb-77e8f76f7808.mp3"
+ },
+ "s_boom": {
+  "duration_secs": 1.75,
+  "loop": false,
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7A4RDPRJ0VS314WKE9341_05c7073d-1675-43fc-934d-d5847567f517_f9c1ccc2-5466-4265-b508-4b589406ea5a.mp3"
+ },
+ "s_click": {
+  "duration_secs": 0.28,
+  "loop": false,
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CNKZZ9BTK8AGRNBYGKT5_c8c26245-d4fc-4afb-abe8-7eee60a25843_bd855ddd-9478-4991-8ca7-3c2bf75b0213.mp3"
+ },
+ "s_coin": {
+  "duration_secs": 0.55,
+  "loop": false,
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CKP7M3F53END5H7Q9JRA_441fa212-caf9-40f4-b1f8-5f53a28f3b5d_ea4c41e2-5e76-478a-97c1-b20aa55fbfad.mp3"
+ },
+ "s_crack": {
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MB44PK32YPYHHW4S6MSDGDCX_8839c49c-a4d5-4b68-9e77-f566545fc7c0_9a895712-3c3a-4d95-a699-ce04f5a027aa.mp3"
+ },
+ "s_horn": {
+  "duration_secs": 1.76,
+  "loop": false,
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CS0E29B63ECWDW0RBJXN_df9aa592-357b-4452-94d1-6e8c1f26e560_55748d8a-6aae-459c-b438-028339bc3fb0.mp3"
+ },
+ "s_ice": {
+  "duration_secs": 1.36,
+  "loop": false,
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CHB636MV065H7F1WE67P_f3488148-d1dc-4a6c-8701-d64e02ed82a0_b4cb0d92-cdd7-45e5-be7b-18ab748365be.mp3"
+ },
+ "s_jackpot": {
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MB44PM69SJP177JS4XAKPSDF_bceafa3d-9f20-4b78-b1ca-f3a42711c277_e4b50f05-9041-470d-bc8e-c844c01960b3.mp3"
+ },
+ "s_level": {
+  "duration_secs": 1.6,
+  "loop": false,
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CQ8MCEAWGKHDRK7ZQBQQ_fe709aa2-bf0e-4e62-80d5-6bed189f6bea_97930867-6213-45d6-ab08-53376a5c1130.mp3"
+ },
+ "s_pop": {
+  "duration_secs": 0.21,
+  "loop": false,
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7W5BVT1DBG2E2P2TC3R7V_f86d9376-3f95-4ead-b75f-d19e51f9e0bb_7917c26b-bd1e-44bd-973d-d97300c56250.mp3"
+ },
+ "s_power": {
+  "duration_secs": 1.5,
+  "loop": false,
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CWTWDYJ2H3T12WW8NMVH_b9f39638-85d0-40d0-8797-9bbfc0fb671f_7ada8b6d-765e-4103-9fde-6acf27e398f7.mp3"
+ },
+ "s_smack": {
+  "duration_secs": 1.04,
+  "loop": false,
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7W6HEF3W7T0RPS749EB98_b0a9b336-d435-47e6-ba95-e446348aa68c_177f2c0a-949e-4911-9883-acd696e0233c.mp3"
+ },
+ "s_win": {
+  "duration_secs": 2.54,
+  "loop": false,
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CT9E6HSJ1NB6W7HXBJ7R_14315e4c-431d-49ab-8728-3d5eff239e99_0c666b05-eafa-45c6-89cb-ec0ac5c52770.mp3"
+ },
+ "s_fail": {
+  "duration_secs": 2.22,
+  "loop": false,
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CV9D53ZXGB76HW7NACH0_dfbdf2c4-2a54-4976-ac17-4e566e49f507_fe805690-1f5e-48cf-be85-5284961ae2cb.mp3"
+ },
+ "s_siren": {
+  "animation": null,
+  "aspect_ratio": null,
+  "compression_suggestion": "original",
+  "description": "One single short air raid siren wail warning of an incoming zombie wave, rising then falling, slightly gritty, under two seconds, premium mobile game sound, only one shot then silence",
+  "duration_secs": 3,
+  "loop": false,
+  "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MB6YDK5PKTCVPATXHTPHSJM4_a223fcbb-140d-46f4-aa52-9b74f97094b9_71830066-b5dc-44fb-b033-d2190cc23fee.ogg",
+  "prompt": "One single short air raid siren wail warning of an incoming zombie wave, rising then falling, slightly gritty, under two seconds, premium mobile game sound, only one shot then silence",
+  "subtype": "effect",
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MB6YDK5PKTCVPATXHTPHSJM4_a223fcbb-140d-46f4-aa52-9b74f97094b9_71830066-b5dc-44fb-b033-d2190cc23fee.mp3"
+ },
+ "s_truck": {
+  "animation": null,
+  "aspect_ratio": null,
+  "compression_suggestion": "original",
+  "description": "One single monster truck engine roaring past at full throttle with a short truck horn blast at the start, powerful, two seconds, premium mobile game sound, only one shot then silence",
+  "duration_secs": 2.27,
+  "loop": false,
+  "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MB6YDNM4R3TQ5EYH5ZN1ECCV_ccabb1e2-7844-4ee3-bf55-8a8c902b614e_f69b308f-4d55-4d9f-9d92-46aa355a15bd.ogg",
+  "prompt": "One single monster truck engine roaring past at full throttle with a short truck horn blast at the start, powerful, two seconds, premium mobile game sound, only one shot then silence",
+  "subtype": "effect",
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MB6YDNM4R3TQ5EYH5ZN1ECCV_ccabb1e2-7844-4ee3-bf55-8a8c902b614e_f69b308f-4d55-4d9f-9d92-46aa355a15bd.mp3"
+ },
+ "s_slime": {
+  "animation": null,
+  "aspect_ratio": null,
+  "compression_suggestion": "original",
+  "description": "One single small squishy slime hit, wet rubbery thud, very short dry tail, premium mobile game sound, only one shot then silence",
+  "duration_secs": 1.69,
+  "loop": false,
+  "opus_url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MB6YDQXNTX2W153N6FXAA3ZN_c0e06011-dc45-4d1c-af1c-320da887f602_766455e1-88c1-4885-81e3-20ba6de28435.ogg",
+  "prompt": "One single small squishy slime hit, wet rubbery thud, very short dry tail, premium mobile game sound, only one shot then silence",
+  "subtype": "effect",
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MB6YDQXNTX2W153N6FXAA3ZN_c0e06011-dc45-4d1c-af1c-320da887f602_766455e1-88c1-4885-81e3-20ba6de28435.mp3"
+ }
+}

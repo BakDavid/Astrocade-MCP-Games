@@ -1,0 +1,9 @@
+// node tools/cost.mjs <quality> <level> <cpu slowdown>   what the triangles and the level start time are spent on
+import { open } from './cdp.mjs';
+const [q, L = 65, cpu = 6] = process.argv.slice(2), p = await open('Play.html#q' + q, 720, 1280, 100);
+await p.until('!!(window.__game&&document.getElementById("go")&&!document.getElementById("go").hidden)', 600); await p.send('Emulation.setCPUThrottlingRate', { rate: +cpu });
+console.log('q' + q, await p.ev(`(()=>{const G=__game,v=G.view;document.getElementById('load').hidden=true;Object.assign(G.S,{level:81,seen:{mv:1,sk:1}});v.render.call;const R=v.render.bind(v);v.render=()=>{};const T={},wrap=(n,f=k=>k)=>{const o=v[n].bind(v);let d=0;v[n]=(...a)=>{const t=performance.now(),r=o(...a),e=performance.now()-t;if(e>4)T[n+':'+f(a.join(','))]=Math.round(e);return r}};
+for(const n of ['crowd','soldierGeo','fineGeo','heroGeo','setStage','wheel','prep','buildStatues','layStatues','setStatue'].filter(n=>v[n]))wrap(n);
+let t=performance.now();G.api.start(${L});T.START=Math.round(performance.now()-t);const s=G.sim;t=performance.now();R(1/30,s);T.FIRST=Math.round(performance.now()-t);s.ranks=99;s.sq.weapon=5;
+for(let i=0;i<1200&&s.state==='play';i++){s.sq.n=Math.max(s.sq.n,110);s.sq.tx=Math.sin(i*.02)*3;s.step(1/30);s.events=[]}R(1/30,s);
+const m=[];v.scene.traverseVisible(o=>{if(!o.isMesh)return;const g=o.geometry,c=(g.index?g.index.count:g.attributes.position.count)/3,n=o.isInstancedMesh?o.count:1;if(c*n>800){let k='';for(const x in v.crowds)if(v.crowds[x].mesh===o)k=x;for(const x in v)if(v[x]&&(v[x].mesh===o||v[x]===o))k=x;for(const x in v.gad||{})if(v.gad[x].mesh===o)k='gad.'+x;m.push([Math.round(c*n),n,k||o.parent===v.stage&&'stage'||o.uuid.slice(0,4),o.material.type])}});m.sort((a,b)=>b[0]-a[0]);return JSON.stringify(T)+'\\n'+m.slice(0,28).map(x=>x.join(' ')).join('\\n')})()`), p.errors.slice(0, 3).join('\n')); await p.close(); process.exit(0);

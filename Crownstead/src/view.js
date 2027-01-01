@@ -8,13 +8,15 @@ const canvas = (w, h) => { const c = document.createElement('canvas'); c.width =
 const rr = (c, x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
 
 // ---- small transparent portraits of models, for menus and pads
-let pr, ps, pc; const shots = {}, darkMat = new T.MeshBasicMaterial({ color: 0x3a4468 });
+let pr, ps, pc; const shots = {}, queue = [], darkMat = new T.MeshBasicMaterial({ color: 0x3a4468 });
 export function portrait(key, make, size = 160, dark = false, yaw = .35, high = 2.2) {
   key += dark ? '#' : ''; if (shots[key]) return shots[key];
-  if (!pr) { pr = new T.WebGLRenderer({ antialias: true, alpha: true }); pr.setPixelRatio(1); ps = new T.Scene(); ps.add(new T.HemisphereLight(0xffffff, 0xaab8e0, 2.3)); const d = new T.DirectionalLight(0xffffff, 2.6); d.position.set(-2, 4, 3); ps.add(d); pc = new T.PerspectiveCamera(24, 1, .1, 90); }
+  if (!pr) { pr = new T.WebGLRenderer({ antialias: true, alpha: true }); pr.debug.checkShaderErrors = false; pr.setPixelRatio(1); ps = new T.Scene(); ps.add(new T.HemisphereLight(0xffffff, 0xaab8e0, 2.3)); const d = new T.DirectionalLight(0xffffff, 2.6); d.position.set(-2, 4, 3); ps.add(d); pc = new T.PerspectiveCamera(24, 1, .1, 90); }
   pr.setSize(size, size, false); const g = make(), o = solid({ geo: () => g }, .03); if (dark) o.children[0].material = darkMat; g.computeBoundingSphere(); const b = g.boundingSphere, h = new T.Group(); o.position.copy(b.center).negate(); h.add(o); h.rotation.y = yaw; ps.add(h); pc.position.set(0, b.radius * high, b.radius * 4.35); pc.lookAt(0, 0, 0); pr.render(ps, pc);
   const c = canvas(size, size); c.getContext('2d').drawImage(pr.domElement, 0, 0); ps.remove(h); o.free(); return shots[key] = c;
 }
+// The picture if it exists; otherwise it is drawn soon by View.warm, so a pad never holds up a frame
+const soon = (key, make) => { if (shots[key]) return shots[key]; if (!queue.some(q => q.key === key)) queue.unshift({ key, make }); return null; };
 export const foeGeo = (k, r) => k === 'brute' ? M.brute(REALMS[r]) : k === 'captain' ? M.brute(REALMS[r], 1) : k === 'boss' ? M.boss(REALMS[r]) : k === 'catapult' || k === 'ram' ? M[k](REALMS[r]) : M.goblin(k, REALMS[r]);
 const dye = (g, c) => { const q = col(c), C = g.attributes.color, t = g.attributes.aT; for (let i = 0; i < t.count; i++) if (t.getX(i)) C.setXYZ(i, C.getX(i) * q.r, C.getY(i) * q.g, C.getZ(i) * q.b); return g; };
 export const foeShot = (k, r, dark) => portrait('f' + k + r, () => dye(foeGeo(k, r), REALMS[r].hood[0]), 240, dark, .4, 1.2);
@@ -43,30 +45,34 @@ function mark(kind, tint) {
   const tx = new T.CanvasTexture(c); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 8; return marks[kind] = tx;
 }
 
+// Phones with little memory or few cores get a smaller ground texture and shadow map from the start
+const nav = window.navigator, LOW = (nav.deviceMemory || 8) <= 4 || (nav.hardwareConcurrency || 8) <= 4, SIZE = LOW ? 1024 : 2048;
 export class View {
   constructor(cv, cape) {
-    this.cv = cv; this.r = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); this.r.shadowMap.enabled = true; this.r.shadowMap.type = T.PCFSoftShadowMap; this.r.shadowMap.autoUpdate = false; this.cape = cape;
+    this.cv = cv; this.r = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); this.r.debug.checkShaderErrors = false; this.r.shadowMap.enabled = true; this.r.shadowMap.type = LOW ? T.PCFShadowMap : T.PCFSoftShadowMap; this.r.shadowMap.autoUpdate = false; this.cape = cape;
     this.cam = new T.PerspectiveCamera(30, 720 / 1280, 2, 190); this.scene = new T.Scene(); this.hemi = new T.HemisphereLight(0xffffff, 0xb9c4ee, 2.1); this.sun = new T.DirectionalLight(0xfff1dc, 2.5);
-    this.sun.castShadow = true; this.sun.shadow.mapSize.set(2048, 2048); Object.assign(this.sun.shadow.camera, { left: -27, right: 27, top: 27, bottom: -29, near: 1, far: 110 }); this.sun.shadow.normalBias = .06; this.sun.shadow.bias = -.0006; this.scene.add(this.hemi, this.sun, this.sun.target);
+    this.sun.castShadow = true; this.sun.shadow.mapSize.set(SIZE, SIZE); Object.assign(this.sun.shadow.camera, { left: -27, right: 27, top: 27, bottom: -29, near: 1, far: 110 }); this.sun.shadow.normalBias = .06; this.sun.shadow.bias = -.0006; this.scene.add(this.hemi, this.sun, this.sun.target);
     this.look = new T.Vector3(0, 0, 0); this.v = new T.Vector3(); this.shake = 0; this.dist = 41; this.t = 0; this.fly = []; this.bits = []; this.dead = []; this.zaps = []; this.waves = []; this.res = 1; this.world = null; this.slow = 0; this.tall = 0;
   }
-  resize(w, h) { this.w = w; this.h = h; this.r.setPixelRatio(this.res * min(1.5, window.devicePixelRatio || 1)); this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); }
+  resize(w, h) { this.w = w; this.h = h; this.r.setPixelRatio(this.res * min(LOW ? 1.15 : 1.5, window.devicePixelRatio || 1)); this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); }
   // Drop resolution when a phone cannot keep up
   tune(dt) { if (dt > .03) this.slow += dt; else this.slow = max(0, this.slow - dt * .5); if (this.slow > 3 && this.res > .56) { this.res -= .15; this.slow = 0; this.resize(this.w, this.h); } }
 
-  load(sim) {
+  load(sim) { for (const s of this.steps(sim)) { /* all at once */ } }
+  // The same work in pieces, so the loading screen stays alive between them
+  *steps(sim) {
     if (this.world) { this.world.traverse(o => { if (o.geometry) o.geometry.dispose(); }); this.scene.remove(this.world); if (this.tex) this.tex.dispose(); }
-    const W = this.world = new T.Group(), R = this.R = sim.R, r = sim.r; this.scene.add(W); this.sim = sim; this.fly = []; this.bits = []; this.dead = []; this.zaps = []; this.waves = []; this.static = null; this.shadowAt = null; this.tall = 0; this.scene.background = col(R.dark); this.scene.fog = new T.Fog(col(R.dark), 62, 92);
+    const W = this.world = new T.Group(), R = this.R = sim.R, r = sim.r; this.scene.add(W); this.sim = sim; this.fly = []; this.bits = []; this.dead = []; this.zaps = []; this.waves = []; this.static = null; this.painted = ''; this.lazy = []; this.shadowAt = null; this.tall = 0; this.scene.background = col(R.dark); this.scene.fog = new T.Fog(col(R.dark), 62, 92);
     this.hemi.intensity = R.night ? 1.8 : 2.1; this.hemi.color.set(R.night ? 0xcdd2ff : 0xffffff); this.sun.intensity = R.night ? 1.9 : 2.5; this.sun.color.set(R.ember ? 0xffc9a0 : R.night ? 0xc6d2ff : 0xfff1dc);
     const add = (g, m) => { const o = new T.Mesh(g, m); W.add(o); return o; };
-    this.paint = canvas(2048, 2048); this.tex = new T.CanvasTexture(this.paint); this.tex.colorSpace = T.SRGBColorSpace; this.tex.anisotropy = 8; const gm = new T.MeshLambertMaterial({ map: this.tex, color: 0xe9e6ea }), g0 = new T.PlaneGeometry(84, 84); g0.rotateX(-PI / 2); add(g0, gm).receiveShadow = true;
+    this.paint = canvas(SIZE, SIZE); this.tex = new T.CanvasTexture(this.paint); this.tex.colorSpace = T.SRGBColorSpace; this.tex.anisotropy = 8; const gm = new T.MeshLambertMaterial({ map: this.tex, color: 0xe9e6ea }), g0 = new T.PlaneGeometry(84, 84); g0.rotateX(-PI / 2); add(g0, gm).receiveShadow = true;
     const g1 = new T.PlaneGeometry(300, 300); g1.rotateX(-PI / 2); add(g1, new T.MeshLambertMaterial({ color: R.dark })).position.y = -.05;
-    const b = (g, n, o) => new Batch(W, g, n, o), basic = o => new T.MeshBasicMaterial(o); this.F = {}; const kinds = ['grunt', 'runner', 'shield', 'archer', 'bomber', 'shaman', 'rider', 'drummer', 'mole', 'balloon']; for (const k of kinds) this.F[k] = b(M.goblin(k, R), k === 'grunt' ? 200 : 90, { ink: .04 });
-    this.mound = b(M.mound(), 90, { ink: .035 }); for (const q of ['catapult', 'ram']) this.F[q] = b(foeGeo(q, r), 6, { ink: .045 });
-    this.F.brute = b(foeGeo('brute', r), 34, { ink: .045 }); this.F.captain = b(foeGeo('captain', r), 2, { ink: .055 }); this.F.boss = b(foeGeo('boss', r), 2, { ink: .07 });
-    this.H = {}; for (const k in TOWERS) if (!TOWERS[k].realm || r >= TOWERS[k].realm || Object.keys(sim.st.t).some(q => sim.st.t[q] === k)) for (const l of [1, 2, 3]) this.H[k + l] = b(M.towerHead(k, l), 8, { ink: .035 });
-    this.squire = b(M.folk('squire'), 6, { ink: .03 }); this.archer = b(M.folk('archer'), 9, { ink: .03 }); this.knight = b(M.folk('knight'), 2, { ink: .03 }); this.horse = b(M.horse('#ffffff', '#ffd98a', '#2f6fe0'), 1, { ink: .035 }); this.steed = b(M.horse('#a5673f', '#4b2f2c', '#3f8fe8'), 2, { ink: .035 });
-    this.coin = b(M.coin(), 460, { ink: .022 }); this.spike = b(M.spike(), 48, { ink: .035 }); this.bolt = b(M.bolt(), 90, { ink: .02 }); this.shaft = b(M.shaft(), 40, { ink: .03 }); this.orb = b(M.orb(), 40, { ink: .035 }); this.stone = b(M.boulder(), 50, { ink: .035 });
+    const b = (g, n, o) => { const q = new Batch(W, g, n, o); if (q.src) this.lazy.push(q); return q; }, basic = o => new T.MeshBasicMaterial(o); this.F = {}; const kinds = ['grunt', 'runner', 'shield', 'archer', 'bomber', 'shaman', 'rider', 'drummer', 'mole', 'balloon']; for (const k of kinds) this.F[k] = b(() => M.goblin(k, R), k === 'grunt' ? 200 : 90, { ink: .04 });
+    this.mound = b(() => M.mound(), 90, { ink: .035 }); for (const q of ['catapult', 'ram']) this.F[q] = b(() => foeGeo(q, r), 6, { ink: .045 });
+    this.F.brute = b(() => foeGeo('brute', r), 34, { ink: .045 }); this.F.captain = b(() => foeGeo('captain', r), 2, { ink: .055 }); this.F.boss = b(() => foeGeo('boss', r), 2, { ink: .07 });
+    this.H = {}; for (const k in TOWERS) if (!TOWERS[k].realm || r >= TOWERS[k].realm || Object.keys(sim.st.t).some(q => sim.st.t[q] === k)) for (const l of [1, 2, 3]) this.H[k + l] = b(() => M.towerHead(k, l), 8, { ink: .035 });
+    this.squire = b(() => M.folk('squire'), 6, { ink: .03 }); this.archer = b(() => M.folk('archer'), 9, { ink: .03 }); this.knight = b(() => M.folk('knight'), 2, { ink: .03 }); this.horse = b(() => M.horse('#ffffff', '#ffd98a', '#2f6fe0'), 1, { ink: .035 }); this.steed = b(() => M.horse('#a5673f', '#4b2f2c', '#3f8fe8'), 2, { ink: .035 });
+    this.coin = b(() => M.coin(), 460, { ink: .022 }); this.spike = b(() => M.spike(), 48, { ink: .035 }); this.bolt = b(() => M.bolt(), 90, { ink: .02 }); this.shaft = b(() => M.shaft(), 40, { ink: .03 }); this.orb = b(() => M.orb(), 40, { ink: .035 }); this.stone = b(() => M.boulder(), 50, { ink: .035 });
     const disc = new T.CircleGeometry(1, 20); disc.rotateX(-PI / 2); this.blob = b(disc, 300, { ink: 0, order: 1, mat: basic({ color: R.night ? 0x0b1030 : 0x16324a, transparent: true, opacity: .27, depthWrite: false }) }); this.zone = b(disc, 40, { ink: 0, order: 3, mat: basic({ transparent: true, opacity: .42, depthWrite: false }) });
     const ring = new T.RingGeometry(.93, 1, 40); ring.rotateX(-PI / 2); this.ring = b(ring, 60, { ink: 0, order: 3, mat: basic({ transparent: true, opacity: .92, depthWrite: false }) }); const arc = new T.RingGeometry(1.25, 2.75, 18, 1, -1.35, 2.7); arc.rotateX(-PI / 2); arc.rotateY(-PI / 2); this.arc = b(arc, 3, { ink: 0, order: 6, mat: basic({ transparent: true, opacity: .62, depthWrite: false, side: T.DoubleSide }) });
     this.dot = b(new T.SphereGeometry(1, 7, 5), 420, { ink: 0, mat: basic({}) }); this.beam = b(new T.BoxGeometry(1, 1, 1), 80, { ink: 0, mat: basic({}) }); this.bar = b(new T.PlaneGeometry(1, 1), 140, { ink: 0, order: 9, mat: basic({ depthTest: false, transparent: true }) });
@@ -74,13 +80,18 @@ export class View {
     this.arrow = solid(new Kit().cone('#ffd23a', 0, 0, 0, .42, .62, { rx: PI }).box('#ffd23a', 0, .5, 0, .3, .5, .3), .05); W.add(this.arrow); this.arm = solid(M.trebArm(), .035); W.add(this.arm);
     this.pads = [0, 1, 2, 3].map(() => { const c = canvas(288, 288), tx = new T.CanvasTexture(c); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 8; const m = add(new T.PlaneGeometry(2.5, 2.5), basic({ map: tx, transparent: true, depthWrite: false })); m.rotation.x = -PI / 2; m.renderOrder = 2; return { c, tx, m, key: '', pop: 0 }; });
     const plate = (kind, x, z, s, tint) => { const m = add(new T.PlaneGeometry(s, s), basic({ map: mark(kind, tint), transparent: true, depthWrite: false })); m.rotation.x = -PI / 2; m.position.set(x, .04, z); m.renderOrder = 1; return m; }; this.plates = { chest: plate('chest', CHEST[0], CHEST[1], 3, '#ffd23a'), mine: plate('mine', MINE_PILE[0], MINE_PILE[1], 2.9, '#8df07a') };
-    this.air = Array.from({ length: 34 }, () => [rnd(16, -16), rnd(13), rnd(16, -16), rnd(1.4, .7)]); this.look.set(sim.p.x, 0, sim.p.z); this.hero(); this.rebuild(); this.snap = true;
+    this.air = Array.from({ length: 34 }, () => [rnd(16, -16), rnd(13), rnd(16, -16), rnd(1.4, .7)]); this.look.set(sim.p.x, 0, sim.p.z); this.snap = true; yield; this.hero();
+    // One of every material is in the scene now, so the graphics driver can compile them while the scenery is built
+    this.r.compile(this.scene, this.cam); yield; this.wild(); yield; this.town(); yield; this.doPaint();
   }
+  // One small job: a pad picture or a model that is not on screen yet. Returns false when nothing is left
+  warm() { const s = queue.shift(); if (s) { if (!shots[s.key]) s.make(); return true; } let q; while ((q = this.lazy.shift())) if (q.src) { q.make(); return true; } return false; }
   hero() { if (this.me) this.me.dispose(); const o = this.fit = OUTFITS.find(f => f.id === S.fit) || OUTFITS[0]; this.me = new Batch(this.world, M.king({ ...o, coat: o.id === 'king' && this.cape ? this.cape : o.coat }), 1, { ink: .035 }); }
 
   // Everything that changes only when something is built
-  rebuild() {
-    const { sim, R } = this, r = sim.r; if (this.static) this.static.free(); const k = new Kit(), w = R.wood, L = (q, g, s) => built(r, q, g, s), H = R.hood; let q = r * 97 + 13; const V = () => (q = (q * 16807 + 11) % 2147483647) / 2147483647;
+  rebuild() { this.town(); this.doPaint(); }
+  town() {
+    const { sim, R } = this, r = sim.r; if (this.static) this.static.free(); const k = new Kit(), w = R.wood, L = (q, g, s) => built(r, q, g, s);
     // Palisade with gate posts and corner turrets
     const w2 = '#a4663f', hl = L('hall'); for (let i = -TOWN; i <= TOWN + .01; i += .5) for (const s of [-1, 1]) { if (abs(i) < GAP + .2) continue; const h = sin(i * 7 + s) * .12; M.wall(k, i, i, s * TOWN, h, hl, i % 1 ? w : w2); M.wall(k, i, s * TOWN, i, h, hl, i % 1 ? w2 : w); }
     for (const s of [-1, 1]) for (const e of [-1, 1]) { if (hl < 1) k.box('#c98f52', s * (TOWN + GAP) / 2, .95, e * (TOWN - .26), TOWN - GAP, .16, .12).box('#c98f52', e * (TOWN - .26), .95, s * (TOWN + GAP) / 2, .12, .16, TOWN - GAP); M.corner(k, s * TOWN, e * TOWN, hl, w); }
@@ -91,16 +102,21 @@ export class View {
     if (L('mine')) M.mine(k, ...ZONES.mine, L('mine'), R); else M.rubble(k, ...ZONES.mine, R, w); if (L('shrine')) M.shrine(k, ...ZONES.shrine); else M.rubble(k, ...ZONES.shrine, R, w); if (L('siege')) M.treb(k, ...ZONES.siege, L('siege')); else M.rubble(k, ...ZONES.siege, R, w); if (L('stable')) M.stable(k, ...ZONES.stable, L('stable'), w); else M.rubble(k, ...ZONES.stable, R, w);
     for (let g = 0; g < 4; g++) for (let s = 0; s < 2; s++) { const l = L('tower', g, s), a = site(g, s); if (l) M.towerBase(k, a[0], a[1], l, w, '#ffd23a', '#2f6fe0'); }
     { const c = CORNER.bank; k.cyl('#a9b3cb', c[0], .3, c[1], 1.15, .6).cyl('#5fb8ff', c[0], .6, c[1], .95, .06).cyl('#a9b3cb', c[0], .9, c[1], .25, 1.2).ball('#ffd23a', c[0], 1.7, c[1], .32, .32, .32); for (const s of [-1, 1]) k.cyl(w, c[0] + s * 1.0, 1.3, c[1], .09, 2); k.box('#c9502f', c[0], 2.35, c[1] + .3, 2.6, .14, 1, { rx: .5 }).box('#e36a42', c[0], 2.35, c[1] - .3, 2.6, .14, 1, { rx: -.5 }); } // the well
-    // Wild country
+    this.static = scenery(k, .04); this.world.add(this.static); this.shadowAt = null; this.arm.visible = L('siege') > 0; this.plates.chest.visible = L('squire') > 0; this.plates.mine.visible = L('mine') > 0;
+  }
+  // Wild country never changes, so it is built once per realm
+  wild() {
+    const { sim, R } = this, r = sim.r, k = new Kit(); let q = r * 97 + 13; const V = () => (q = (q * 16807 + 11) % 2147483647) / 2147483647;
     for (let g = 0; g < 4; g++) { const a = sim.road(g, END + 1), b = sim.road(g, END - 2); M.burrow(k, a[0], a[1], atan2(b[0] - a[0], b[1] - a[1]), R); }
     const clear = (x, z, m) => { if (max(abs(x), abs(z)) < TOWN + 1.6 + m) return false; for (const n in ZONES) if (hypot(x - ZONES[n][0], z - ZONES[n][1]) < 4.4 + m) return false; for (let g = 0; g < 4; g++) { const u = x * DIRS[g][0] + z * DIRS[g][1]; if (u > 0) { const c = sim.road(g, u); if (hypot(c[0] - x, c[1] - z) < (u < FENCE + 6 ? 4.6 : 2.6) + m) return false; } } return true; };
     for (let i = 0; i < 270; i++) { const a = V() * PI * 2, d = TOWN + 3 + pow(V(), .7) * 24, x = cos(a) * d, z = sin(a) * d, big = V(); if (!clear(x, z, .4)) continue; if (big < .1) M.rock(k, x, z, .6 + V() * .8, R); else if (big < .62) M.tree(k, x, z, .95 + V() * .5, R.kind, R.tree); }
     for (let i = 0; i < 240; i++) { const a = V() * PI * 2, d = 4 + V() * 32, x = cos(a) * d, z = sin(a) * d; if (abs(x) < 1.6 || abs(z) < 1.6 || (max(abs(x), abs(z)) < TOWN + .8 ? i % 4 : !clear(x, z, -.9))) continue; const c = R.tree[i % 2]; if (R.snow || R.ember) { if (i % 2) k.ball(R.snow ? '#ffffff' : '#ff7a1f', x, .04, z, .14 + V() * .2, .08, .16); continue; } for (let j = 0; j < 3; j++) k.cone(i % 5 ? c : ['#ffd23a', '#ff8fb8', '#ffffff'][i % 3], x + (j - 1) * .13, .16, z + (j % 2) * .1, .07, .36 - (j % 2) * .1, { n: 5, rz: (1 - j) * .35 }); }
     for (let i = 0; i < 64; i++) { const a = i / 64 * PI * 2 + V() * .05, d = 40 + V() * 4, x = cos(a) * d, z = sin(a) * d, h = 1.6 + V() * 3.4, u = 2.6 + V() * 1.4; let road = false; for (let g = 0; g < 4; g++) { const c = sim.road(g, d); if (hypot(c[0] - x, c[1] - z) < 3.5) road = true; } if (road) continue; k.cyl(R.cliff2, x, h / 2 - .1, z, u, h, { n: 6, ry: a }).cyl(R.cliff, x, h, z, u * .97, .3, { n: 6, ry: a }); }
-    this.static = scenery(k, .04); this.world.add(this.static); this.doPaint(); this.shadowAt = null; this.arm.visible = L('siege') > 0; this.plates.chest.visible = L('squire') > 0; this.plates.mine.visible = L('mine') > 0;
+    this.world.add(scenery(k, .04));
   }
   doPaint() {
-    const { sim, R } = this, c = this.paint.getContext('2d'), P = 2048 / 84, X = v => (v + 42) * P; let q = 5; const V = () => (q = (q * 16807) % 2147483647) / 2147483647; c.globalAlpha = 1; c.fillStyle = R.grass; c.fillRect(0, 0, 2048, 2048); c.lineCap = c.lineJoin = 'round';
+    const { sim, R } = this, look = [0, 1, 2, 3].map(g => sim.open(g) ? 1 : 0).join('') + Object.keys(ZONES).map(n => sim.lv(n) ? 1 : 0).join(''); if (this.painted === look) return; this.painted = look;
+    const c = this.paint.getContext('2d'), P = 2048 / 84, X = v => (v + 42) * P; let q = 5; const V = () => (q = (q * 16807) % 2147483647) / 2147483647; c.setTransform(SIZE / 2048, 0, 0, SIZE / 2048, 0, 0); c.globalAlpha = 1; c.fillStyle = R.grass; c.fillRect(0, 0, 2048, 2048); c.lineCap = c.lineJoin = 'round';
     for (let i = 0; i < 420; i++) { c.globalAlpha = .1 + V() * .13; c.fillStyle = i % 3 ? R.dark : '#ffffff'; if (!(i % 3)) c.globalAlpha *= .45; c.beginPath(); c.ellipse(V() * 2048, V() * 2048, 20 + V() * 90, 12 + V() * 40, V() * 3, 0, 7); c.fill(); }
     // Town lawn, then the roads: a dark rim, the sand itself, wheel ruts and pebbles
     c.globalAlpha = .3; c.fillStyle = R.snow ? '#ffffff' : '#fff6b0'; rr(c, X(-TOWN + .3), X(-TOWN + .3), (TOWN - .3) * 2 * P, (TOWN - .3) * 2 * P, 14); c.fill();
@@ -117,11 +133,11 @@ export class View {
   }
   // Pad: raised plate whose rim fills up as it is paid, picture, price tag
   drawPad(p, d, cash) {
-    const f = d.paid / d.cost, left = d.cost - d.paid, ok = cash >= left, tw = d.k === 'tower' ? this.sim.st.t['' + d.g + d.s] : '', lv = d.k === 'renown' ? 0 : this.sim.lv(d.k, d.g, d.s), key = d.i + '|' + round(f * 90) + '|' + fmt(ceil(left)) + (ok ? 'y' : '') + tw + lv; if (p.key === key) return; if (p.key.split('|')[0] !== '' + d.i) p.pop = 1; p.key = key;
+    const f = d.paid / d.cost, left = d.cost - d.paid, ok = cash >= left, tw = d.k === 'tower' ? this.sim.st.t['' + d.g + d.s] : '', lv = d.k === 'renown' ? 0 : this.sim.lv(d.k, d.g, d.s), up = min(d.k === 'hall' || d.k === 'fence' ? 2 : 3, lv + 1), T0 = tw || 'bolt', pic = d.k === 'renown' ? null : d.k === 'tower' ? soon('t' + T0 + up, () => towerShot(T0, up)) : soon('b' + d.k + up, () => buildShot(d.k, up)), key = (pic ? '' : ' ') + d.i + '|' + round(f * 90) + '|' + fmt(ceil(left)) + (ok ? 'y' : '') + tw + lv; if (p.key === key) return; if (parseInt(p.key, 10) !== d.i) p.pop = 1; p.key = key;
     const c = p.c.getContext('2d'), zone = !!ZONES[d.k]; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 288, 288); c.lineJoin = c.lineCap = 'round'; rr(c, 14, 22, 260, 260, 48); c.fillStyle = 'rgba(29,22,52,.38)'; c.fill(); rr(c, 14, 12, 260, 260, 48); c.fillStyle = '#1d2a4a'; c.fill();
     const g = c.createLinearGradient(0, 30, 0, 256); g.addColorStop(0, zone ? '#8b5be8' : ok ? '#3fa35a' : '#3f6fd0'); g.addColorStop(1, zone ? '#5a34b0' : ok ? '#237a44' : '#274a9a'); rr(c, 36, 34, 216, 216, 30); c.fillStyle = g; c.fill(); c.save(); c.clip(); c.fillStyle = 'rgba(255,255,255,.1)'; c.beginPath(); c.moveTo(36, 34); c.lineTo(190, 34); c.lineTo(70, 250); c.lineTo(36, 250); c.fill(); c.fillStyle = 'rgba(255,214,70,.45)'; c.fillRect(36, 250 - 216 * f, 216, 216); c.restore();
     c.lineWidth = 11; c.strokeStyle = ok ? '#8dff7a' : 'rgba(255,255,255,.92)'; rr(c, 25, 23, 238, 238, 39); c.stroke(); if (f > 0) { c.strokeStyle = '#ffd23a'; c.setLineDash([f * 885, 2000]); rr(c, 25, 23, 238, 238, 39); c.stroke(); c.setLineDash([]); }
-    if (d.k === 'renown') star(c, 144, 112, 66, '#ffd23a'); else c.drawImage(d.k === 'tower' ? towerShot(tw || 'bolt', min(3, lv + 1)) : buildShot(d.k, d.k === 'hall' ? min(2, lv + 1) : d.k === 'fence' ? min(2, lv + 1) : min(3, lv + 1)), 56, 24, 176, 176); if (lv && d.k !== 'renown') { c.beginPath(); c.moveTo(214, 44); c.lineTo(246, 78); c.lineTo(228, 78); c.lineTo(228, 104); c.lineTo(200, 104); c.lineTo(200, 78); c.lineTo(182, 78); c.closePath(); c.lineWidth = 9; c.strokeStyle = '#1d2a4a'; c.stroke(); c.fillStyle = '#8dff7a'; c.fill(); }
+    if (d.k === 'renown') star(c, 144, 112, 66, '#ffd23a'); else if (pic) c.drawImage(pic, 56, 24, 176, 176); if (lv && d.k !== 'renown') { c.beginPath(); c.moveTo(214, 44); c.lineTo(246, 78); c.lineTo(228, 78); c.lineTo(228, 104); c.lineTo(200, 104); c.lineTo(200, 78); c.lineTo(182, 78); c.closePath(); c.lineWidth = 9; c.strokeStyle = '#1d2a4a'; c.stroke(); c.fillStyle = '#8dff7a'; c.fill(); }
     const t = fmt(ceil(left)); c.font = '47px ' + FONT; c.textAlign = 'left'; c.textBaseline = 'middle'; const w = c.measureText(t).width + 46, x = 144 - w / 2; rr(c, x - 14, 192, w + 28, 54, 27); c.fillStyle = 'rgba(20,26,56,.9)'; c.fill(); c.beginPath(); c.arc(x + 18, 219, 17, 0, 7); c.fillStyle = '#ffc21f'; c.fill(); c.lineWidth = 4; c.strokeStyle = '#fff0a3'; c.stroke(); c.fillStyle = ok ? '#b9ff9a' : '#fff'; c.fillText(t, x + 46, 221); p.tx.needsUpdate = true;
   }
 

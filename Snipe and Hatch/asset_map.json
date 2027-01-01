@@ -1,0 +1,114 @@
+{
+ "icons": {
+  "type": "image",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/direct_asset_generation_01MB44P412XJHB48WE15SC4RPS_a69ddc10-9506-4fa7-b0a5-d10b1f757a9f_e7e09f02-bf76-4912-81ff-f9966d223f11.webp",
+  "aspect_ratio": [
+   1190,
+   1160
+  ]
+ },
+ "music_home": {
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/music/direct_asset_generation_01MB44P556CBB30JFZFTKDVT14_ad59770b-05ca-433b-b7e3-229120493de9_7020598b-753d-4014-b387-02d6243b00c7.mp3",
+  "loop": true
+ },
+ "music_hunt": {
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/music/direct_asset_generation_01MB44P60QF06N0RHEWMBW6ZM4_f7604b0b-f516-4c0f-9337-99408140f8d1_5bdc06bb-fed1-4ede-8d70-b64597e21f8c.mp3",
+  "loop": true
+ },
+ "s_shot": {
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MB44PFV3QSN9HV7C5VWRDQ1K_0a7102d9-e47e-41ef-979d-8b8dc0c118ba_b50371ba-0628-4b73-a77e-12f6a69ec6ed.mp3"
+ },
+ "s_dice": {
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MB44PGTCBHBXEQ21BTQVSGRQ_b798d7cb-ff20-4941-8b67-66871591381f_2bca9cd4-4ea9-4b15-a94e-18906635bed1.mp3"
+ },
+ "s_grow": {
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MB44PHN2HVJGV3GSMKV7C7JD_fecad60a-6c0f-4652-8fd6-2e0c1e6bbc97_ac3ce02b-2ef7-4be6-a8c0-aed0f35f07a0.mp3"
+ },
+ "s_crack": {
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MB44PK32YPYHHW4S6MSDGDCX_8839c49c-a4d5-4b68-9e77-f566545fc7c0_9a895712-3c3a-4d95-a699-ce04f5a027aa.mp3"
+ },
+ "s_jackpot": {
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MB44PM69SJP177JS4XAKPSDF_bceafa3d-9f20-4b78-b1ca-f3a42711c277_e4b50f05-9041-470d-bc8e-c844c01960b3.mp3"
+ },
+ "s_click": {
+  "duration_secs": 0.28,
+  "loop": false,
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CNKZZ9BTK8AGRNBYGKT5_c8c26245-d4fc-4afb-abe8-7eee60a25843_bd855ddd-9478-4991-8ca7-3c2bf75b0213.mp3"
+ },
+ "s_coin": {
+  "duration_secs": 0.55,
+  "loop": false,
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CKP7M3F53END5H7Q9JRA_441fa212-caf9-40f4-b1f8-5f53a28f3b5d_ea4c41e2-5e76-478a-97c1-b20aa55fbfad.mp3"
+ },
+ "s_pop": {
+  "duration_secs": 0.21,
+  "loop": false,
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7W5BVT1DBG2E2P2TC3R7V_f86d9376-3f95-4ead-b75f-d19e51f9e0bb_7917c26b-bd1e-44bd-973d-d97300c56250.mp3"
+ },
+ "s_level": {
+  "duration_secs": 1.6,
+  "loop": false,
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CQ8MCEAWGKHDRK7ZQBQQ_fe709aa2-bf0e-4e62-80d5-6bed189f6bea_97930867-6213-45d6-ab08-53376a5c1130.mp3"
+ },
+ "s_win": {
+  "duration_secs": 2.54,
+  "loop": false,
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CT9E6HSJ1NB6W7HXBJ7R_14315e4c-431d-49ab-8728-3d5eff239e99_0c666b05-eafa-45c6-89cb-ec0ac5c52770.mp3"
+ },
+ "s_power": {
+  "duration_secs": 1.5,
+  "loop": false,
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CWTWDYJ2H3T12WW8NMVH_b9f39638-85d0-40d0-8797-9bbfc0fb671f_7ada8b6d-765e-4103-9fde-6acf27e398f7.mp3"
+ },
+ "s_fail": {
+  "duration_secs": 2.22,
+  "loop": false,
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CV9D53ZXGB76HW7NACH0_dfbdf2c4-2a54-4976-ac17-4e566e49f507_fe805690-1f5e-48cf-be85-5284961ae2cb.mp3"
+ },
+ "s_smack": {
+  "duration_secs": 1.04,
+  "loop": false,
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7W6HEF3W7T0RPS749EB98_b0a9b336-d435-47e6-ba95-e446348aa68c_177f2c0a-949e-4911-9883-acd696e0233c.mp3"
+ },
+ "s_boom": {
+  "duration_secs": 1.75,
+  "loop": false,
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7A4RDPRJ0VS314WKE9341_05c7073d-1675-43fc-934d-d5847567f517_f9c1ccc2-5466-4265-b508-4b589406ea5a.mp3"
+ },
+ "s_horn": {
+  "duration_secs": 1.76,
+  "loop": false,
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CS0E29B63ECWDW0RBJXN_df9aa592-357b-4452-94d1-6e8c1f26e560_55748d8a-6aae-459c-b438-028339bc3fb0.mp3"
+ },
+ "s_ice": {
+  "duration_secs": 1.36,
+  "loop": false,
+  "type": "audio",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/effect/direct_asset_generation_01MAT7CHB636MV065H7F1WE67P_f3488148-d1dc-4a6c-8701-d64e02ed82a0_b4cb0d92-cdd7-45e5-be7b-18ab748365be.mp3"
+ },
+ "splash": {
+  "type": "image",
+  "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/direct_asset_generation_01MB45KAQDSTEEB85J1D8CDYY8_46a23caa-8507-415f-bcba-50d0757d43b1_ed6d7874-5ffc-4c2b-b6f7-35166f7d6321.webp",
+  "aspect_ratio": [
+   940,
+   1672
+  ]
+ }
+}

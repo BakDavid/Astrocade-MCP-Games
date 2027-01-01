@@ -20,19 +20,25 @@ const patch = (m, w) => { m.onBeforeCompile = s => {
 export const toon = patch(new T.MeshToonMaterial({ vertexColors: true, gradientMap: ramp }));
 const inks = {}; export const inkMat = w => inks[w] || (inks[w] = patch(new T.MeshBasicMaterial({ color: INK, side: T.BackSide }), w));
 
+const KM = new T.Matrix4(), KP = new T.Vector3(), KS = new T.Vector3(), KQ = new T.Quaternion(), KE = new T.Euler(0, 0, 0, 'YXZ'), KN = new T.Matrix3(), KC = new T.Color(), rings = {};
 export class Kit {
   constructor(lo) { this.lo = lo; this.p = []; this.n = []; this.c = []; this.t = []; this.l = []; this.i = []; this.lb = 0; this.pv = 0; }
   limb(k = 0, pv = 0) { this.lb = k; this.pv = pv; return this; }
   add(g, c, x = 0, y = 0, z = 0, sx = 1, sy = sx, sz = sx, rx = 0, ry = 0, rz = 0, tint = 0) {
-    const m = new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz, 'YXZ')), new T.Vector3(sx, sy, sz)), q = g.clone().applyMatrix4(m), b = (this.s || (this.s = [])).push([this.p.length, x, y, z, this.lb]) && this.p.length / 3, P = q.attributes.position, N = q.attributes.normal, k = new T.Color(c);
-    for (let i = 0; i < P.count; i++) { this.p.push(P.getX(i), P.getY(i), P.getZ(i)); this.n.push(N.getX(i), N.getY(i), N.getZ(i)); this.c.push(k.r, k.g, k.b); this.t.push(tint); this.l.push(this.lb, this.pv); }
-    const I = q.index; for (let i = 0; i < I.count; i++) this.i.push(b + I.getX(i)); q.dispose(); return this;
+    // Written straight into the lists: thousands of parts are placed while the game loads
+    const e = KM.compose(KP.set(x, y, z), KQ.setFromEuler(KE.set(rx, ry, rz)), KS.set(sx, sy, sz)).elements, f = KN.getNormalMatrix(KM).elements, k = KC.set(c), { r, g: gr, b: bl } = k, p = this.p, n = this.n, C = this.c, L = this.l, P = g.attributes.position.array, N = g.attributes.normal.array, I = g.index.array, b = p.length / 3;
+    (this.s || (this.s = [])).push([p.length, x, y, z, this.lb]);
+    for (let i = 0; i < P.length; i += 3) {
+      const a = P[i], u = P[i + 1], v = P[i + 2], h = N[i], j = N[i + 1], w = N[i + 2], nx = f[0] * h + f[3] * j + f[6] * w, ny = f[1] * h + f[4] * j + f[7] * w, nz = f[2] * h + f[5] * j + f[8] * w, l = 1 / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1);
+      p.push(e[0] * a + e[4] * u + e[8] * v + e[12], e[1] * a + e[5] * u + e[9] * v + e[13], e[2] * a + e[6] * u + e[10] * v + e[14]); n.push(nx * l, ny * l, nz * l); C.push(r, gr, bl); this.t.push(tint); L.push(this.lb, this.pv);
+    }
+    for (let i = 0; i < I.length; i++) this.i.push(b + I[i]); return this;
   }
   ball(c, x, y, z, sx, sy, sz, o = {}) { return this.add(this.lo ? max(sx, sy, sz) > .26 ? BALLM : max(sx, sy, sz) > .1 ? BALLS : BALLT : o.hi ? BALL2 : BALL, c, x, y, z, sx, sy, sz, o.rx, o.ry, o.rz, o.t); }
   box(c, x, y, z, w, h, d, o = {}) { return this.add(BOX, c, x, y, z, w, h, d, o.rx, o.ry, o.rz, o.t); }
   cyl(c, x, y, z, r, h, o = {}) { return this.add(o.n === 6 || this.lo === true || this.lo === 1 ? CYL6 : CYL, c, x, y, z, r, h, o.r2 || r, o.rx, o.ry, o.rz, o.t); }
   cone(c, x, y, z, r, h, o = {}) { return this.add(o.n === 5 || this.lo ? CONE5 : CONE, c, x, y, z, r, h, o.r2 || r, o.rx, o.ry, o.rz, o.t); }
-  ring(c, x, y, z, r, th, o = {}) { const g = new T.TorusGeometry(r, th, this.lo ? 4 : 6, this.lo ? 9 : o.seg || 16, o.arc || PI * 2); return this.add(g, c, x, y, z, 1, 1, 1, o.rx, o.ry, o.rz, o.t); }
+  ring(c, x, y, z, r, th, o = {}) { const q = [r, th, this.lo ? 4 : 6, this.lo ? 9 : o.seg || 16, o.arc || PI * 2], g = rings[q] || (rings[q] = new T.TorusGeometry(...q)); return this.add(g, c, x, y, z, 1, 1, 1, o.rx, o.ry, o.rz, o.t); }
   // Lift everything added since vertex i, joints included; still: 1 stops its legs, 2 its arms too
   lift(i, x, y, z, still = 0) { for (let v = i / 3; v < this.p.length / 3; v++) { this.p[v * 3] += x; this.p[v * 3 + 1] += y; this.p[v * 3 + 2] += z; this.l[v * 2 + 1] += y; if (still && (this.l[v * 2] < 7 || still > 1)) this.l[v * 2] = 0; } return this; }
   // Enlarge the head and tip it back, so the face reads from the high camera
@@ -40,9 +46,9 @@ export class Kit {
   geo() {
     const g = new T.BufferGeometry(), f = (a, n) => new T.BufferAttribute(new Float32Array(a), n); g.setAttribute('position', f(this.p, 3)); g.setAttribute('normal', f(this.n, 3)); g.setAttribute('color', f(this.c, 3)); g.setAttribute('aT', f(this.t, 1)); g.setAttribute('aL', f(this.l, 2)); g.setIndex(this.i);
     // Averaged normals keep the ink outline closed around hard corners
-    const map = {}, S = new Float32Array(this.p.length), key = i => Math.round(this.p[i * 3] * 500) + ',' + Math.round(this.p[i * 3 + 1] * 500) + ',' + Math.round(this.p[i * 3 + 2] * 500);
-    for (let i = 0; i < this.p.length / 3; i++) { const k = key(i), m = map[k] || (map[k] = [0, 0, 0]); for (let j = 0; j < 3; j++) m[j] += this.n[i * 3 + j]; }
-    for (let i = 0; i < this.p.length / 3; i++) { const m = map[key(i)], l = Math.hypot(...m) || 1; for (let j = 0; j < 3; j++) S[i * 3 + j] = m[j] / l; }
+    const map = new Map(), p = this.p, n = this.n, N = p.length, S = new Float32Array(N), at = new Int32Array(N / 3), sum = [], R = Math.round;
+    for (let i = 0, v = 0; i < N; i += 3, v++) { const k = ((R(p[i] * 500) + 32768) * 65536 + R(p[i + 1] * 500) + 32768) * 65536 + R(p[i + 2] * 500) + 32768; let m = map.get(k); if (m === undefined) { map.set(k, m = sum.length); sum.push(0, 0, 0); } at[v] = m; sum[m] += n[i]; sum[m + 1] += n[i + 1]; sum[m + 2] += n[i + 2]; }
+    for (let i = 0, v = 0; i < N; i += 3, v++) { const m = at[v], a = sum[m], b = sum[m + 1], c = sum[m + 2], l = Math.sqrt(a * a + b * b + c * c) || 1; S[i] = a / l; S[i + 1] = b / l; S[i + 2] = c / l; }
     g.setAttribute('aS', new T.BufferAttribute(S, 3)); g.computeBoundingSphere(); return g;
   }
 }
@@ -51,19 +57,21 @@ const BALL = new T.SphereGeometry(1, 10, 7), BALL2 = new T.SphereGeometry(1, 16,
 
 const M = new T.Matrix4(), Q = new T.Quaternion(), EU = new T.Euler(0, 0, 0, 'YXZ'), V1 = new T.Vector3(), V2 = new T.Vector3(), C = new T.Color();
 export class Batch {
-  constructor(parent, geo, max, o = {}) {
-    this.max = max; const g = geo.clone(); this.aA = new T.InstancedBufferAttribute(new Float32Array(max * 3), 3).setUsage(T.DynamicDrawUsage); g.setAttribute('aA', this.aA);
+  // A model given as a function is built the first time it is shown, or earlier by View.warm
+  constructor(parent, geo, max, o = {}) { this.max = max; this.k = 0; this.src = [parent, geo, o]; if (typeof geo !== 'function') this.make(); }
+  make() {
+    if (!this.src) return; const [parent, from, o] = this.src, max = this.max, geo = typeof from === 'function' ? from() : from; this.src = null; const g = geo.clone(); this.aA = new T.InstancedBufferAttribute(new Float32Array(max * 3), 3).setUsage(T.DynamicDrawUsage); g.setAttribute('aA', this.aA);
     this.m = new T.InstancedMesh(g, o.mat || toon, max); this.m.instanceMatrix.setUsage(T.DynamicDrawUsage); this.m.setColorAt(0, C.set(0xffffff)); this.m.instanceColor.setUsage(T.DynamicDrawUsage); this.m.frustumCulled = false; this.m.count = 0; if (o.order) this.m.renderOrder = o.order; parent.add(this.m);
     if (o.ink !== 0) { this.o = new T.InstancedMesh(g, inkMat(o.ink || .035), max); this.o.instanceMatrix = this.m.instanceMatrix; this.o.frustumCulled = false; this.o.count = 0; parent.add(this.o); }
   }
   begin() { this.k = 0; }
   add(x, y, z, ry = 0, s = 1, color = 0xffffff, ph = 0, amp = 0, pose = 0, rx = 0, rz = 0, sy = 0, fx = 0) {
-    if (this.k >= this.max) return; const i = this.k++; EU.set(rx, ry, rz); this.m.setMatrixAt(i, M.compose(V1.set(x, y, z), Q.setFromEuler(EU), V2.set(s, sy || s, s))); C.set(color); if (fx === 1) C.r += 2; else if (fx === 2) C.g += 2; else if (fx === 3) C.b += 2; this.m.setColorAt(i, C); this.aA.setXYZ(i, ph, amp, pose);
+    if (this.k >= this.max) return; if (this.src) this.make(); const i = this.k++; EU.set(rx, ry, rz); this.m.setMatrixAt(i, M.compose(V1.set(x, y, z), Q.setFromEuler(EU), V2.set(s, sy || s, s))); C.set(color); if (fx === 1) C.r += 2; else if (fx === 2) C.g += 2; else if (fx === 3) C.b += 2; this.m.setColorAt(i, C); this.aA.setXYZ(i, ph, amp, pose);
   }
   // Free scale on every axis, for bars, beams and flashes
   put(x, y, z, ry, rx, sx, sy, sz, color = 0xffffff, rz = 0) { if (this.k >= this.max) return; const i = this.k++; EU.set(rx, ry, rz); this.m.setMatrixAt(i, M.compose(V1.set(x, y, z), Q.setFromEuler(EU), V2.set(sx, sy, sz))); this.m.setColorAt(i, C.set(color)); this.aA.setXYZ(i, 0, 0, 0); }
-  end() { this.m.count = this.k; if (this.o) this.o.count = this.k; if (!this.k) return; this.m.instanceMatrix.needsUpdate = true; this.m.instanceColor.needsUpdate = true; this.aA.needsUpdate = true; }
-  dispose() { this.m.geometry.dispose(); this.m.dispose(); this.m.removeFromParent(); if (this.o) this.o.removeFromParent(); }
+  end() { if (!this.m) return; this.m.count = this.k; if (this.o) this.o.count = this.k; if (!this.k) return; this.m.instanceMatrix.needsUpdate = true; this.m.instanceColor.needsUpdate = true; this.aA.needsUpdate = true; }
+  dispose() { this.src = null; if (!this.m) return; this.m.geometry.dispose(); this.m.dispose(); this.m.removeFromParent(); if (this.o) this.o.removeFromParent(); }
 }
 export function solid(kit, w = .035) { const g = kit.geo(), o = new T.Group(), m = new T.Mesh(g, toon); m.castShadow = m.receiveShadow = true; o.add(m); if (w) o.add(new T.Mesh(g, inkMat(w))); o.free = () => { g.dispose(); o.removeFromParent(); }; return o; }
 
